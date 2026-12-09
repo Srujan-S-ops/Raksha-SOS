@@ -5,15 +5,14 @@ import { useAppStore } from '@/lib/Store';
 import { useSensors } from '@/hooks/useSensors';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
-import { Info, LogOut, ShieldAlert, Calculator, UserPlus, Users } from 'lucide-react';
+import { ShieldAlert, Calculator, UserPlus, Users } from 'lucide-react';
 import CalculatorMode from '@/components/CalculatorMode';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
 import RakshaLogo from '@/components/RakshaLogo';
-import UserProfileButton from '@/components/UserProfileButton';
-import { translations, languages, AppLanguage } from '@/lib/i18n';
+import { translations, AppLanguage } from '@/lib/i18n';
 
 export default function Home() {
-  const { triggerSOS, stopSOS, activeAlert, userName, logout, language, setLanguage, contacts, contactRequests, authReady } = useAppStore();
+  const { triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady } = useAppStore();
   const acceptedCount = contacts.filter(c => c.status === 'accepted').length;
   const [showCalculator, setShowCalculator] = useState(false);
   
@@ -24,7 +23,13 @@ export default function Home() {
   useSensors();
 
   if (showCalculator) {
-    return <CalculatorMode onExit={() => setShowCalculator(false)} />;
+    return (
+      <CalculatorMode
+        onExit={() => setShowCalculator(false)}
+        onSilentSOS={() => triggerSOS('red', { silent: true, evidenceMs: 10000 })}
+        alertActive={!!activeAlert}
+      />
+    );
   }
 
   return (
@@ -55,25 +60,14 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <select 
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="bg-neutral-900 border border-neutral-800 text-xs text-neutral-300 rounded-md p-1.5 outline-none max-w-[80px]"
-          >
-            {languages.map(l => (
-              <option key={l.code} value={l.code}>{l.name}</option>
-            ))}
-          </select>
-          <UserProfileButton />
-          <button 
-            onClick={logout}
-            className="p-3 bg-neutral-900 border border-neutral-800 rounded-full hover:bg-neutral-800 transition text-red-500"
-            title={t.logout}
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
-        </div>
+        <Link
+          href="/profile"
+          aria-label="Profile"
+          className="relative w-11 h-11 rounded-full bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 flex items-center justify-center text-sm font-semibold text-neutral-200"
+        >
+          {(userName || 'U').trim().charAt(0).toUpperCase()}
+          {contactRequests.length > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 border-2 border-black" />}
+        </Link>
       </header>
 
       {authReady && contactRequests.length > 0 && (
@@ -172,14 +166,6 @@ export default function Home() {
         )}
       </div>
 
-      {/* Test Hint */}
-      <div className="absolute top-4 right-16 group z-50">
-        <Info className="w-5 h-5 text-neutral-700 hover:text-neutral-400 cursor-pointer" />
-        <div className="absolute right-0 top-8 bg-neutral-800 text-xs p-3 rounded-xl w-48 opacity-0 group-hover:opacity-100 transition shadow-xl border border-neutral-700 pointer-events-none text-neutral-300">
-          <strong>{t.demoInfo}:</strong> {t.demoText}
-        </div>
-      </div>
-      
     </main>
   );
 }

@@ -65,7 +65,9 @@ interface AppContextType {
   protectedPeople: ProtectedPerson[];
   revokeProtection: (uid: string) => Promise<void>;
   activeAlert: AlertEvent | null;
-  triggerSOS: (level?: ThreatLevel) => void;
+  /** silent: no screens/SMS app opened (used by the disguise calculator). */
+  triggerSOS: (level?: ThreatLevel, opts?: { silent?: boolean; evidenceMs?: number }) => void;
+  locationError: string | null;
   stopSOS: () => void;
   incomingAlert: AlertEvent | null;
   stopIncomingAlarm: () => void;
@@ -102,7 +104,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(new Set());
   const [inbox, setInbox] = useState<AppMessage[]>([]);
   const [shakeAlertActive, setShakeAlertActive] = useState(false);
-  const [language, setLanguage] = useState<string>('en');
+  const [language, setLanguageState] = useState<string>('en');
+  const [locationError, setLocationError] = useState<string | null>(null);
   const { captureEvidence } = useAudioVault();
 
   const router = useRouter();
@@ -143,6 +146,17 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       }
     });
     return () => unsubscribe();
+  }, []);
+
+  // --- Remember the chosen language on this device. ---
+  useEffect(() => {
+    const saved = localStorage.getItem('language');
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a device preference
+    if (saved) setLanguageState(saved);
+  }, []);
+  const setLanguage = useCallback((lang: string) => {
+    setLanguageState(lang);
+    localStorage.setItem('language', lang);
   }, []);
 
   // --- Route guard. ---
@@ -276,7 +290,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, []);
 
-  const triggerSOS = useCallback((level: ThreatLevel = 'red') => {
+  const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: { silent?: boolean; evidenceMs?: number } = {}) => {
     const me = userIdRef.current;
     if (!me) return;
     const alertId = `alert_${me}_${Date.now()}`;
@@ -293,7 +307,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setActiveAlert(alert);
 
     const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
-    if (isOffline && level === 'red') {
+    if (isOffline && level === 'red' && !opts.silent) {
       const gmapsLink = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : 'Unknown location';
       const phones = acceptedContactsRef.current.map(c => c.phone).filter(Boolean).join(',');
       const smsBody = `SOS! I am offline and in danger. My last location: ${gmapsLink}`;
@@ -307,10 +321,15 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         .catch(err => console.warn('Alert not delivered', err?.code));
     });
 
-    sendAppMessage(`${alert.senderName} triggered a ${level.toUpperCase()} alert.`, 'alert', level);
+    sendAppMessage(
+      opts.silent
+        ? `${alert.senderName} sent a SILENT SOS from disguise mode. They may not be able to talk. Do not call; check their location.`
+        : `${alert.senderName} triggered a ${level.toUpperCase()} alert.`,
+      'alert', level,
+    );
 
     if (level === 'red') {
-      captureEvidence(me, alertId, 5000).then((url) => {
+      captureEvidence(me, alertId, opts.evidenceMs ?? 5000).then((url) => {
         if (!url) return;
         acceptedContactsRef.current.forEach(contact => {
           update(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), { evidenceUrl: url })
@@ -352,6 +371,24 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setActiveAlert(prev => (prev ? { ...prev, location: { lat, lng } } : prev));
   }, []);
 
+  // --- Live location while an alert is active, whatever screen is showing
+  // (including the disguise calculator). ---
+  const activeAlertId = activeAlert?.alertId;
+  useEffect(() => {
+    if (!activeAlertId || typeof navigator === 'undefined' || !navigator.geolocation) return;
+    const onPos = (p: GeolocationPosition) => {
+      setLocationError(null);
+      updateLocation(p.coords.latitude, p.coords.longitude);
+    };
+    const onErr = (e: GeolocationPositionError) => setLocationError(
+      e.code === e.PERMISSION_DENIED ? 'Location permission is off. Turn it on so contacts can find you.' : 'Still trying to get your location...'
+    );
+    // Quick first fix, then continuous updates.
+    navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
+    const watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [activeAlertId, updateLocation]);
+
   const logout = useCallback(() => {
     signOut(auth);
   }, []);
@@ -364,7 +401,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       contacts, addContact, removeContact,
       contactRequests, acceptContactRequest, declineContactRequest,
       protectedPeople, revokeProtection,
-      activeAlert, triggerSOS, stopSOS,
+      activeAlert, triggerSOS, stopSOS, locationError,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
       updateLocation, logout, inbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,

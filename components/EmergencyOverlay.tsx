@@ -1,29 +1,13 @@
 "use client";
-import { useEffect } from 'react';
 import { useAppStore } from '@/lib/Store';
-import { useLocation } from '@/hooks/useLocation';
 import { MapPin, ShieldAlert, XOctagon } from 'lucide-react';
 
 export default function EmergencyOverlay() {
-  const { activeAlert, stopSOS, updateLocation, contacts, sendAppMessage } = useAppStore();
-  const { location, startTracking, stopTracking, error } = useLocation();
-
-  useEffect(() => {
-    if (activeAlert) {
-      startTracking();
-    } else {
-      stopTracking();
-    }
-    return () => stopTracking();
-  }, [activeAlert, startTracking, stopTracking]);
-
-  useEffect(() => {
-    if (location) {
-      updateLocation(location.lat, location.lng);
-    }
-  }, [location, updateLocation]);
+  const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error } = useAppStore();
 
   if (!activeAlert) return null;
+  // Location tracking runs in the store (lib/Store.tsx) so it also works from disguise mode.
+  const location = activeAlert.location;
 
   if (activeAlert.level === 'yellow') {
     return (

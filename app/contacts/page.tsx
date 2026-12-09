@@ -1,8 +1,8 @@
 "use client";
 import React, { useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
-import Link from 'next/link';
-import { ArrowLeft, UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake } from 'lucide-react';
+import BackButton from '@/components/BackButton';
+import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake } from 'lucide-react';
 
 export default function ContactsPage() {
   const {
@@ -62,9 +62,7 @@ export default function ContactsPage() {
   return (
     <div className="min-h-screen bg-black text-white p-6 pb-28 flex flex-col">
       <header className="flex items-center gap-4 mb-8">
-        <Link href="/tools" aria-label="Back" className="p-2 bg-neutral-900 rounded-full hover:bg-neutral-800 transition">
-          <ArrowLeft className="w-6 h-6" />
-        </Link>
+        <BackButton />
         <h1 className="text-2xl font-bold">Trusted Contacts</h1>
       </header>
 

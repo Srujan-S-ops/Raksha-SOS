@@ -1,13 +1,40 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { evaluateExpression } from '@/lib/safeMath';
 
 interface CalculatorModeProps {
   onExit: () => void;
+  /** Called when 0 is tapped SILENT_SOS_TAPS times in a row. Must not show anything on screen. */
+  onSilentSOS: () => void;
+  /** True while an alert is already running, so repeated taps don't start a second one. */
+  alertActive: boolean;
 }
 
-export default function CalculatorMode({ onExit }: CalculatorModeProps) {
+// Secret gesture: tap "0" this many times in a row, each within TAP_WINDOW_MS of the last.
+const SILENT_SOS_TAPS = 5;
+const TAP_WINDOW_MS = 1500;
+
+export default function CalculatorMode({ onExit, onSilentSOS, alertActive }: CalculatorModeProps) {
   const [display, setDisplay] = useState('0');
+  const zeroTaps = useRef({ count: 0, last: 0 });
+
+  const trackZeroTap = (char: string, now: number) => {
+    const t = zeroTaps.current;
+    if (char !== '0') {
+      t.count = 0;
+      return;
+    }
+    t.count = now - t.last <= TAP_WINDOW_MS ? t.count + 1 : 1;
+    t.last = now;
+    if (t.count >= SILENT_SOS_TAPS) {
+      t.count = 0;
+      if (!alertActive) {
+        onSilentSOS();
+        // A tiny buzz that feels like normal key feedback: confirms the SOS without showing anything.
+        navigator.vibrate?.(40);
+      }
+    }
+  };
 
   const handleInput = (char: string) => {
     setDisplay((prev) => {
@@ -69,7 +96,8 @@ export default function CalculatorMode({ onExit }: CalculatorModeProps) {
               return (
                 <button
                   key={bIdx}
-                  onClick={() => {
+                  onClick={(e) => {
+                    trackZeroTap(btn, e.timeStamp);
                     if (isEquals) handleEquals();
                     else if (isClear) handleClear();
                     else handleInput(btn);

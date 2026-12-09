@@ -1,8 +1,8 @@
 "use client";
 import React from 'react';
-import Link from 'next/link';
+import BackButton from '@/components/BackButton';
 import { useAppStore } from '@/lib/Store';
-import { ArrowLeft, Inbox, MessageSquareWarning, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { Inbox, MessageSquareWarning, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
 export default function MessagesPage() {
   const { inbox } = useAppStore();
@@ -26,9 +26,7 @@ export default function MessagesPage() {
       
       <header className="flex items-center justify-between mb-8 mt-4">
         <div className="flex items-center gap-4">
-          <Link href="/" className="p-2 bg-neutral-900 rounded-full hover:bg-neutral-800 transition">
-            <ArrowLeft className="w-6 h-6" />
-          </Link>
+          <BackButton />
           <h1 className="text-2xl font-black tracking-tight">Emergency Inbox</h1>
         </div>
         <div className="bg-indigo-600 px-3 py-1 rounded-full text-xs font-bold">
