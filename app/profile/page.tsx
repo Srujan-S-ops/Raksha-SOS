@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning,
+  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
@@ -11,7 +11,7 @@ import { checkPermission } from '@/lib/permissions';
 import { PageHeader, Card, SectionTitle, ListGroup, ListRow } from '@/components/ui';
 
 export default function ProfilePage() {
-  const { userId, userName, contacts, contactRequests, language, logout, settings } = useAppStore();
+  const { userId, userName, contacts, contactRequests, language, logout, settings, pinConfigured } = useAppStore();
   const user = auth.currentUser;
   const [copied, setCopied] = useState(false);
   const [accessOk, setAccessOk] = useState<boolean | null>(null);
@@ -69,6 +69,8 @@ export default function ProfilePage() {
               detailTone={contactRequests.length ? 'warn' : 'muted'} />
             <ListRow href="/settings/alerts" icon={<Zap className="w-5 h-5 text-rose-400" />} iconBg="bg-rose-500/15"
               label="Alert triggers" detail={triggersOn || 'Button only'} />
+            <ListRow href="/settings/pin" icon={<KeyRound className="w-5 h-5 text-emerald-400" />} iconBg="bg-emerald-500/15"
+              label="Safety PIN" detail={pinConfigured ? 'On' : 'Off'} detailTone={pinConfigured ? 'muted' : 'warn'} />
             <ListRow href="/sms" icon={<MessageSquareWarning className="w-5 h-5 text-orange-400" />} iconBg="bg-orange-500/15"
               label="SMS backup message" />
             <ListRow href="/messages" icon={<Inbox className="w-5 h-5 text-violet-400" />} iconBg="bg-violet-500/15"

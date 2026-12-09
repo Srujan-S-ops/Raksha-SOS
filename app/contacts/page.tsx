@@ -2,13 +2,13 @@
 import { PageHeader } from '@/components/ui';
 import React, { useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
-import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake } from 'lucide-react';
+import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
 
 export default function ContactsPage() {
   const {
     userId, contacts, addContact, removeContact,
     contactRequests, acceptContactRequest, declineContactRequest,
-    protectedPeople, revokeProtection,
+    protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
   } = useAppStore();
   const [name, setName] = useState('');
   const [friendId, setFriendId] = useState('');
@@ -89,6 +89,12 @@ export default function ContactsPage() {
                     <X className="w-4 h-4" /> Decline
                   </button>
                 </div>
+                <button
+                  onClick={() => confirmThen(`Block ${r.fromName}? They won't be able to send you requests again.`, () => blockUser(r.fromUid, r.fromName))}
+                  className="mt-3 w-full text-sm text-red-300 hover:text-red-200 flex items-center justify-center gap-1.5"
+                >
+                  <Ban className="w-4 h-4" /> Don&apos;t know them? Block
+                </button>
               </div>
             ))}
           </div>
@@ -216,17 +222,44 @@ export default function ContactsPage() {
             {protectedPeople.map(p => (
               <div key={p.uid} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
                 <p className="font-semibold text-white truncate">{p.name}</p>
-                <button
-                  onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
-                  className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl"
-                >
-                  Remove
-                </button>
+                <div className="flex gap-2 shrink-0">
+                  <button
+                    onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
+                    className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl"
+                  >
+                    Remove
+                  </button>
+                  <button
+                    onClick={() => confirmThen(`Block ${p.name}? They will stop reaching you and can't send new requests.`, () => blockUser(p.uid, p.name))}
+                    aria-label={`Block ${p.name}`}
+                    className="text-sm text-red-300 bg-red-950/30 hover:bg-red-900/40 px-3 py-2 rounded-xl"
+                  >
+                    <Ban className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         )}
       </section>
+
+      {blockedPeople.length > 0 && (
+        <section>
+          <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3 flex items-center gap-2">
+            <Ban className="w-4 h-4" /> Blocked ({blockedPeople.length})
+          </h2>
+          <div className="flex flex-col gap-3">
+            {blockedPeople.map(b => (
+              <div key={b.uid} className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+                <p className="text-slate-300 truncate">{b.name}</p>
+                <button onClick={() => unblockUser(b.uid)} className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl shrink-0">
+                  Unblock
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       </div>
     </div>
   );

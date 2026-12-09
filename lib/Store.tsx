@@ -5,6 +5,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { ref, onValue, set, update, remove, serverTimestamp } from 'firebase/database';
 import { useAudioVault } from '@/hooks/useAudioVault';
+import { checkPin, loadPins, PinResult } from '@/lib/pin';
 
 export type ThreatLevel = 'yellow' | 'orange' | 'red';
 
@@ -22,6 +23,9 @@ export type ContactRequest = {
   fromName: string;
   timestamp: number;
 };
+
+/** Someone I blocked: they can't send me contact requests. */
+export type BlockedPerson = { uid: string; name: string };
 
 /** Someone I agreed to receive alerts from. I can revoke this at any time. */
 export type ProtectedPerson = {
@@ -73,9 +77,23 @@ interface AppContextType {
   declineContactRequest: (fromUid: string) => Promise<void>;
   protectedPeople: ProtectedPerson[];
   revokeProtection: (uid: string) => Promise<void>;
+  blockedPeople: BlockedPerson[];
+  /** Block someone: removes their request and any access they have, and stops future requests. */
+  blockUser: (uid: string, name: string) => Promise<void>;
+  unblockUser: (uid: string) => Promise<void>;
   activeAlert: AlertEvent | null;
-  /** silent: no screens/SMS app opened (used by the disguise calculator). */
-  triggerSOS: (level?: ThreatLevel, opts?: { silent?: boolean; evidenceMs?: number }) => void;
+  /**
+   * silent: no screens/SMS app opened (used by the disguise calculator).
+   * hidden: the alert runs but the UI acts as if nothing is happening (duress).
+   */
+  triggerSOS: (level?: ThreatLevel, opts?: { silent?: boolean; hidden?: boolean; evidenceMs?: number }) => void;
+  /** True when a Safety PIN is set on this device. */
+  pinConfigured: boolean;
+  /** Re-read PIN state after the PIN settings change. */
+  refreshPinState: () => void;
+  verifyPin: (pin: string) => Promise<PinResult>;
+  /** Duress PIN entered: hide the alert on screen but keep it running, and warn contacts. */
+  enterDuress: (context: 'alert' | 'walk') => void;
   locationError: string | null;
   stopSOS: () => void;
   incomingAlert: AlertEvent | null;
@@ -104,6 +122,11 @@ const PUBLIC_PATHS = ['/login', '/signup', '/privacy'];
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
 
+/** Alerts older than this are treated as over (e.g. the sender's phone died before they could stop it). */
+export const ALERT_TTL_MS = 12 * 60 * 60 * 1000;
+const DISMISSED_KEY = 'dismissedAlerts';
+const activeAlertKey = (uid: string) => `activeAlert:${uid}`;
+
 const clip = (s: string, max: number) => s.trim().slice(0, max);
 const randomSuffix = () => Math.random().toString(36).slice(2, 8);
 
@@ -115,6 +138,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [acceptedBy, setAcceptedBy] = useState<Record<string, boolean>>({});
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
   const [protectedPeople, setProtectedPeople] = useState<ProtectedPerson[]>([]);
+  const [blockedPeople, setBlockedPeople] = useState<BlockedPerson[]>([]);
   const [activeAlert, setActiveAlert] = useState<AlertEvent | null>(null);
   const [incomingAlert, setIncomingAlert] = useState<AlertEvent | null>(null);
   const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(new Set());
@@ -124,6 +148,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [disguiseActive, setDisguiseActive] = useState(false);
+  const [duressActive, setDuressActive] = useState(false);
+  const [pinConfigured, setPinConfigured] = useState(false);
   const { captureEvidence } = useAudioVault();
 
   const router = useRouter();
@@ -158,6 +184,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         setAcceptedBy({});
         setContactRequests([]);
         setProtectedPeople([]);
+        setBlockedPeople([]);
         setInbox([]);
         setIncomingAlert(null);
         setActiveAlert(null);
@@ -174,6 +201,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const savedSettings = JSON.parse(localStorage.getItem('settings') || '{}');
       setSettings({ ...DEFAULT_SETTINGS, ...savedSettings });
+      const dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]');
+      if (Array.isArray(dismissed)) setDismissedAlertIds(new Set(dismissed.filter(x => typeof x === 'string')));
     } catch { /* ignore corrupt value */ }
   }, []);
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
@@ -222,13 +251,41 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setProtectedPeople(Object.entries(val).map(([uid, l]) => ({ uid, name: l.name, acceptedAt: l.acceptedAt })));
     }));
 
+    unsubs.push(onValue(ref(db, `users/${userId}/blocked`), (snap) => {
+      const val = (snap.val() || {}) as Record<string, { name: string }>;
+      setBlockedPeople(Object.entries(val).map(([uid, b]) => ({ uid, name: b.name })));
+    }));
+
     unsubs.push(onValue(ref(db, `users/${userId}/incomingAlerts`), (snap) => {
       const all = snap.exists() ? (Object.values(snap.val()) as AlertEvent[]) : [];
-      const active = all.filter(a => a.status === 'active').sort((a, b) => b.timestamp - a.timestamp);
+      const cutoff = Date.now() - ALERT_TTL_MS;
+      const active = all
+        .filter(a => a.status === 'active' && typeof a.timestamp === 'number' && a.timestamp > cutoff)
+        .sort((a, b) => b.timestamp - a.timestamp);
       setIncomingAlert(active[0] ?? null);
     }));
 
     return () => unsubs.forEach(u => u());
+  }, [userId]);
+
+  const refreshPinState = useCallback(() => {
+    setPinConfigured(!!userIdRef.current && !!loadPins(userIdRef.current));
+  }, []);
+
+  // --- If the app was closed during my own alert, carry on with it (keeps location flowing). ---
+  useEffect(() => {
+    if (!userId) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- device-local PIN / duress state for this user
+    setPinConfigured(!!loadPins(userId));
+    setDuressActive(localStorage.getItem(`duress:${userId}`) === '1');
+    try {
+      const saved = JSON.parse(localStorage.getItem(activeAlertKey(userId)) || 'null') as AlertEvent | null;
+      if (saved && saved.fromUser === userId && Date.now() - saved.timestamp < ALERT_TTL_MS) {
+        setActiveAlert(prev => prev ?? saved);
+      } else if (saved) {
+        localStorage.removeItem(activeAlertKey(userId));
+      }
+    } catch { /* ignore corrupt value */ }
   }, [userId]);
 
   // --- Watch whether each of my contacts has accepted me (links/{contact}/{me}). ---
@@ -299,6 +356,24 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     await remove(ref(db, `links/${me}/${uid}`));
   }, []);
 
+  const blockUser = useCallback(async (uid: string, name: string) => {
+    const me = userIdRef.current;
+    if (!me || !isValidSafetyId(uid) || uid === me) return;
+    await set(ref(db, `users/${me}/blocked/${uid}`), { name: clip(name || 'Blocked user', 60), blockedAt: serverTimestamp() });
+    await Promise.allSettled([
+      remove(ref(db, `contactRequests/${me}/${uid}`)),   // their pending request to me
+      remove(ref(db, `links/${me}/${uid}`)),             // their permission to alert me
+      remove(ref(db, `users/${me}/contacts/${uid}`)),    // stop sending them my alerts
+      remove(ref(db, `contactRequests/${uid}/${me}`)),
+    ]);
+  }, []);
+
+  const unblockUser = useCallback(async (uid: string) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    await remove(ref(db, `users/${me}/blocked/${uid}`));
+  }, []);
+
   // --- Messaging & alerts (only reach contacts who accepted; rules enforce this too) ---
   const sendAppMessage = useCallback((text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => {
     const me = userIdRef.current;
@@ -319,9 +394,21 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, []);
 
-  const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: { silent?: boolean; evidenceMs?: number } = {}) => {
+  const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: { silent?: boolean; hidden?: boolean; evidenceMs?: number } = {}) => {
     const me = userIdRef.current;
     if (!me) return;
+    // An alert is already running (possibly hidden by a duress PIN): don't start a second one.
+    if (activeAlertRef.current) {
+      if (!opts.hidden) {
+        setDuressActive(false);
+        localStorage.removeItem(`duress:${me}`);
+      }
+      return;
+    }
+    if (opts.hidden) {
+      setDuressActive(true);
+      localStorage.setItem(`duress:${me}`, '1');
+    }
     const alertId = `alert_${me}_${Date.now()}`;
     const location = locationRef.current;
     const alert: AlertEvent = {
@@ -334,9 +421,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       level,
     };
     setActiveAlert(alert);
+    localStorage.setItem(activeAlertKey(me), JSON.stringify(alert));
 
     const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
-    if (isOffline && level === 'red' && !opts.silent) {
+    if (isOffline && level === 'red' && !opts.silent && !opts.hidden) {
       const gmapsLink = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : 'Unknown location';
       const phones = acceptedContactsRef.current.map(c => c.phone).filter(Boolean).join(',');
       const smsBody = `SOS! I am offline and in danger. My last location: ${gmapsLink}`;
@@ -364,7 +452,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           update(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), { evidenceUrl: url })
             .catch(err => console.warn('Evidence link not delivered', err?.code));
         });
-        setActiveAlert(prev => (prev && prev.alertId === alertId ? { ...prev, evidenceUrl: url } : prev));
+        setActiveAlert(prev => {
+          if (!prev || prev.alertId !== alertId) return prev;
+          const next = { ...prev, evidenceUrl: url };
+          localStorage.setItem(activeAlertKey(me), JSON.stringify(next));
+          return next;
+        });
         sendAppMessage('Video evidence captured.', 'fallback', 'red', url);
       });
     }
@@ -379,12 +472,39 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
           .catch(err => console.warn('Stop not delivered', err?.code));
       });
     }
+    localStorage.removeItem(activeAlertKey(current.fromUser));
+    localStorage.removeItem(`duress:${current.fromUser}`);
+    setDuressActive(false);
     setActiveAlert(null);
   }, []);
 
+  const verifyPin = useCallback((pin: string) => checkPin(userIdRef.current, pin), []);
+
+  const enterDuress = useCallback((context: 'alert' | 'walk') => {
+    const me = userIdRef.current;
+    if (!me) return;
+    const name = clip(userNameRef.current || 'User', 60);
+    sendAppMessage(
+      `${name} entered their DURESS PIN${context === 'walk' ? ' during a safe walk' : ''}. They may be forced to cancel. Their alert is still active. Check their location and consider calling 112.`,
+      'alert', 'red',
+    );
+    if (activeAlertRef.current) {
+      setDuressActive(true);
+      localStorage.setItem(`duress:${me}`, '1');
+    } else {
+      triggerSOS('red', { silent: true, hidden: true, evidenceMs: 10000 });
+    }
+  }, [sendAppMessage, triggerSOS]);
+
   const stopIncomingAlarm = useCallback(() => {
     // Mute locally; the sender is the only one who can end their alert.
-    if (incomingAlert) setDismissedAlertIds(prev => new Set(prev).add(incomingAlert.alertId));
+    if (!incomingAlert) return;
+    setDismissedAlertIds(prev => {
+      const next = new Set(prev).add(incomingAlert.alertId);
+      // Remember on this device so a closed alert doesn't pop up again after reopening the app.
+      localStorage.setItem(DISMISSED_KEY, JSON.stringify([...next].slice(-100)));
+      return next;
+    });
   }, [incomingAlert]);
 
   const updateLocation = useCallback((lat: number, lng: number) => {
@@ -438,8 +558,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       authReady, userId, userName,
       contacts, addContact, removeContact,
       contactRequests, acceptContactRequest, declineContactRequest,
-      protectedPeople, revokeProtection,
-      activeAlert, triggerSOS, stopSOS, locationError,
+      protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
+      // While under duress the alert keeps running but the UI is told nothing is happening.
+      activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError,
+      pinConfigured, refreshPinState, verifyPin, enterDuress,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
       updateLocation, logout, updateName, inbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,

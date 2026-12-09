@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Footprints, Plus, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 import { Screen, PageHeader, Content, Card, Button } from '@/components/ui';
+import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
 
 const PRESETS = [10, 15, 20, 30, 45, 60];
 const GRACE_S = 30;
@@ -18,7 +19,8 @@ const fmt = (ms: number) => {
 };
 
 export default function SafeWalkPage() {
-  const { triggerSOS, activeAlert, sendAppMessage, userName, contacts } = useAppStore();
+  const { triggerSOS, activeAlert, sendAppMessage, userName, contacts, enterDuress } = useAppStore();
+  const [confirmingSafe, setConfirmingSafe] = useState(false);
   const [minutes, setMinutes] = useState(15);
   const [destination, setDestination] = useState('');
   const [walk, setWalk] = useState<Walk | null>(null);
@@ -84,6 +86,13 @@ export default function SafeWalkPage() {
     sendAppMessage(`${name} arrived safely${walk?.destination ? ` at ${walk.destination}` : ''}.`, 'system');
   };
 
+  // Duress PIN: looks like a normal finish, but a hidden SOS starts.
+  const arrivedUnderDuress = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setWalk(null);
+    enterDuress('walk');
+  };
+
   return (
     <Screen>
       <PageHeader title="Safe walk" back />
@@ -133,7 +142,7 @@ export default function SafeWalkPage() {
             <p className="text-slate-400 mt-2">Your time is up. SOS will be sent in</p>
             <p className="text-5xl font-bold tabular-nums text-orange-400 my-6">{Math.ceil(graceLeft / 1000)}s</p>
             <div className="space-y-3">
-              <Button variant="safe" onClick={arrived}><CheckCircle2 className="w-5 h-5" /> I&apos;m safe</Button>
+              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> I&apos;m safe</Button>
               <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> I need 5 more minutes</Button>
             </div>
           </div>
@@ -145,13 +154,21 @@ export default function SafeWalkPage() {
               {accepted > 0 ? `${accepted} contact${accepted > 1 ? 's' : ''} will be alerted if you don't check in.` : 'No contacts will be alerted.'}
             </p>
             <div className="space-y-3">
-              <Button variant="safe" onClick={arrived}><CheckCircle2 className="w-5 h-5" /> I&apos;ve arrived safely</Button>
+              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> I&apos;ve arrived safely</Button>
               <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> Add 5 minutes</Button>
               <Button variant="danger" onClick={() => triggerSOS('red')}><ShieldAlert className="w-5 h-5" /> Send SOS now</Button>
             </div>
           </div>
         )}
       </Content>
+      <ConfirmSafeDialog
+        open={confirmingSafe}
+        title="End safe walk?"
+        description="Your contacts will be told you arrived safely."
+        onSafe={() => { setConfirmingSafe(false); arrived(); }}
+        onDuress={() => { setConfirmingSafe(false); arrivedUnderDuress(); }}
+        onCancel={() => setConfirmingSafe(false)}
+      />
     </Screen>
   );
 }

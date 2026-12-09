@@ -32,7 +32,7 @@ const POINTS = [
   {
     icon: Trash2,
     title: 'Your control',
-    body: 'Remove contacts and inbox items whenever you like. To delete your account and all its data, contact the Raksha team.',
+    body: 'Remove or block contacts whenever you like. Delete your account and all its data any time from Profile → Edit → Delete my account. Alerts you already sent stay in the inboxes of the people who received them.',
   },
 ];
 

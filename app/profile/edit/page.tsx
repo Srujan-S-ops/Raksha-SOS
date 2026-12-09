@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendEmailVerification } from 'firebase/auth';
-import { MailCheck, MailWarning } from 'lucide-react';
+import { MailCheck, MailWarning, Trash2 } from 'lucide-react';
+import { deleteAccount } from '@/lib/account';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
@@ -27,6 +28,29 @@ export default function EditProfilePage() {
   const [savingPw, setSavingPw] = useState(false);
 
   const [verifySent, setVerifySent] = useState(false);
+
+  // Delete account
+  const [showDelete, setShowDelete] = useState(false);
+  const [deletePw, setDeletePw] = useState('');
+  const [deleteWord, setDeleteWord] = useState('');
+  const [deleteMsg, setDeleteMsg] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const confirmDelete = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDeleteMsg('');
+    setDeleting(true);
+    try {
+      await deleteAccount(deletePw);
+      router.replace('/login');
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      setDeleteMsg(code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+        ? 'Your password is incorrect.'
+        : 'Could not delete your account. Check your connection and try again.');
+      setDeleting(false);
+    }
+  };
 
   const saveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +146,33 @@ export default function EditProfilePage() {
             </Button>
           </Card>
         </form>
+
+        <section>
+          <SectionTitle>Danger zone</SectionTitle>
+          {!showDelete ? (
+            <Button variant="danger" onClick={() => setShowDelete(true)}><Trash2 className="w-4 h-4" /> Delete my account</Button>
+          ) : (
+            <form onSubmit={confirmDelete}>
+              <Card className="p-4 space-y-3 border-red-900/60">
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  This permanently deletes your account, contacts, inbox, alerts and evidence clips. Your contacts will stop receiving your alerts.
+                  <b className="text-white"> This cannot be undone.</b>
+                </p>
+                <label htmlFor="del-pw" className="text-sm text-slate-400">Your password</label>
+                <input id="del-pw" type="password" value={deletePw} onChange={e => setDeletePw(e.target.value)} autoComplete="current-password" className={inputCls} required />
+                <label htmlFor="del-word" className="text-sm text-slate-400">Type DELETE to confirm</label>
+                <input id="del-word" value={deleteWord} onChange={e => setDeleteWord(e.target.value)} autoCapitalize="characters" className={inputCls} required />
+                {deleteMsg && <p role="alert" className="text-sm text-red-300">{deleteMsg}</p>}
+                <Button type="submit" variant="danger" disabled={deleting || !deletePw || deleteWord.trim().toUpperCase() !== 'DELETE'}>
+                  {deleting ? 'Deleting…' : 'Permanently delete account'}
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => { setShowDelete(false); setDeletePw(''); setDeleteWord(''); setDeleteMsg(''); }}>
+                  Cancel
+                </Button>
+              </Card>
+            </form>
+          )}
+        </section>
       </div>
     </div>
   );

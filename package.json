@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:rules": "firebase emulators:exec --only database --project demo-raksha \"node --test tests/database.rules.test.mjs\""
   },
   "dependencies": {
     "@capacitor/android": "^8.3.0",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.3.0",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

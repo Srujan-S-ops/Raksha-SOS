@@ -1,5 +1,7 @@
 "use client";
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
+import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
 import { useAppStore } from '@/lib/Store';
 import { MapPin, ShieldAlert, Phone, MessageSquare, Loader2, CheckCircle2 } from 'lucide-react';
 
@@ -7,16 +9,25 @@ const DEFAULT_SMS = 'HELP! I am in danger. Track my location here:';
 
 /** What the person who raised the alert sees. Location tracking itself lives in the store. */
 export default function EmergencyOverlay() {
-  const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error } = useAppStore();
+  const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error, enterDuress } = useAppStore();
   const pathname = usePathname();
+  const [confirmingSafe, setConfirmingSafe] = useState(false);
 
   if (!activeAlert) return null;
   const location = activeAlert.location;
   const accepted = contacts.filter(c => c.status === 'accepted');
 
-  const confirmStop = () => {
-    if (window.confirm('Mark yourself safe? Your contacts will be told the alert has ended.')) stopSOS();
-  };
+  const confirmStop = () => setConfirmingSafe(true);
+  const dialog = (
+    <ConfirmSafeDialog
+      open={confirmingSafe}
+      title="Are you safe?"
+      description="Your contacts will be told the alert has ended."
+      onSafe={() => { setConfirmingSafe(false); stopSOS(); }}
+      onDuress={() => { setConfirmingSafe(false); enterDuress('alert'); }}
+      onCancel={() => setConfirmingSafe(false)}
+    />
+  );
 
   // Yellow / orange: a slim banner on every screen except Home (Home shows its own card).
   if (activeAlert.level !== 'red') {
@@ -29,6 +40,7 @@ export default function EmergencyOverlay() {
           <p className="flex-1 text-sm font-medium">{orange ? 'Sharing your live location' : 'Contacts know you feel unsafe'}</p>
           <button onClick={confirmStop} className="text-sm font-semibold underline underline-offset-2">Stop</button>
         </div>
+        {dialog}
       </div>
     );
   }
@@ -91,6 +103,7 @@ export default function EmergencyOverlay() {
           I&apos;m safe now
         </button>
       </div>
+      {dialog}
     </div>
   );
 }

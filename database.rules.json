@@ -6,6 +6,7 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
 
         "profile": {
           ".write": "auth != null && auth.uid === $uid",
@@ -63,6 +64,16 @@
           }
         },
 
+        "blocked": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$blockedUid": {
+            ".validate": "newData.hasChildren(['name', 'blockedAt']) && $blockedUid !== $uid",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "blockedAt": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+            "$other": { ".validate": false }
+          }
+        },
+
         "$other": { ".validate": false }
       }
     },
@@ -72,7 +83,7 @@
         ".read": "auth != null && auth.uid === $toUid",
         "$fromUid": {
           ".read": "auth != null && auth.uid === $fromUid",
-          ".write": "auth != null && $fromUid !== $toUid && (auth.uid === $fromUid || (auth.uid === $toUid && !newData.exists()))",
+          ".write": "auth != null && $fromUid !== $toUid && ((auth.uid === $fromUid && (!newData.exists() || !root.child('users').child($toUid).child('blocked').child($fromUid).exists())) || (auth.uid === $toUid && !newData.exists()))",
           ".validate": "newData.hasChildren(['fromName', 'timestamp'])",
           "fromName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
           "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },

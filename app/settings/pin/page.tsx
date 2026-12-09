@@ -1,0 +1,98 @@
+"use client";
+import React, { useState } from 'react';
+import { KeyRound, ShieldAlert } from 'lucide-react';
+import { useAppStore } from '@/lib/Store';
+import { hashPin, isValidPin, storePins } from '@/lib/pin';
+import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
+
+const pinInput = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em] outline-none focus:border-emerald-500';
+
+export default function PinSettingsPage() {
+  const { userId, pinConfigured, refreshPinState, verifyPin } = useAppStore();
+  const [current, setCurrent] = useState('');
+  const [safe, setSafe] = useState('');
+  const [safe2, setSafe2] = useState('');
+  const [duress, setDuress] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const digits = (v: string) => v.replace(/\D/g, '').slice(0, 6);
+
+  const requireCurrent = async () => {
+    if (!pinConfigured) return true;
+    if ((await verifyPin(current)) !== 'safe') {
+      setMsg({ ok: false, text: 'Your current Safety PIN is incorrect.' });
+      return false;
+    }
+    return true;
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(null);
+    if (!isValidPin(safe)) return setMsg({ ok: false, text: 'Safety PIN must be 4 to 6 digits.' });
+    if (safe !== safe2) return setMsg({ ok: false, text: 'The two Safety PINs do not match.' });
+    if (duress && !isValidPin(duress)) return setMsg({ ok: false, text: 'Duress PIN must be 4 to 6 digits.' });
+    if (duress && duress === safe) return setMsg({ ok: false, text: 'Duress PIN must be different from your Safety PIN.' });
+    setBusy(true);
+    if (!(await requireCurrent())) return setBusy(false);
+    storePins(userId, { safe: await hashPin(userId, safe), ...(duress ? { duress: await hashPin(userId, duress) } : {}) });
+    refreshPinState();
+    setBusy(false);
+    setCurrent(''); setSafe(''); setSafe2(''); setDuress('');
+    setMsg({ ok: true, text: duress ? 'Safety PIN and duress PIN saved.' : 'Safety PIN saved.' });
+  };
+
+  const removePins = async () => {
+    setMsg(null);
+    setBusy(true);
+    if (!(await requireCurrent())) return setBusy(false);
+    storePins(userId, null);
+    refreshPinState();
+    setBusy(false);
+    setCurrent('');
+    setMsg({ ok: true, text: 'PINs removed. Anyone with your phone can now end an alert.' });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+      <PageHeader title="Safety PIN" back />
+      <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
+        <Card className="p-4 space-y-3 text-sm text-slate-300 leading-relaxed">
+          <p className="flex gap-3"><KeyRound className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span><b className="text-white">Safety PIN</b> is needed to end an alert or a safe walk, so nobody can stop it by grabbing your phone.</span></p>
+          <p className="flex gap-3"><ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
+            <span><b className="text-white">Duress PIN</b> (optional): if someone forces you to stop, enter this instead. The screen shows the alert ended, but it secretly keeps running and your contacts are told you may be under pressure.</span></p>
+          <p className="text-slate-500 text-xs">PINs are stored only on this phone, scrambled. If you reinstall the app, set them again.</p>
+        </Card>
+
+        <form onSubmit={save} className="space-y-6">
+          {pinConfigured && (
+            <section>
+              <SectionTitle>Current Safety PIN</SectionTitle>
+              <input type="password" inputMode="numeric" autoComplete="off" value={current} onChange={e => setCurrent(digits(e.target.value))} className={pinInput} aria-label="Current Safety PIN" />
+            </section>
+          )}
+          <section>
+            <SectionTitle>{pinConfigured ? 'New Safety PIN' : 'Safety PIN'}</SectionTitle>
+            <div className="space-y-3">
+              <input type="password" inputMode="numeric" autoComplete="off" placeholder="4–6 digits" value={safe} onChange={e => setSafe(digits(e.target.value))} className={pinInput} aria-label="Safety PIN" />
+              <input type="password" inputMode="numeric" autoComplete="off" placeholder="Repeat" value={safe2} onChange={e => setSafe2(digits(e.target.value))} className={pinInput} aria-label="Repeat Safety PIN" />
+            </div>
+          </section>
+          <section>
+            <SectionTitle>Duress PIN (optional)</SectionTitle>
+            <input type="password" inputMode="numeric" autoComplete="off" placeholder="Different 4–6 digits" value={duress} onChange={e => setDuress(digits(e.target.value))} className={pinInput} aria-label="Duress PIN" />
+          </section>
+
+          {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-emerald-400' : 'text-red-300'}`}>{msg.text}</p>}
+          <Button type="submit" variant="safe" disabled={busy}>{pinConfigured ? 'Update PINs' : 'Save PIN'}</Button>
+        </form>
+
+        {pinConfigured && (
+          <Button variant="danger" onClick={removePins} disabled={busy}>Remove PINs</Button>
+        )}
+      </div>
+    </div>
+  );
+}

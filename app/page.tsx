@@ -6,6 +6,7 @@ import { useAppStore } from '@/lib/Store';
 import CalculatorMode from '@/components/CalculatorMode';
 import HoldSOSButton from '@/components/HoldSOSButton';
 import SetupChecklist from '@/components/SetupChecklist';
+import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
 import { Card, SectionTitle } from '@/components/ui';
 import { translations, AppLanguage } from '@/lib/i18n';
 
@@ -18,9 +19,10 @@ const HELPLINES = [
 export default function Home() {
   const {
     triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady,
-    setDisguiseActive,
+    setDisguiseActive, enterDuress,
   } = useAppStore();
   const [showCalculator, setShowCalculator] = useState(false);
+  const [confirmingSafe, setConfirmingSafe] = useState(false);
   const accepted = contacts.filter(c => c.status === 'accepted').length;
   const firstName = (userName || '').split(' ')[0];
 
@@ -40,9 +42,7 @@ export default function Home() {
     );
   }
 
-  const confirmStop = () => {
-    if (window.confirm('Mark yourself safe? Your contacts will be told the alert has ended.')) stopSOS();
-  };
+  const confirmStop = () => setConfirmingSafe(true);
 
   return (
     <div className="min-h-screen bg-slate-950 pb-28">
@@ -169,6 +169,15 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <ConfirmSafeDialog
+        open={confirmingSafe}
+        title="Are you safe?"
+        description="Your contacts will be told the alert has ended."
+        onSafe={() => { setConfirmingSafe(false); stopSOS(); }}
+        onDuress={() => { setConfirmingSafe(false); enterDuress('alert'); }}
+        onCancel={() => setConfirmingSafe(false)}
+      />
     </div>
   );
 }
