@@ -1,11 +1,11 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/lib/Store';
 import { useSensors } from '@/hooks/useSensors';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
-import { Info, LogOut, ShieldAlert, Calculator } from 'lucide-react';
+import { Info, LogOut, ShieldAlert, Calculator, UserPlus, Users } from 'lucide-react';
 import CalculatorMode from '@/components/CalculatorMode';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
 import RakshaLogo from '@/components/RakshaLogo';
@@ -13,7 +13,8 @@ import UserProfileButton from '@/components/UserProfileButton';
 import { translations, languages, AppLanguage } from '@/lib/i18n';
 
 export default function Home() {
-  const { triggerSOS, stopSOS, activeAlert, userName, logout, language, setLanguage } = useAppStore();
+  const { triggerSOS, stopSOS, activeAlert, userName, logout, language, setLanguage, contacts, contactRequests, authReady } = useAppStore();
+  const acceptedCount = contacts.filter(c => c.status === 'accepted').length;
   const [showCalculator, setShowCalculator] = useState(false);
   
   const langKey = (translations[language as AppLanguage] ? language : 'en') as AppLanguage;
@@ -74,6 +75,19 @@ export default function Home() {
           </button>
         </div>
       </header>
+
+      {authReady && contactRequests.length > 0 && (
+        <Link href="/contacts" className="relative z-10 mb-3 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-200">
+          <UserPlus className="w-5 h-5 shrink-0" />
+          <span className="text-sm">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact. Tap to review.</span>
+        </Link>
+      )}
+      {authReady && acceptedCount === 0 && (
+        <Link href="/contacts" className="relative z-10 mb-3 flex items-center gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-rose-200">
+          <Users className="w-5 h-5 shrink-0" />
+          <span className="text-sm">No trusted contact has accepted yet, so SOS alerts will not reach anyone. Tap to add one.</span>
+        </Link>
+      )}
 
       {/* Main SOS Trigger Hub */}
       <div className="flex-1 flex flex-col items-center justify-center relative my-10 min-h-[300px]">

@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated native bundle and the Node.js Cloud Functions (separate runtime).
+    "android/**",
+    "functions/**",
   ]),
 ]);
 

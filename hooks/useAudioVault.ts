@@ -1,75 +1,83 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '@/lib/firebase';
 
+const MAX_UPLOAD_BYTES = 14 * 1024 * 1024; // keep under the 15 MB limit in storage.rules
+
+function pickMimeType(): string | undefined {
+  if (typeof MediaRecorder === 'undefined') return undefined;
+  const candidates = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4', 'audio/webm', 'audio/mp4'];
+  return candidates.find(t => MediaRecorder.isTypeSupported(t));
+}
+
+async function getStream(): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'user' } });
+  } catch {
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    } catch {
+      // Last resort: audio only is still useful evidence.
+      return await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+  }
+}
+
+/**
+ * Records a short clip during a RED alert and uploads it to Firebase Storage at
+ * evidence/{uid}/{alertId}. Returns the tokenised download URL, which is only
+ * shared with contacts who accepted this user's trust request.
+ */
 export function useAudioVault() {
   const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<BlobPart[]>([]);
 
-  const captureEvidence = useCallback(async (alertId: string, durationMs: number = 5000): Promise<string | null> => {
+  const captureEvidence = useCallback(async (uid: string, alertId: string, durationMs = 5000): Promise<string | null> => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return null;
+
+    let stream: MediaStream;
     try {
-      // aggressively request dual-modality: Audio + Front-facing Video
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ 
-          audio: true, 
-          video: { facingMode: "user" } 
-        });
-      } catch (err) {
-        console.warn("Front camera constraint failed (likely testing on Desktop). Falling back to default camera:", err);
-        stream = await navigator.mediaDevices.getUserMedia({ 
-          audio: true, 
-          video: true 
-        });
-      }
-      
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
+      stream = await getStream();
+    } catch (err) {
+      console.warn('Evidence capture unavailable (permission denied or no device).', err);
+      return null;
+    }
 
-      return new Promise<string | null>((resolve) => {
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) chunksRef.current.push(e.data);
-        };
+    const mimeType = pickMimeType();
+    let recorder: MediaRecorder;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch (err) {
+      stream.getTracks().forEach(t => t.stop());
+      console.warn('MediaRecorder not supported.', err);
+      return null;
+    }
 
-        mediaRecorder.onstop = async () => {
-          const videoBlob = new Blob(chunksRef.current, { type: 'video/webm' });
-          setIsRecording(false);
-          // Stop all camera and mic tracks intimately
-          stream.getTracks().forEach((track) => track.stop());
-          
-          try {
-            const reader = new FileReader();
-            reader.readAsDataURL(videoBlob);
-            reader.onloadend = () => {
-              const base64Source = reader.result as string;
-              if (base64Source.length > 5000000) { // 5MB sanity check
-                alert("WARNING: Video payload is massive (" + Math.round(base64Source.length / 1000000) + " MB). Firebase might reject it.");
-              }
-              resolve(base64Source);
-            };
-          } catch (err: any) {
-            console.error("MediaVault Encoding Error:", err);
-            alert("Encoding Error: " + err.message);
-            resolve(null);
-          }
-        };
+    const chunks: BlobPart[] = [];
+    const blob = await new Promise<Blob>((resolve) => {
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        setIsRecording(false);
+        resolve(new Blob(chunks, { type: recorder.mimeType || 'video/webm' }));
+      };
+      recorder.start();
+      setIsRecording(true);
+      setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, durationMs);
+    });
 
-        mediaRecorder.start();
-        setIsRecording(true);
+    if (blob.size === 0 || blob.size > MAX_UPLOAD_BYTES) {
+      console.warn('Evidence clip empty or too large; not uploaded.', blob.size);
+      return null;
+    }
 
-        setTimeout(() => {
-          if (mediaRecorder.state === 'recording') {
-            mediaRecorder.stop();
-          }
-        }, durationMs);
-
-      });
-
-    } catch (err: any) {
-      console.error("Camera/Mic permission denied or not supported.", err);
-      alert("Camera Start Failed: " + err.name + " - " + err.message);
+    try {
+      const contentType = (blob.type || 'video/webm').split(';')[0];
+      const ext = contentType.endsWith('mp4') ? 'mp4' : 'webm';
+      const fileRef = ref(storage, `evidence/${uid}/${alertId}.${ext}`);
+      await uploadBytes(fileRef, blob, { contentType });
+      return await getDownloadURL(fileRef);
+    } catch (err) {
+      console.warn('Evidence upload failed.', err);
       return null;
     }
   }, []);

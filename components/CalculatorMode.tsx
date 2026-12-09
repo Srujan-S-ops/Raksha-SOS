@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from 'react';
+import { evaluateExpression } from '@/lib/safeMath';
 
 interface CalculatorModeProps {
   onExit: () => void;
@@ -11,7 +12,7 @@ export default function CalculatorMode({ onExit }: CalculatorModeProps) {
   const handleInput = (char: string) => {
     setDisplay((prev) => {
       // If we've reached 10 digits and they press a number, keep accumulating to check
-      if (prev === '0' && char !== '.') {
+      if ((prev === '0' && char !== '.') || prev === 'Error') {
         return char;
       }
       return prev + char;
@@ -32,12 +33,8 @@ export default function CalculatorMode({ onExit }: CalculatorModeProps) {
     }
     
     // Evaluate simple math just for show
-    try {
-      const result = eval(display); // It's just a local basic calculator mock
-      setDisplay(String(result));
-    } catch {
-      setDisplay('Error');
-    }
+    const result = evaluateExpression(display);
+    setDisplay(result === null ? 'Error' : String(result));
   };
 
   const buttons = [

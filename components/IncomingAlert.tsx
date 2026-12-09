@@ -84,7 +84,7 @@ export default function IncomingAlert() {
         </p>
 
         <div className="flex flex-col gap-4 w-full">
-          {incomingAlert.evidenceUrl && (
+          {incomingAlert.evidenceUrl?.startsWith('https://firebasestorage.googleapis.com/') && (
             <div className="w-full bg-black/50 border-2 border-rose-500 rounded-xl overflow-hidden shadow-[0_0_30px_rgba(225,29,72,0.6)] flex flex-col items-center">
               <div className="bg-rose-600 text-white text-[10px] uppercase font-black tracking-widest px-4 py-1.5 w-full flex items-center justify-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-white animate-pulse" />

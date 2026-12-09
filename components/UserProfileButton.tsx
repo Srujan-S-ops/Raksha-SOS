@@ -1,75 +1,60 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { User } from "lucide-react";
+import React, { useState } from "react";
+import { User, MailCheck, MailWarning } from "lucide-react";
+import { sendEmailVerification } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function UserProfileButton() {
   const [isOpen, setIsOpen] = useState(false);
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const [verifySent, setVerifySent] = useState(false);
+  const user = auth.currentUser;
 
-  useEffect(() => {
-    // When opened, try extracting metadata from auth
-    if (isOpen) {
-      const currentUser = auth.currentUser;
-      if (currentUser) {
-        setUserProfile({
-          name: currentUser.displayName || "Unknown User",
-          email: currentUser.email || "No email linked",
-          phone: currentUser.phoneNumber || "+91 XXXXXXXXXX",
-          // Mock age since Firebase auth doesn't store age natively
-          age: "24",
-        });
-      } else {
-        // Fallback or Mock
-        setUserProfile({
-          name: "Guest User",
-          email: "guest@example.com",
-          phone: "+91 9999999999",
-          age: "Unknown",
-        });
-      }
+  const resendVerification = async () => {
+    if (!user) return;
+    try {
+      await sendEmailVerification(user);
+    } catch {
+      // Rate limited or offline; the message below is still accurate enough.
     }
-  }, [isOpen]);
+    setVerifySent(true);
+  };
 
   return (
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="p-3 bg-neutral-900 border border-neutral-800 rounded-full hover:bg-neutral-800 transition text-neutral-300"
-        title="User Profile"
+        aria-label="Your profile"
       >
         <User className="w-5 h-5" />
       </button>
 
       {isOpen && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setIsOpen(false)}
-          />
-          <div className="absolute right-0 mt-3 w-64 bg-neutral-900 border border-neutral-700/50 rounded-2xl shadow-2xl p-5 z-50 animate-in fade-in slide-in-from-top-2">
-            <h3 className="text-lg font-bold text-white mb-4">User Profile</h3>
-            {userProfile ? (
+          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <div className="absolute right-0 mt-3 w-64 bg-neutral-900 border border-neutral-700/50 rounded-2xl shadow-2xl p-5 z-50">
+            <h3 className="text-lg font-bold text-white mb-4">Your profile</h3>
+            {user ? (
               <div className="space-y-3 text-sm">
                 <div>
                   <span className="text-neutral-500 text-xs uppercase tracking-wider block mb-1">Name</span>
-                  <span className="text-neutral-200 font-medium">{userProfile.name}</span>
-                </div>
-                <div>
-                  <span className="text-neutral-500 text-xs uppercase tracking-wider block mb-1">Age</span>
-                  <span className="text-neutral-200 font-medium">{userProfile.age}</span>
+                  <span className="text-neutral-200 font-medium">{user.displayName || "Not set"}</span>
                 </div>
                 <div>
                   <span className="text-neutral-500 text-xs uppercase tracking-wider block mb-1">Email</span>
-                  <span className="text-neutral-200 font-medium truncate block">{userProfile.email}</span>
-                </div>
-                <div>
-                  <span className="text-neutral-500 text-xs uppercase tracking-wider block mb-1">Phone</span>
-                  <span className="text-neutral-200 font-medium">{userProfile.phone}</span>
+                  <span className="text-neutral-200 font-medium truncate block">{user.email}</span>
+                  {user.emailVerified ? (
+                    <span className="text-emerald-400 text-xs flex items-center gap-1 mt-1"><MailCheck className="w-3.5 h-3.5" /> Verified</span>
+                  ) : (
+                    <button onClick={resendVerification} disabled={verifySent} className="text-amber-400 text-xs flex items-center gap-1 mt-1 disabled:opacity-70">
+                      <MailWarning className="w-3.5 h-3.5" />
+                      {verifySent ? "Verification email sent" : "Not verified. Send link"}
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
-              <p className="text-neutral-400 text-sm">Loading...</p>
+              <p className="text-neutral-400 text-sm">Not signed in.</p>
             )}
             <button
               onClick={() => setIsOpen(false)}

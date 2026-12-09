@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+
+        "profile": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "$other": { ".validate": false }
+        },
+
+        "contacts": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$contactUid": {
+            ".validate": "newData.hasChildren(['name', 'addedAt']) && $contactUid !== $uid",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "phone": { ".validate": "newData.isString() && newData.val().matches(/^[+0-9 ()-]{0,20}$/)" },
+            "addedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "incomingAlerts": {
+          "$alertId": {
+            ".write": "auth != null && (auth.uid === $uid ? !newData.exists() || (data.exists() && newData.child('fromUser').val() === data.child('fromUser').val()) : (root.child('links').child($uid).child(auth.uid).exists() && (!data.exists() || data.child('fromUser').val() === auth.uid) && (!newData.exists() || newData.child('fromUser').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['alertId', 'fromUser', 'senderName', 'timestamp', 'status', 'level']) && newData.child('alertId').val() === $alertId",
+            "alertId": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "fromUser": { ".validate": "newData.isString()" },
+            "senderName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+            "status": { ".validate": "newData.isString() && newData.val().matches(/^(active|stopped)$/)" },
+            "level": { ".validate": "newData.isString() && newData.val().matches(/^(yellow|orange|red)$/)" },
+            "location": {
+              ".validate": "newData.hasChildren(['lat', 'lng'])",
+              "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+              "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+              "$other": { ".validate": false }
+            },
+            "evidenceUrl": { ".validate": "newData.isString() && newData.val().beginsWith('https://firebasestorage.googleapis.com/') && newData.val().length <= 1024" },
+            "seen": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "messages": {
+          "$msgId": {
+            ".write": "auth != null && (auth.uid === $uid ? !newData.exists() : (root.child('links').child($uid).child(auth.uid).exists() && !data.exists() && newData.child('senderId').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['id', 'senderId', 'senderName', 'text', 'timestamp', 'type']) && newData.child('id').val() === $msgId",
+            "id": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "senderId": { ".validate": "newData.isString()" },
+            "senderName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
+            "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(alert|fallback|system)$/)" },
+            "priority": { ".validate": "newData.isString() && newData.val().matches(/^(yellow|orange|red)$/)" },
+            "evidenceUrl": { ".validate": "newData.isString() && newData.val().beginsWith('https://firebasestorage.googleapis.com/') && newData.val().length <= 1024" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    },
+
+    "contactRequests": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid === $toUid",
+        "$fromUid": {
+          ".read": "auth != null && auth.uid === $fromUid",
+          ".write": "auth != null && $fromUid !== $toUid && (auth.uid === $fromUid || (auth.uid === $toUid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['fromName', 'timestamp'])",
+          "fromName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "links": {
+      "$receiverUid": {
+        ".read": "auth != null && auth.uid === $receiverUid",
+        "$senderUid": {
+          ".read": "auth != null && auth.uid === $senderUid",
+          ".write": "auth != null && $senderUid !== $receiverUid && (auth.uid === $receiverUid || (auth.uid === $senderUid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['name', 'acceptedAt'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "acceptedAt": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "rateLimits": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

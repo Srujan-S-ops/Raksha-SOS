@@ -1,15 +1,33 @@
 "use client";
-import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { auth, db, isMockEnvironment } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { ref, onValue, set, update } from 'firebase/database';
+import { ref, onValue, set, update, remove, serverTimestamp } from 'firebase/database';
 import { useAudioVault } from '@/hooks/useAudioVault';
 
+export type ThreatLevel = 'yellow' | 'orange' | 'red';
+
+/** Someone I send alerts to. They must accept my request before alerts reach them. */
 export type Contact = {
   id: string;
   name: string;
   phone?: string;
+  status: 'pending' | 'accepted';
+};
+
+/** Someone who asked to add me as their trusted contact. */
+export type ContactRequest = {
+  fromUid: string;
+  fromName: string;
+  timestamp: number;
+};
+
+/** Someone I agreed to receive alerts from. I can revoke this at any time. */
+export type ProtectedPerson = {
+  uid: string;
+  name: string;
+  acceptedAt: number;
 };
 
 export type AppMessage = {
@@ -20,9 +38,8 @@ export type AppMessage = {
   timestamp: number;
   type: 'alert' | 'fallback' | 'system';
   priority?: ThreatLevel;
+  evidenceUrl?: string;
 };
-
-export type ThreatLevel = 'yellow' | 'orange' | 'red';
 
 export type AlertEvent = {
   alertId: string;
@@ -36,11 +53,17 @@ export type AlertEvent = {
 };
 
 interface AppContextType {
+  authReady: boolean;
   userId: string;
   userName: string;
   contacts: Contact[];
-  addContact: (contact: Contact) => void;
-  removeContact: (id: string) => void;
+  addContact: (contact: { id: string; name: string; phone?: string }) => Promise<void>;
+  removeContact: (id: string) => Promise<void>;
+  contactRequests: ContactRequest[];
+  acceptContactRequest: (req: ContactRequest) => Promise<void>;
+  declineContactRequest: (fromUid: string) => Promise<void>;
+  protectedPeople: ProtectedPerson[];
+  revokeProtection: (uid: string) => Promise<void>;
   activeAlert: AlertEvent | null;
   triggerSOS: (level?: ThreatLevel) => void;
   stopSOS: () => void;
@@ -49,7 +72,7 @@ interface AppContextType {
   updateLocation: (lat: number, lng: number) => void;
   logout: () => void;
   inbox: AppMessage[];
-  sendAppMessage: (text: string, type: 'alert' | 'fallback' | 'system', priority?: ThreatLevel) => void;
+  sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => void;
   shakeAlertActive: boolean;
   setShakeAlertActive: (val: boolean) => void;
   language: string;
@@ -58,254 +81,293 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
+const PUBLIC_PATHS = ['/login', '/signup'];
+
+/** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
+export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
+
+const clip = (s: string, max: number) => s.trim().slice(0, max);
+const randomSuffix = () => Math.random().toString(36).slice(2, 8);
+
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
-  const [userId, setUserId] = useState<string>('');
+  const [authReady, setAuthReady] = useState(false);
+  const [userId, setUserId] = useState('');
   const [userName, setUserName] = useState('');
-  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [contactEntries, setContactEntries] = useState<Omit<Contact, 'status'>[]>([]);
+  const [acceptedBy, setAcceptedBy] = useState<Record<string, boolean>>({});
+  const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
+  const [protectedPeople, setProtectedPeople] = useState<ProtectedPerson[]>([]);
   const [activeAlert, setActiveAlert] = useState<AlertEvent | null>(null);
   const [incomingAlert, setIncomingAlert] = useState<AlertEvent | null>(null);
-  const [location, setLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(new Set());
   const [inbox, setInbox] = useState<AppMessage[]>([]);
   const [shakeAlertActive, setShakeAlertActive] = useState(false);
   const [language, setLanguage] = useState<string>('en');
   const { captureEvidence } = useAudioVault();
-  
+
   const router = useRouter();
   const pathname = usePathname();
 
-  const contactsRef = useRef(contacts);
-  contactsRef.current = contacts;
-  const userIdRef = useRef(userId);
-  userIdRef.current = userId;
-  const userNameRef = useRef(userName);
-  userNameRef.current = userName;
+  const contacts: Contact[] = contactEntries.map(c => ({
+    ...c,
+    status: acceptedBy[c.id] ? 'accepted' : 'pending',
+  }));
 
+  // Refs so long-lived callbacks always see fresh values (synced after each render).
+  const acceptedContactsRef = useRef<Contact[]>([]);
+  const userIdRef = useRef('');
+  const userNameRef = useRef('');
+  const activeAlertRef = useRef<AlertEvent | null>(null);
+  const locationRef = useRef<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
-    if (isMockEnvironment) {
-       const mockId = typeof window !== 'undefined' ? localStorage.getItem('userId') || `user_${Math.random().toString(36).substring(2, 9)}` : 'user_123';
-       setUserId(mockId);
-       setUserName('Mock User');
-       if (typeof window !== 'undefined') {
-         localStorage.setItem('userId', mockId);
-         const savedContacts = localStorage.getItem('contacts');
-         if (savedContacts) {
-           try {
-             setContacts(JSON.parse(savedContacts));
-           } catch (e) {
-             console.error("Failed to parse contacts from localStorage", e);
-             localStorage.removeItem('contacts');
-           }
-         }
-       }
-       return;
-    }
+    acceptedContactsRef.current = contacts.filter(c => c.status === 'accepted');
+    userIdRef.current = userId;
+    userNameRef.current = userName;
+    activeAlertRef.current = activeAlert;
+  });
 
+  // --- Auth: subscribe once, not on every navigation. ---
+  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUserId(user.uid);
-        setUserName(user.displayName || 'User');
-        
-        // Listen to Contacts from Firebase Realtime DB
-        const contactsRefObj = ref(db, `users/${user.uid}/contacts`);
-        onValue(contactsRefObj, (snapshot) => {
-          if (snapshot.exists()) {
-            setContacts(snapshot.val() || []);
-          } else {
-            setContacts([]);
-          }
-        });
-
-        // Listen to Inbox Messages
-        const inboxRefObj = ref(db, `users/${user.uid}/messages`);
-        onValue(inboxRefObj, (snapshot) => {
-          if (snapshot.exists()) {
-            const msgs = snapshot.val();
-            // We just convert to array here. We will apply priority sorting inside the messages page!
-            const msgArray = Object.values(msgs) as AppMessage[];
-            setInbox(msgArray);
-          } else {
-            setInbox([]);
-          }
-        });
-
-      } else {
-        setUserId('');
-        // Redirect to login if unauthenticated
-        if (pathname !== '/login' && pathname !== '/signup') {
-          router.push('/login');
-        }
-      }
-    });
-
-    return () => unsubscribe();
-  }, [pathname, router]);
-
-  // Listen to incoming alerts if we are logged in
-  useEffect(() => {
-    if (isMockEnvironment || !userId) return;
-
-    const incomingAlertsRef = ref(db, `users/${userId}/incomingAlerts`);
-    const unsubscribe = onValue(incomingAlertsRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const ObjectAlerts = snapshot.val();
-        // Find ALL active alerts and SORT them by newest first! 
-        // This solves the bug where a stale "Yellow" alert prevents an incoming "Red" or "Orange" alert from showing.
-        const activeAlerts = Object.values(ObjectAlerts).filter((a: any) => a.status === 'active') as AlertEvent[];
-        
-        if (activeAlerts.length > 0) {
-          const newestActiveAlert = activeAlerts.sort((a, b) => b.timestamp - a.timestamp)[0];
-          setIncomingAlert(newestActiveAlert);
-        } else {
-          setIncomingAlert(null); // All stopped
-        }
-      } else {
+      setUserId(user?.uid ?? '');
+      setUserName(user ? clip(user.displayName || 'User', 60) : '');
+      setAuthReady(true);
+      if (!user) {
+        setContactEntries([]);
+        setAcceptedBy({});
+        setContactRequests([]);
+        setProtectedPeople([]);
+        setInbox([]);
         setIncomingAlert(null);
+        setActiveAlert(null);
       }
     });
-
     return () => unsubscribe();
+  }, []);
+
+  // --- Route guard. ---
+  useEffect(() => {
+    if (authReady && !userId && !PUBLIC_PATHS.includes(pathname)) {
+      router.replace('/login');
+    }
+  }, [authReady, userId, pathname, router]);
+
+  // --- Per-user data listeners (cleaned up on logout / user change). ---
+  useEffect(() => {
+    if (!userId) return;
+    const unsubs: (() => void)[] = [];
+
+    unsubs.push(onValue(ref(db, `users/${userId}/contacts`), (snap) => {
+      const val = snap.val() || {};
+      const list = Object.entries(val as Record<string, { name?: string; phone?: string }>)
+        .filter(([id]) => isValidSafetyId(id))
+        .map(([id, c]) => ({ id, name: c?.name || 'Contact', phone: c?.phone || undefined }));
+      setContactEntries(list);
+    }));
+
+    unsubs.push(onValue(ref(db, `users/${userId}/messages`), (snap) => {
+      setInbox(snap.exists() ? (Object.values(snap.val()) as AppMessage[]) : []);
+    }));
+
+    unsubs.push(onValue(ref(db, `contactRequests/${userId}`), (snap) => {
+      const val = (snap.val() || {}) as Record<string, { fromName: string; timestamp: number }>;
+      setContactRequests(Object.entries(val).map(([fromUid, r]) => ({ fromUid, fromName: r.fromName, timestamp: r.timestamp })));
+    }));
+
+    unsubs.push(onValue(ref(db, `links/${userId}`), (snap) => {
+      const val = (snap.val() || {}) as Record<string, { name: string; acceptedAt: number }>;
+      setProtectedPeople(Object.entries(val).map(([uid, l]) => ({ uid, name: l.name, acceptedAt: l.acceptedAt })));
+    }));
+
+    unsubs.push(onValue(ref(db, `users/${userId}/incomingAlerts`), (snap) => {
+      const all = snap.exists() ? (Object.values(snap.val()) as AlertEvent[]) : [];
+      const active = all.filter(a => a.status === 'active').sort((a, b) => b.timestamp - a.timestamp);
+      setIncomingAlert(active[0] ?? null);
+    }));
+
+    return () => unsubs.forEach(u => u());
   }, [userId]);
 
-  const addContact = async (contact: Contact) => {
-    const updated = [...contacts, contact];
-    setContacts(updated);
-    if (!isMockEnvironment && userId) {
-      await set(ref(db, `users/${userId}/contacts`), updated);
-    } else if (typeof window !== 'undefined') {
-      localStorage.setItem('contacts', JSON.stringify(updated));
-    }
-  };
+  // --- Watch whether each of my contacts has accepted me (links/{contact}/{me}). ---
+  const contactIdsKey = contactEntries.map(c => c.id).sort().join(',');
+  useEffect(() => {
+    // Stale keys are harmless: status is only read for current contacts,
+    // and the database rules reject alerts to anyone who has not accepted.
+    if (!userId || !contactIdsKey) return;
+    const ids = contactIdsKey.split(',');
+    const unsubs = ids.map(id =>
+      onValue(
+        ref(db, `links/${id}/${userId}`),
+        (snap) => setAcceptedBy(prev => ({ ...prev, [id]: snap.exists() })),
+        () => setAcceptedBy(prev => ({ ...prev, [id]: false })),
+      )
+    );
+    return () => unsubs.forEach(u => u());
+  }, [userId, contactIdsKey]);
 
-  const removeContact = async (id: string) => {
-    const updated = contacts.filter(c => c.id !== id);
-    setContacts(updated);
-    if (!isMockEnvironment && userId) {
-      await set(ref(db, `users/${userId}/contacts`), updated);
-    } else if (typeof window !== 'undefined') {
-      localStorage.setItem('contacts', JSON.stringify(updated));
-    }
-  };
+  // --- Contacts & consent ---
+  const addContact = useCallback(async ({ id, name, phone }: { id: string; name: string; phone?: string }) => {
+    const me = userIdRef.current;
+    const cleanId = id.trim();
+    if (!me) throw new Error('You are signed out.');
+    if (!isValidSafetyId(cleanId)) throw new Error('That Safety ID is not valid.');
+    if (cleanId === me) throw new Error('You cannot add yourself.');
 
-  const sendAppMessage = (text: string, type: 'alert' | 'fallback' | 'system', priority?: ThreatLevel) => {
-    if (!userIdRef.current || isMockEnvironment) return;
-    const msgId = `msg_${Date.now()}`;
-    const msg: AppMessage = {
-      id: msgId,
-      senderId: userIdRef.current,
-      senderName: userNameRef.current,
-      text,
-      timestamp: Date.now(),
-      type,
-      priority
-    };
-    contactsRef.current.forEach(contact => {
-      set(ref(db, `users/${contact.id}/messages/${msgId}`), msg);
-    });
-  };
+    const entry: Record<string, unknown> = { name: clip(name, 60), addedAt: serverTimestamp() };
+    const cleanPhone = (phone || '').replace(/[^+0-9 ()-]/g, '').slice(0, 20);
+    if (cleanPhone) entry.phone = cleanPhone;
 
-  const triggerSOS = (level: ThreatLevel = 'red') => {
-    if (!userIdRef.current) return;
-    const alertId = `alert_${userIdRef.current}_${Date.now()}`;
-    const alert: AlertEvent = {
-      alertId,
-      fromUser: userIdRef.current,
-      senderName: userNameRef.current,
-      location,
-      timestamp: Date.now(),
-      status: 'active',
-      level
-    };
-    setActiveAlert(alert);
-    
-    if (!isMockEnvironment) {
-       // Check if offline to trigger immediate local SMS fallback
-       const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
-
-       if (isOffline && level === 'red') {
-         const locString = location ? `${location.lat},${location.lng}` : '';
-         const gmapsLink = locString ? `https://maps.google.com/?q=${locString}` : 'Unknown location';
-         const smsBody = `SOS! I am offline and in danger. My last location: ${gmapsLink}`;
-         window.open(`sms:?body=${encodeURIComponent(smsBody)}`, '_system');
-       }
-
-       // Broadcast directly to trusted contacts incoming alerts queue
-       contactsRef.current.forEach(contact => {
-          set(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), alert);
-       });
-
-       // Also log it into their inbox with highest priority sorting
-       sendAppMessage(`${userNameRef.current} triggered a ${level.toUpperCase()} alert!`, 'alert', level);
-
-       // Auto-trigger SMS fallback directly when Red SOS is hit
-       if (level === 'red') {
-         sendAppMessage(`${userNameRef.current} triggered critical SMS FALLBACK!`, 'fallback', 'red');
-
-         // Secretly record audio/video if Red Alert (ultra-fast 2.5s burst for demo)
-         captureEvidence(alertId, 2500).then((base64Url) => {
-           if (base64Url) {
-             // Append Base64 Video instantly to the active database streams
-             contactsRef.current.forEach(contact => {
-               update(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), { evidenceUrl: base64Url });
-             });
-             setActiveAlert(prev => prev ? { ...prev, evidenceUrl: base64Url } : null);
-             
-             // Log the massive base64 payload into the persistent message inbox structure
-             sendAppMessage(`Video Evidence Captured: ${base64Url}`, 'fallback', 'red');
-           }
-         });
-       }
-
-    } else {
-      console.log("SOS TRIGGERED! Broadcasting to contacts:", contactsRef.current);
-    }
-  };
-
-  const stopSOS = () => {
-    if (activeAlert) {
-      if (!isMockEnvironment && userIdRef.current) {
-        contactsRef.current.forEach(contact => {
-           set(ref(db, `users/${contact.id}/incomingAlerts/${activeAlert.alertId}/status`), 'stopped');
-        });
-      }
-      setActiveAlert(null);
-      console.log("SOS STOPPED!");
-    }
-  };
-
-  const stopIncomingAlarm = () => {
-    // If the receiver hit 'STOP' locally just mute it locally
-    setIncomingAlert(null);
-  };
-
-  const updateLocation = React.useCallback((lat: number, lng: number) => {
-    setLocation({ lat, lng });
-    setActiveAlert(prev => {
-      if (prev) {
-        if (!isMockEnvironment && userIdRef.current) {
-          contactsRef.current.forEach(c => {
-             set(ref(db, `users/${c.id}/incomingAlerts/${prev.alertId}/location`), {lat, lng});
-          });
-        }
-        return { ...prev, location: { lat, lng } };
-      }
-      return null;
+    await set(ref(db, `users/${me}/contacts/${cleanId}`), entry);
+    await set(ref(db, `contactRequests/${cleanId}/${me}`), {
+      fromName: clip(userNameRef.current || 'User', 60),
+      timestamp: serverTimestamp(),
     });
   }, []);
 
-  const logout = () => {
-    if (!isMockEnvironment) {
-      signOut(auth);
-    } else {
-      router.push('/login');
+  const removeContact = useCallback(async (id: string) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    await Promise.allSettled([
+      remove(ref(db, `users/${me}/contacts/${id}`)),
+      remove(ref(db, `contactRequests/${id}/${me}`)),
+      remove(ref(db, `links/${id}/${me}`)),
+    ]);
+  }, []);
+
+  const acceptContactRequest = useCallback(async (req: ContactRequest) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    await set(ref(db, `links/${me}/${req.fromUid}`), {
+      name: clip(req.fromName || 'Contact', 60),
+      acceptedAt: serverTimestamp(),
+    });
+    await remove(ref(db, `contactRequests/${me}/${req.fromUid}`));
+  }, []);
+
+  const declineContactRequest = useCallback(async (fromUid: string) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    await remove(ref(db, `contactRequests/${me}/${fromUid}`));
+  }, []);
+
+  const revokeProtection = useCallback(async (uid: string) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    await remove(ref(db, `links/${me}/${uid}`));
+  }, []);
+
+  // --- Messaging & alerts (only reach contacts who accepted; rules enforce this too) ---
+  const sendAppMessage = useCallback((text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => {
+    const me = userIdRef.current;
+    if (!me) return;
+    const msgId = `msg_${Date.now()}_${randomSuffix()}`;
+    const msg: Record<string, unknown> = {
+      id: msgId,
+      senderId: me,
+      senderName: clip(userNameRef.current || 'User', 60),
+      text: clip(text, 500),
+      timestamp: serverTimestamp(),
+      type,
+    };
+    if (priority) msg.priority = priority;
+    if (evidenceUrl) msg.evidenceUrl = evidenceUrl;
+    acceptedContactsRef.current.forEach(contact => {
+      set(ref(db, `users/${contact.id}/messages/${msgId}`), msg).catch(err => console.warn('Message not delivered', err?.code));
+    });
+  }, []);
+
+  const triggerSOS = useCallback((level: ThreatLevel = 'red') => {
+    const me = userIdRef.current;
+    if (!me) return;
+    const alertId = `alert_${me}_${Date.now()}`;
+    const location = locationRef.current;
+    const alert: AlertEvent = {
+      alertId,
+      fromUser: me,
+      senderName: clip(userNameRef.current || 'User', 60),
+      location,
+      timestamp: Date.now(),
+      status: 'active',
+      level,
+    };
+    setActiveAlert(alert);
+
+    const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+    if (isOffline && level === 'red') {
+      const gmapsLink = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : 'Unknown location';
+      const phones = acceptedContactsRef.current.map(c => c.phone).filter(Boolean).join(',');
+      const smsBody = `SOS! I am offline and in danger. My last location: ${gmapsLink}`;
+      window.open(`sms:${phones}?body=${encodeURIComponent(smsBody)}`, '_system');
     }
-  };
+
+    const payload: Record<string, unknown> = { ...alert, timestamp: serverTimestamp() };
+    if (!location) delete payload.location;
+    acceptedContactsRef.current.forEach(contact => {
+      set(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), payload)
+        .catch(err => console.warn('Alert not delivered', err?.code));
+    });
+
+    sendAppMessage(`${alert.senderName} triggered a ${level.toUpperCase()} alert.`, 'alert', level);
+
+    if (level === 'red') {
+      captureEvidence(me, alertId, 5000).then((url) => {
+        if (!url) return;
+        acceptedContactsRef.current.forEach(contact => {
+          update(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), { evidenceUrl: url })
+            .catch(err => console.warn('Evidence link not delivered', err?.code));
+        });
+        setActiveAlert(prev => (prev && prev.alertId === alertId ? { ...prev, evidenceUrl: url } : prev));
+        sendAppMessage('Video evidence captured.', 'fallback', 'red', url);
+      });
+    }
+  }, [captureEvidence, sendAppMessage]);
+
+  const stopSOS = useCallback(() => {
+    const current = activeAlertRef.current;
+    if (!current) return;
+    if (userIdRef.current) {
+      acceptedContactsRef.current.forEach(contact => {
+        set(ref(db, `users/${contact.id}/incomingAlerts/${current.alertId}/status`), 'stopped')
+          .catch(err => console.warn('Stop not delivered', err?.code));
+      });
+    }
+    setActiveAlert(null);
+  }, []);
+
+  const stopIncomingAlarm = useCallback(() => {
+    // Mute locally; the sender is the only one who can end their alert.
+    if (incomingAlert) setDismissedAlertIds(prev => new Set(prev).add(incomingAlert.alertId));
+  }, [incomingAlert]);
+
+  const updateLocation = useCallback((lat: number, lng: number) => {
+    locationRef.current = { lat, lng };
+    const current = activeAlertRef.current;
+    if (!current) return;
+    if (userIdRef.current) {
+      acceptedContactsRef.current.forEach(c => {
+        set(ref(db, `users/${c.id}/incomingAlerts/${current.alertId}/location`), { lat, lng })
+          .catch(err => console.warn('Location not delivered', err?.code));
+      });
+    }
+    setActiveAlert(prev => (prev ? { ...prev, location: { lat, lng } } : prev));
+  }, []);
+
+  const logout = useCallback(() => {
+    signOut(auth);
+  }, []);
+
+  const visibleIncomingAlert = incomingAlert && !dismissedAlertIds.has(incomingAlert.alertId) ? incomingAlert : null;
 
   return (
     <AppContext.Provider value={{
+      authReady, userId, userName,
+      contacts, addContact, removeContact,
+      contactRequests, acceptContactRequest, declineContactRequest,
+      protectedPeople, revokeProtection,
+      activeAlert, triggerSOS, stopSOS,
+      incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
+      updateLocation, logout, inbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,
-      userId, userName, contacts, addContact, removeContact,
-      activeAlert, triggerSOS, stopSOS, incomingAlert, stopIncomingAlarm,
-      updateLocation, logout, inbox, sendAppMessage
     }}>
       {children}
     </AppContext.Provider>

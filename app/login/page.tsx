@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth, isMockEnvironment } from '@/lib/firebase';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { friendlyAuthError } from '@/lib/authErrors';
 import { LogIn } from 'lucide-react';
 import Link from 'next/link';
 import RakshaLogo from '@/components/RakshaLogo';
@@ -13,26 +14,35 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [info, setInfo] = useState('');
   const router = useRouter();
+
+  const handleReset = async () => {
+    setError('');
+    setInfo('');
+    if (!email.trim()) {
+      setError('Enter your email above first, then tap "Forgot password?".');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+    } catch {
+      // Ignore: we show the same message either way so nobody can probe which emails have accounts.
+    }
+    setInfo('If an account exists for that email, a reset link is on its way.');
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
-    if (isMockEnvironment) {
-      setTimeout(() => {
-        router.push('/');
-      }, 500);
-      return;
-    }
+    setInfo('');
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push('/');
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Failed to login');
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      router.replace('/');
+    } catch (err) {
+      setError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -48,8 +58,13 @@ export default function Login() {
         </div>
 
         {error && (
-          <div className="p-4 bg-red-900/50 border border-red-500 rounded-2xl text-red-200 text-sm">
+          <div role="alert" className="p-4 bg-red-900/50 border border-red-500 rounded-2xl text-red-200 text-sm">
             {error}
+          </div>
+        )}
+        {info && (
+          <div className="p-4 bg-emerald-900/40 border border-emerald-600 rounded-2xl text-emerald-200 text-sm">
+            {info}
           </div>
         )}
 
@@ -58,6 +73,7 @@ export default function Login() {
             <label className="text-sm font-medium text-gray-300">Email Address</label>
             <input
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -70,6 +86,7 @@ export default function Login() {
             <label className="text-sm font-medium text-gray-300">Password</label>
             <input
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -77,6 +94,10 @@ export default function Login() {
               placeholder="••••••••"
             />
           </div>
+
+          <button type="button" onClick={handleReset} className="text-sm text-neutral-400 hover:text-white -mt-2">
+            Forgot password?
+          </button>
 
           <button
             type="submit"
@@ -93,7 +114,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-gray-400">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href="/signup" className="text-red-500 font-bold hover:underline">
             Sign Up
           </Link>

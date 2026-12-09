@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { ref, set } from 'firebase/database';
-import { auth, db, isMockEnvironment } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import { ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 
@@ -21,32 +22,28 @@ export default function SignUp() {
     setLoading(true);
     setError('');
 
-    if (isMockEnvironment) {
-      setTimeout(() => {
-        router.push('/');
-      }, 500);
+    const cleanName = name.trim().slice(0, 60);
+    if (!cleanName) {
+      setError('Please enter your name.');
+      setLoading(false);
+      return;
+    }
+    const pwIssue = passwordProblem(password);
+    if (pwIssue) {
+      setError(pwIssue);
+      setLoading(false);
       return;
     }
 
     try {
-      // 1. Create User
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-      
-      // 2. Set Display Name
-      await updateProfile(user, { displayName: name });
-      
-      // 3. Create Realtime Database Profile
-      await set(ref(db, `users/${user.uid}`), {
-        name: name,
-        email: email,
-        contacts: [] // Initialize empty contacts array
-      });
-
-      router.push('/');
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Failed to create account');
+      const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      await updateProfile(user, { displayName: cleanName });
+      // Only the name is stored in the database; email stays in Firebase Auth.
+      await set(ref(db, `users/${user.uid}/profile`), { name: cleanName });
+      sendEmailVerification(user).catch(() => { /* non-blocking */ });
+      router.replace('/');
+    } catch (err) {
+      setError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -74,6 +71,8 @@ export default function SignUp() {
             <label className="text-sm font-medium text-gray-300">Full Name</label>
             <input
               type="text"
+              autoComplete="name"
+              maxLength={60}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -86,6 +85,7 @@ export default function SignUp() {
             <label className="text-sm font-medium text-gray-300">Email Address</label>
             <input
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -98,13 +98,15 @@ export default function SignUp() {
             <label className="text-sm font-medium text-gray-300">Password</label>
             <input
               type="password"
+              autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
               placeholder="••••••••"
-              minLength={6}
+              minLength={8}
             />
+            <p className="text-xs text-neutral-500">At least 8 characters, with letters and numbers.</p>
           </div>
 
           <button

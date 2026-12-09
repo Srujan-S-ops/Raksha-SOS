@@ -1,9 +1,13 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
-import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
+import { getFunctions } from 'firebase/functions';
 
+// This web config is public by design: it only identifies the Firebase project.
+// What actually protects user data is database.rules.json and storage.rules,
+// so never loosen those rules. Secrets (like the Gemini key) live only in
+// Cloud Functions, never in this file or in NEXT_PUBLIC_* variables.
 const firebaseConfig = {
   apiKey: "AIzaSyC1gg7v1GxmPPc5ZECTF-Kp7oKlwQ26uUg",
   authDomain: "safety-for-women-762c5.firebaseapp.com",
@@ -14,11 +18,11 @@ const firebaseConfig = {
   databaseURL: "https://safety-for-women-762c5-default-rtdb.asia-southeast1.firebasedatabase.app",
 };
 
+// Must match the region the Cloud Functions are deployed to (functions/index.js).
+export const FUNCTIONS_REGION = 'asia-south1';
+
 export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 export const db = getDatabase(app);
-export const firestore = getFirestore(app);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
-
-// Force mock environment to false to rely on the hardcoded keys
-export const isMockEnvironment = false;
+export const functions = getFunctions(app, FUNCTIONS_REGION);

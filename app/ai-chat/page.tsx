@@ -2,6 +2,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Send, ArrowLeft, Bot, User, Sparkles, Loader2, AlertTriangle } from 'lucide-react';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '@/lib/firebase';
+
+const rakshaChat = httpsCallable<
+  { message: string; history: { role: 'user' | 'model'; content: string }[] },
+  { reply: string }
+>(functions, 'rakshaChat');
 
 interface Msg {
   id: string;
@@ -14,7 +21,7 @@ export default function RakshaAIPage() {
     {
       id: 'welcome',
       role: 'model',
-      content: "Hello. I am Raksha AI. I am your personal safety assistant and advocate. You can speak to me in any language (Hindi, Kannada, Tamil, English, etc.), and I will right back. How can I assist you today?"
+      content: "Hello. I am Raksha AI. I am your personal safety assistant and advocate. You can speak to me in any language (Hindi, Kannada, Tamil, English, etc.), and I will reply in the same language. How can I assist you today?"
     }
   ]);
   const [input, setInput] = useState('');
@@ -27,9 +34,9 @@ export default function RakshaAIPage() {
   }, [messages]);
 
   const sendMessage = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || isLoading) return;
     
-    const newMsg: Msg = { id: Date.now().toString(), role: 'user', content: input };
+    const newMsg: Msg = { id: Date.now().toString(), role: 'user', content: input.trim().slice(0, 2000) };
     const chatHistory = [...messages, newMsg];
     
     setMessages(chatHistory);
@@ -38,58 +45,26 @@ export default function RakshaAIPage() {
     setErrorText('');
 
     try {
-      const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-      if (!apiKey) {
-        throw new Error("API Key missing! Please add NEXT_PUBLIC_GEMINI_API_KEY to your Vercel Environment Variables.");
-      }
-
-      const systemPrompt = "You are Raksha AI, an empathetic, highly knowledgeable, and multilingual safety advocate for women. Your primary goal is to provide immediate, actionable safety advice, explain legal rights clearly, and offer emotional support. You must automatically detect the user's language based on their input and reply in that EXACT same language fluently. Keep your replies concise, supportive, and profoundly focused on women's safety.";
-      
-      let history = chatHistory.slice(0, -1).map((m: any) => ({
-        role: m.role === 'user' ? 'user' : 'model',
-        parts: [{ text: m.content }]
-      }));
-
-      // Gemini requires the first message in history to be from 'user'
-      while (history.length > 0 && history[0].role !== 'user') {
-        history.shift();
-      }
-      
-      const lastMessage = chatHistory[chatHistory.length - 1].content;
-
-      // Call Gemini REST API directly to bypass SDK browser restrictions and avoid bundle bloat
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemPrompt }]
-          },
-          contents: [
-            ...history,
-            { role: 'user', parts: [{ text: lastMessage }] }
-          ]
-        })
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        throw new Error(data.error?.message || "Failed to connect to Raksha AI");
-      }
-
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "I am currently unable to process that request.";
+      // The Gemini key lives in a Cloud Function (functions/index.js), never in the app.
+      const history = chatHistory.slice(0, -1)
+        .filter(m => m.id !== 'welcome')
+        .map(m => ({ role: m.role, content: m.content }));
+      const result = await rakshaChat({ message: newMsg.content, history });
+      const text = result.data.reply;
 
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'model',
         content: text
       }]);
-    } catch (err: any) {
-      console.error(err);
-      setErrorText(err.message);
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      setErrorText(
+        code.includes('resource-exhausted') ? 'You have sent a lot of messages. Please wait a few minutes.' :
+        code.includes('unauthenticated') ? 'Please sign in again to use Raksha AI.' :
+        code.includes('invalid-argument') ? 'That message is too long. Please shorten it.' :
+        'Raksha AI is unavailable right now. If you are in danger, press SOS or call 112.'
+      );
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +84,7 @@ export default function RakshaAIPage() {
           </div>
           <div>
             <h1 className="font-bold text-white text-lg leading-tight uppercase tracking-widest">Raksha AI</h1>
-            <p className="text-rose-400 text-[10px] uppercase tracking-widest font-bold">Secure Connection</p>
+            <p className="text-rose-400 text-[10px] uppercase tracking-widest font-bold">Safety assistant</p>
           </div>
         </div>
       </header>
@@ -174,7 +149,8 @@ export default function RakshaAIPage() {
                   sendMessage();
                 }
               }}
-              placeholder="Ask anything securely..."
+              placeholder="Ask about safety, rights or support..."
+              maxLength={2000}
               className="w-full bg-transparent text-white px-5 py-4 outline-none resize-none max-h-32 placeholder-neutral-500"
               style={{ minHeight: '56px' }}
             />
