@@ -2,7 +2,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { ref, onValue, set, update, remove, serverTimestamp } from 'firebase/database';
 import { useAudioVault } from '@/hooks/useAudioVault';
 
@@ -82,6 +82,8 @@ interface AppContextType {
   stopIncomingAlarm: () => void;
   updateLocation: (lat: number, lng: number) => void;
   logout: () => void;
+  /** Change the display name shown to contacts on new alerts and messages. */
+  updateName: (name: string) => Promise<void>;
   inbox: AppMessage[];
   sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => void;
   shakeAlertActive: boolean;
@@ -416,6 +418,15 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     return () => navigator.geolocation.clearWatch(watchId);
   }, [activeAlertId, updateLocation]);
 
+  const updateName = useCallback(async (name: string) => {
+    const user = auth.currentUser;
+    const clean = clip(name, 60);
+    if (!user || !clean) throw new Error('Please enter your name.');
+    await updateProfile(user, { displayName: clean });
+    await set(ref(db, `users/${user.uid}/profile`), { name: clean });
+    setUserName(clean);
+  }, []);
+
   const logout = useCallback(() => {
     signOut(auth);
   }, []);
@@ -430,7 +441,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       protectedPeople, revokeProtection,
       activeAlert, triggerSOS, stopSOS, locationError,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
-      updateLocation, logout, inbox, sendAppMessage,
+      updateLocation, logout, updateName, inbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,
       settings, updateSettings, disguiseActive, setDisguiseActive,
     }}>

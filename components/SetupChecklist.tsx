@@ -5,17 +5,7 @@ import { CheckCircle2, Circle, ChevronRight } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { Card } from '@/components/ui';
-
-type PermissionStatusName = 'geolocation' | 'camera';
-
-async function isGranted(name: PermissionStatusName): Promise<boolean | null> {
-  try {
-    const status = await navigator.permissions.query({ name: name as PermissionName });
-    return status.state === 'granted';
-  } catch {
-    return null; // browser can't tell us
-  }
-}
+import { checkPermission } from '@/lib/permissions';
 
 /** "Get protected" checklist shown on Home until every step is done. */
 export default function SetupChecklist() {
@@ -26,15 +16,15 @@ export default function SetupChecklist() {
   const hasContact = contacts.some(c => c.status === 'accepted');
 
   useEffect(() => {
-    isGranted('geolocation').then(setLocation);
-    isGranted('camera').then(setCamera);
+    checkPermission('geolocation').then(st => setLocation(st === 'unknown' ? null : st === 'granted'));
+    checkPermission('camera').then(st => setCamera(st === 'unknown' ? null : st === 'granted'));
   }, []);
 
   const steps = [
     { done: hasContact, label: 'Add a trusted contact who accepts', href: '/contacts' },
-    { done: location !== false, label: 'Allow location access', href: '/profile' },
-    { done: camera !== false, label: 'Allow camera & mic for evidence', href: '/profile' },
-    { done: verified, label: 'Verify your email', href: '/profile' },
+    { done: location !== false, label: 'Allow location access', href: '/settings/access' },
+    { done: camera !== false, label: 'Allow camera & mic for evidence', href: '/settings/access' },
+    { done: verified, label: 'Verify your email', href: '/profile/edit' },
   ];
   const doneCount = steps.filter(s => s.done).length;
   if (doneCount === steps.length) return null;
