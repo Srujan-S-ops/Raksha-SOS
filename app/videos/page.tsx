@@ -1,7 +1,7 @@
 "use client";
+import { PageHeader } from '@/components/ui';
 import React from 'react';
-import Link from 'next/link';
-import { PlaySquare, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 export default function DefenseVideosPage() {
   const videos = [
@@ -28,19 +28,14 @@ export default function DefenseVideosPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black px-4 py-8 pb-32 flex flex-col pt-12 font-sans">
-      <header className="mb-8">
-        <h1 className="text-3xl font-black text-white flex items-center gap-3">
-          <PlaySquare className="text-rose-500 w-8 h-8" />
-          Training
-        </h1>
-        <p className="text-neutral-400 text-sm mt-2">Essential self-defense tutorials directly from experts.</p>
-      </header>
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+      <PageHeader title="Self-defence videos" back />
+      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       <div className="flex flex-col gap-6">
         {videos.map((vid) => (
-          <div key={vid.id} className="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
-            <div className="w-full relative pt-[56.25%] bg-black">
+          <div key={vid.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+            <div className="w-full relative pt-[56.25%] bg-slate-950">
               <iframe 
                 src={`https://www.youtube.com/embed/${vid.id}`} 
                 title={vid.title}
@@ -52,16 +47,17 @@ export default function DefenseVideosPage() {
             <div className="p-4 flex justify-between items-start">
               <div>
                 <h3 className="text-white font-bold text-base leading-tight mb-1">{vid.title}</h3>
-                <p className="text-neutral-500 text-xs font-semibold uppercase tracking-wider">{vid.creator}</p>
+                <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">{vid.creator}</p>
               </div>
             </div>
           </div>
         ))}
       </div>
       
-      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 font-bold hover:bg-neutral-800 transition">
-        Browse More on YouTube <ExternalLink className="w-4 h-4 text-neutral-500" />
+      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-bold hover:bg-slate-800 transition">
+        Browse More on YouTube <ExternalLink className="w-4 h-4 text-slate-500" />
       </a>
+      </div>
     </div>
   );
 }

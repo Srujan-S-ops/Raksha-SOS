@@ -6,7 +6,7 @@ import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } 
 import { ref, set } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
-import { ShieldAlert } from 'lucide-react';
+import RakshaLogo from '@/components/RakshaLogo';
 import Link from 'next/link';
 
 export default function SignUp() {
@@ -50,14 +50,12 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-black text-white px-6 justify-center">
+    <div className="flex flex-col min-h-screen bg-slate-950 text-white px-6 justify-center">
       <div className="w-full max-w-sm mx-auto space-y-8">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/30">
-            <ShieldAlert className="w-8 h-8 text-red-500" />
-          </div>
-          <h1 className="text-3xl font-extrabold mb-2">Create Account</h1>
-          <p className="text-gray-400">Generate your unique safety ID</p>
+        <div className="text-center flex flex-col items-center">
+          <RakshaLogo className="w-14 h-14 text-rose-500 mb-4" />
+          <h1 className="text-3xl font-bold mb-2">Create your account</h1>
+          <p className="text-slate-400">Set up Raksha in under a minute.</p>
         </div>
 
         {error && (
@@ -68,7 +66,7 @@ export default function SignUp() {
 
         <form onSubmit={handleSignUp} className="space-y-5">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">Full Name</label>
+            <label className="text-sm font-medium text-slate-300">Full Name</label>
             <input
               type="text"
               autoComplete="name"
@@ -76,51 +74,56 @@ export default function SignUp() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
               placeholder="Jane Doe"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">Email Address</label>
+            <label className="text-sm font-medium text-slate-300">Email Address</label>
             <input
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">Password</label>
+            <label className="text-sm font-medium text-slate-300">Password</label>
             <input
               type="password"
               autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
               placeholder="••••••••"
               minLength={8}
             />
-            <p className="text-xs text-neutral-500">At least 8 characters, with letters and numbers.</p>
+            <p className="text-xs text-slate-500">At least 8 characters, with letters and numbers.</p>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-bold text-lg shadow-[0_0_20px_rgba(220,38,38,0.4)] disabled:opacity-50 transition-all"
+            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-all"
           >
             {loading ? 'Creating...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="text-center text-gray-400">
+        <p className="text-xs text-slate-500 text-center leading-relaxed">
+          We store only your name. Your location is shared only during an alert, and only with contacts you approve.{' '}
+          <Link href="/privacy" className="underline underline-offset-2">How we protect you</Link>
+        </p>
+
+        <p className="text-center text-slate-400">
           Already have an account?{' '}
-          <Link href="/login" className="text-red-500 font-bold hover:underline">
+          <Link href="/login" className="text-rose-400 font-semibold hover:underline">
             Sign In
           </Link>
         </p>

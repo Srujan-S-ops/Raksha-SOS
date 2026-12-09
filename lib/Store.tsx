@@ -30,6 +30,15 @@ export type ProtectedPerson = {
   acceptedAt: number;
 };
 
+export type AppSettings = {
+  /** Shake the phone hard -> 10 second "Are you okay?" countdown -> SOS. */
+  shakeToAlert: boolean;
+  /** Listen for "help" / "save me" -> same countdown. Uses the mic continuously, so off by default. */
+  voiceDetection: boolean;
+};
+
+const DEFAULT_SETTINGS: AppSettings = { shakeToAlert: true, voiceDetection: false };
+
 export type AppMessage = {
   id: string;
   senderId: string;
@@ -79,11 +88,16 @@ interface AppContextType {
   setShakeAlertActive: (val: boolean) => void;
   language: string;
   setLanguage: (lang: string) => void;
+  settings: AppSettings;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  /** True while the disguise calculator is on screen: pauses shake/voice prompts nobody could see. */
+  disguiseActive: boolean;
+  setDisguiseActive: (v: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
 
-const PUBLIC_PATHS = ['/login', '/signup'];
+const PUBLIC_PATHS = ['/login', '/signup', '/privacy'];
 
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
@@ -106,6 +120,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [shakeAlertActive, setShakeAlertActive] = useState(false);
   const [language, setLanguageState] = useState<string>('en');
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [disguiseActive, setDisguiseActive] = useState(false);
   const { captureEvidence } = useAudioVault();
 
   const router = useRouter();
@@ -151,8 +167,19 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   // --- Remember the chosen language on this device. ---
   useEffect(() => {
     const saved = localStorage.getItem('language');
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a device preference
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of device preferences
     if (saved) setLanguageState(saved);
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem('settings') || '{}');
+      setSettings({ ...DEFAULT_SETTINGS, ...savedSettings });
+    } catch { /* ignore corrupt value */ }
+  }, []);
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings(prev => {
+      const next = { ...prev, ...patch };
+      localStorage.setItem('settings', JSON.stringify(next));
+      return next;
+    });
   }, []);
   const setLanguage = useCallback((lang: string) => {
     setLanguageState(lang);
@@ -405,6 +432,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
       updateLocation, logout, inbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,
+      settings, updateSettings, disguiseActive, setDisguiseActive,
     }}>
       {children}
     </AppContext.Provider>

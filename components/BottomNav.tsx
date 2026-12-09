@@ -2,78 +2,50 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShieldAlert, Map as MapIcon, Grid, PlaySquare, ShoppingBag, Navigation, Sparkles } from 'lucide-react';
+import { Home, Map as MapIcon, Users, LayoutGrid } from 'lucide-react';
+import { useAppStore } from '@/lib/Store';
+
+const TABS = [
+  { href: '/', label: 'Home', icon: Home, match: (p: string) => p === '/' },
+  { href: '/safe-spaces', label: 'Safe places', icon: MapIcon, match: (p: string) => p.startsWith('/safe-spaces') },
+  { href: '/contacts', label: 'Contacts', icon: Users, match: (p: string) => p.startsWith('/contacts') },
+  { href: '/tools', label: 'Tools', icon: LayoutGrid, match: (p: string) => ['/tools', '/walk', '/fake-call', '/smart-excuse', '/videos'].some(x => p.startsWith(x)) },
+];
+
+// Full-screen experiences where a tab bar would get in the way.
+const HIDDEN_ON = ['/login', '/signup', '/fake-call'];
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const { userId, contactRequests } = useAppStore();
 
-  // Hide nav on splash/login
-  if (pathname === '/login' || pathname === '/signup') return null;
+  if (!userId || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-neutral-950/90 backdrop-blur-xl border-t border-neutral-800 pb-safe z-40">
-      <div className="flex items-center justify-between px-2 py-3">
-        
-        <Link 
-          href="/" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/' ? 'text-rose-500' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <ShieldAlert className={`w-5 h-5 ${pathname === '/' ? 'animate-pulse' : ''}`} />
-          <span className="text-[9px] uppercase font-bold tracking-widest">SOS</span>
-        </Link>
-        
-        <Link 
-          href="/safe-spaces" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/safe-spaces' ? 'text-indigo-400' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <MapIcon className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-bold tracking-widest">Safe Map</span>
-        </Link>
-
-        <Link 
-          href="/videos" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/videos' ? 'text-amber-500' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <PlaySquare className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-bold tracking-widest">Tutorial</span>
-        </Link>
-
-        <Link 
-          href="/ai-chat" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/ai-chat' ? 'text-rose-500' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <Sparkles className={`w-5 h-5 ${pathname === '/ai-chat' ? 'animate-pulse' : ''}`} />
-          <span className="text-[9px] uppercase font-bold tracking-widest leading-[10px] text-center">Raksha<br/>AI</span>
-        </Link>
-        
-        <Link 
-          href="/shop" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/shop' ? 'text-emerald-500' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <ShoppingBag className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-bold tracking-widest">Shop</span>
-        </Link>
-        
-        <Link 
-          href="/tools" 
-          className={`flex flex-col flex-1 items-center gap-1.5 transition-colors ${pathname === '/tools' ? 'text-cyan-400' : 'text-neutral-500 hover:text-neutral-300'}`}
-        >
-          <Grid className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-bold tracking-widest">Tools</span>
-        </Link>
-
-        {/* 7th Button: GMaps Safe Route */}
-        <a 
-          href="https://www.google.com/maps/dir/?api=1&destination=Police+Station"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col flex-1 items-center gap-1.5 transition-colors text-blue-400 hover:text-blue-300"
-          title="Nearest Safe Route"
-        >
-          <Navigation className="w-5 h-5" />
-          <span className="text-[9px] uppercase font-bold tracking-widest">Route</span>
-        </a>
-
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800 pb-safe">
+      <div className="max-w-lg mx-auto grid grid-cols-4">
+        {TABS.map(({ href, label, icon: Icon, match }) => {
+          const active = match(pathname);
+          const badge = href === '/contacts' && contactRequests.length > 0;
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex flex-col items-center gap-1 pt-2.5 pb-1.5 text-[11px] font-medium transition-colors ${active ? 'text-rose-400' : 'text-slate-400 hover:text-slate-200'}`}
+            >
+              <span className="relative">
+                <Icon className="w-6 h-6" strokeWidth={active ? 2.4 : 1.8} />
+                {badge && (
+                  <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center">
+                    {contactRequests.length}
+                  </span>
+                )}
+              </span>
+              {label}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );

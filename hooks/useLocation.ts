@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useState, useRef } from 'react';
 
 /**
  * Hook to manage Geolocation API tracking
@@ -9,7 +9,7 @@ export const useLocation = () => {
   const [error, setError] = useState<string | null>(null);
   const watchIdRef = useRef<number | null>(null);
 
-  const startTracking = () => {
+  const startTracking = useCallback(() => {
     if (!navigator.geolocation) {
       setError('Geolocation is not supported by your browser');
       return;
@@ -27,7 +27,7 @@ export const useLocation = () => {
         setError(null);
       },
       (err) => {
-        setError(err.message);
+        setError(err.code === err.PERMISSION_DENIED ? 'Location permission is off.' : 'Could not get your location.');
       },
       {
         enableHighAccuracy: true,
@@ -35,14 +35,14 @@ export const useLocation = () => {
         maximumAge: 0
       }
     );
-  };
+  }, []);
 
-  const stopTracking = () => {
+  const stopTracking = useCallback(() => {
     if (watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
     }
-  };
+  }, []);
 
   return { location, startTracking, stopTracking, error };
 };

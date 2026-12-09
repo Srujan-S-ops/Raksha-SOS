@@ -1,171 +1,174 @@
 "use client";
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Calculator, ShieldCheck, ShieldAlert, UserPlus, MapPin, Eye, Phone } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
-import { useSensors } from '@/hooks/useSensors';
-import EmergencyOverlay from '@/components/EmergencyOverlay';
-import IncomingAlert from '@/components/IncomingAlert';
-import { ShieldAlert, Calculator, UserPlus, Users } from 'lucide-react';
 import CalculatorMode from '@/components/CalculatorMode';
-import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
-import RakshaLogo from '@/components/RakshaLogo';
+import HoldSOSButton from '@/components/HoldSOSButton';
+import SetupChecklist from '@/components/SetupChecklist';
+import { Card, SectionTitle } from '@/components/ui';
 import { translations, AppLanguage } from '@/lib/i18n';
 
+const HELPLINES = [
+  { number: '100', key: 'police' as const },
+  { number: '1091', key: 'womenHelpline' as const },
+  { number: '108', key: 'ambulance' as const },
+];
+
 export default function Home() {
-  const { triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady } = useAppStore();
-  const acceptedCount = contacts.filter(c => c.status === 'accepted').length;
+  const {
+    triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady,
+    setDisguiseActive,
+  } = useAppStore();
   const [showCalculator, setShowCalculator] = useState(false);
-  
+  const accepted = contacts.filter(c => c.status === 'accepted').length;
+  const firstName = (userName || '').split(' ')[0];
+
   const langKey = (translations[language as AppLanguage] ? language : 'en') as AppLanguage;
   const t = translations[langKey];
-  
-  // Initialize device sensor listeners (shake, voice, volume keys)
-  useSensors();
+
+  const openCalculator = () => { setDisguiseActive(true); setShowCalculator(true); };
+  const closeCalculator = () => { setDisguiseActive(false); setShowCalculator(false); };
 
   if (showCalculator) {
     return (
       <CalculatorMode
-        onExit={() => setShowCalculator(false)}
+        onExit={closeCalculator}
         onSilentSOS={() => triggerSOS('red', { silent: true, evidenceMs: 10000 })}
         alertActive={!!activeAlert}
       />
     );
   }
 
+  const confirmStop = () => {
+    if (window.confirm('Mark yourself safe? Your contacts will be told the alert has ended.')) stopSOS();
+  };
+
   return (
-    <main className="min-h-screen bg-black px-4 py-8 pb-24 relative overflow-x-hidden flex flex-col">
-      {/* Overlays */}
-      <EmergencyOverlay />
-      <IncomingAlert />
-      <ShakeAlertOverlay />
-
-      {/* Secret Calculator Trigger */}
-      <button 
-        onClick={() => setShowCalculator(true)}
-        className="absolute top-8 left-4 p-2 bg-neutral-900/50 border border-neutral-800/50 rounded-full hover:bg-neutral-800 transition text-neutral-500 z-50 opacity-30 hover:opacity-100"
-        title="Calculator"
-      >
-        <Calculator className="w-5 h-5" />
-      </button>
-
-      <header className="mb-8 flex items-center justify-between mt-2 pl-12 relative z-10">
-        <div className="flex items-center gap-3">
-          <RakshaLogo className="w-8 h-8 text-rose-500" />
-          <div>
-            <h1 className="text-3xl font-black bg-gradient-to-r from-red-500 to-red-700 bg-clip-text text-transparent">
-              {t.appTitle}
-            </h1>
-            <p className="text-gray-400 text-xs font-medium mt-1 tracking-wide uppercase">
-              {t.staySafe}, {userName || 'User'}
-            </p>
+    <div className="min-h-screen bg-slate-950 pb-28">
+      {/* Header */}
+      <header className="pt-safe">
+        <div className="max-w-lg mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-slate-400 text-sm">{t.staySafe}{firstName ? ',' : ''}</p>
+            <h1 className="text-2xl font-bold truncate">{firstName || 'Raksha'}</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={openCalculator}
+              aria-label="Open calculator disguise"
+              className="w-11 h-11 rounded-full bg-slate-900 border border-slate-800 hover:bg-slate-800 flex items-center justify-center text-slate-400"
+            >
+              <Calculator className="w-5 h-5" />
+            </button>
+            <Link
+              href="/profile"
+              aria-label="Profile"
+              className="relative w-11 h-11 rounded-full bg-slate-800 border border-slate-700 hover:bg-slate-700 flex items-center justify-center font-semibold"
+            >
+              {(userName || 'U').trim().charAt(0).toUpperCase()}
+              {contactRequests.length > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 border-2 border-slate-950" />}
+            </Link>
           </div>
         </div>
-        <Link
-          href="/profile"
-          aria-label="Profile"
-          className="relative w-11 h-11 rounded-full bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 flex items-center justify-center text-sm font-semibold text-neutral-200"
-        >
-          {(userName || 'U').trim().charAt(0).toUpperCase()}
-          {contactRequests.length > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 border-2 border-black" />}
-        </Link>
       </header>
 
-      {authReady && contactRequests.length > 0 && (
-        <Link href="/contacts" className="relative z-10 mb-3 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-200">
-          <UserPlus className="w-5 h-5 shrink-0" />
-          <span className="text-sm">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact. Tap to review.</span>
-        </Link>
-      )}
-      {authReady && acceptedCount === 0 && (
-        <Link href="/contacts" className="relative z-10 mb-3 flex items-center gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-rose-200">
-          <Users className="w-5 h-5 shrink-0" />
-          <span className="text-sm">No trusted contact has accepted yet, so SOS alerts will not reach anyone. Tap to add one.</span>
-        </Link>
-      )}
-
-      {/* Main SOS Trigger Hub */}
-      <div className="flex-1 flex flex-col items-center justify-center relative my-10 min-h-[300px]">
-        
-        {activeAlert ? (
-          <div className="z-10 w-full max-w-xs flex flex-col items-center text-center animate-in fade-in zoom-in duration-300">
-             <div className="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
-               <ShieldAlert className="w-12 h-12 text-red-500" />
-             </div>
-             <h2 className="text-2xl font-black text-rose-500 mb-2 uppercase tracking-tighter">
-               {activeAlert.level === 'red' ? t.sos : (activeAlert.level === 'orange' ? t.potentialThreat : t.cautionAlert)} {t.alertActive}
-             </h2>
-             <p className="text-sm text-neutral-400 mb-10 max-w-[250px] leading-relaxed">
-               {t.trustedNetworkReceiving}
-             </p>
-             <button
-               onClick={stopSOS}
-               className="w-full bg-neutral-900 border-2 border-rose-500/50 hover:bg-rose-500/20 text-white font-black py-5 rounded-3xl transition-all active:scale-95 shadow-[0_0_40px_rgba(225,29,72,0.4)] tracking-widest uppercase"
-             >
-               {t.stopAllAlerts}
-             </button>
-          </div>
-        ) : (
-          <>
-            {/* Pulsing rings */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-64 h-64 bg-red-500/10 rounded-full animate-ping [animation-duration:3s]" />
-              <div className="absolute w-80 h-80 bg-red-500/5 rounded-full animate-ping [animation-duration:4s]" />
+      <main className="max-w-lg mx-auto px-4 space-y-6">
+        {/* Protection status */}
+        {authReady && (
+          accepted > 0 ? (
+            <div className="flex items-center gap-2 text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-2 w-fit">
+              <ShieldCheck className="w-4 h-4" />
+              Protected · {accepted} contact{accepted > 1 ? 's' : ''} will be alerted
             </div>
-
-            {/* The 3 Threat Levels */}
-            <div className="flex flex-col items-center gap-4 z-10 w-full max-w-xs">
-              <button
-                onClick={() => triggerSOS('yellow')}
-                className="w-full relative group overflow-hidden rounded-full bg-yellow-500/10 border-2 border-yellow-500/50 hover:bg-yellow-500/20 text-yellow-500 font-bold py-3 transition-all duration-300 transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center"
-              >
-                <span className="text-lg">{t.cautionAlert}</span>
-                <span className="text-xs font-normal opacity-70 mt-0.5">{t.logUneasyFeeling}</span>
-              </button>
-
-              <button
-                onClick={() => triggerSOS('orange')}
-                className="w-full relative group overflow-hidden rounded-full bg-orange-500/10 border-2 border-orange-500/50 hover:bg-orange-500/20 text-orange-500 font-bold py-3 transition-all duration-300 transform hover:scale-105 active:scale-95 flex flex-col items-center justify-center"
-              >
-                <span className="text-lg">{t.potentialThreat}</span>
-                <span className="text-xs font-normal opacity-70 mt-0.5">{t.silentGPS}</span>
-              </button>
-
-              <button
-                onClick={() => triggerSOS('red')}
-                className="w-full relative group overflow-hidden rounded-full bg-gradient-to-br from-red-600 to-red-800 shadow-[0_0_40px_rgba(220,38,38,0.5)] text-white font-black py-8 transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_60px_rgba(220,38,38,0.7)] active:scale-95 flex flex-col items-center justify-center border-4 border-neutral-900/50 mt-2"
-              >
-                <span className="text-4xl tracking-widest">{t.sos}</span>
-                <span className="text-xs font-medium opacity-90 mt-1 uppercase">{t.immediateDanger}</span>
-              </button>
-            </div>
-
-            {/* Emergency Contacts */}
-            <div className="w-full max-w-xs mt-6 grid grid-cols-2 gap-3 z-10 pb-6">
-              <button onClick={() => window.open('tel:100', '_system')} className="bg-neutral-900 border border-neutral-800 p-3 rounded-2xl flex flex-col items-center justify-center hover:bg-neutral-800 transition shadow-lg active:scale-95">
-                <span className="text-blue-500 font-black text-xl mb-0.5">100</span>
-                <span className="text-neutral-400 text-[10px] uppercase font-bold tracking-widest text-center">{t.police}</span>
-              </button>
-              <button onClick={() => window.open('tel:1091', '_system')} className="bg-neutral-900 border border-neutral-800 p-3 rounded-2xl flex flex-col items-center justify-center hover:bg-neutral-800 transition shadow-lg active:scale-95">
-                <span className="text-rose-500 font-black text-xl mb-0.5">1091</span>
-                <span className="text-neutral-400 text-[10px] uppercase font-bold tracking-widest text-center">{t.womenHelpline}</span>
-              </button>
-              <button onClick={() => window.open('tel:1098', '_system')} className="bg-neutral-900 border border-neutral-800 p-3 rounded-2xl flex flex-col items-center justify-center hover:bg-neutral-800 transition shadow-lg active:scale-95">
-                <span className="text-indigo-400 font-black text-xl mb-0.5">1098</span>
-                <span className="text-neutral-400 text-[10px] uppercase font-bold tracking-widest text-center">{t.childHelpline}</span>
-              </button>
-              <button onClick={() => window.open('tel:108', '_system')} className="bg-neutral-900 border border-neutral-800 p-3 rounded-2xl flex flex-col items-center justify-center hover:bg-neutral-800 transition shadow-lg active:scale-95">
-                <span className="text-amber-500 font-black text-xl mb-0.5">108</span>
-                <span className="text-neutral-400 text-[10px] uppercase font-bold tracking-widest text-center">{t.ambulance}</span>
-              </button>
-              <button onClick={() => window.open('sms:?body=SOS!%20I%20am%20in%20danger%20and%20need%20immediate%20help.', '_system')} className="col-span-2 bg-neutral-900 border border-neutral-800 p-3 rounded-2xl flex flex-col items-center justify-center hover:bg-neutral-800 transition shadow-lg active:scale-95">
-                <span className="text-emerald-500 font-black text-xl mb-0.5">SMS</span>
-                <span className="text-neutral-400 text-[10px] uppercase font-bold tracking-widest text-center">Fallback</span>
-              </button>
-            </div>
-          </>
+          ) : (
+            <Link href="/contacts" className="flex items-center gap-2 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-2xl px-4 py-3">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              No contact has accepted yet, so SOS won&apos;t reach anyone. Add one →
+            </Link>
+          )
         )}
-      </div>
 
-    </main>
+        {contactRequests.length > 0 && (
+          <Link href="/contacts" className="flex items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-sky-200">
+            <UserPlus className="w-5 h-5 shrink-0" />
+            <span className="text-sm">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact. Review</span>
+          </Link>
+        )}
+
+        {/* SOS */}
+        {activeAlert ? (
+          <Card className="p-6 text-center border-rose-500/40">
+            <div className="w-16 h-16 mx-auto rounded-full bg-rose-500/15 flex items-center justify-center mb-4">
+              <ShieldAlert className="w-8 h-8 text-rose-400" />
+            </div>
+            <p className="text-lg font-semibold">
+              {activeAlert.level === 'red' ? 'SOS is active' : activeAlert.level === 'orange' ? 'Sharing your live location' : 'Contacts know you feel unsafe'}
+            </p>
+            <p className="text-sm text-slate-400 mt-1 mb-5">Your trusted contacts are receiving your live location.</p>
+            <button onClick={confirmStop} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold">
+              I&apos;m safe now
+            </button>
+          </Card>
+        ) : (
+          <section className="pt-4 pb-2">
+            <HoldSOSButton
+              label={t.sos}
+              onTrigger={() => triggerSOS('red')}
+              hint={accepted > 0
+                ? `Alerts ${accepted} trusted contact${accepted > 1 ? 's' : ''} with your live location and records a short clip.`
+                : 'Add a trusted contact so your SOS reaches someone.'}
+            />
+          </section>
+        )}
+
+        {/* Lower-level alerts */}
+        {!activeAlert && (
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => triggerSOS('orange')}
+              className="text-left p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 active:scale-[0.98] transition"
+            >
+              <MapPin className="w-6 h-6 text-orange-400 mb-3" />
+              <p className="font-semibold">Share location</p>
+              <p className="text-xs text-slate-400 mt-0.5">Contacts follow you live</p>
+            </button>
+            <button
+              onClick={() => triggerSOS('yellow')}
+              className="text-left p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 active:scale-[0.98] transition"
+            >
+              <Eye className="w-6 h-6 text-amber-300 mb-3" />
+              <p className="font-semibold">I feel unsafe</p>
+              <p className="text-xs text-slate-400 mt-0.5">Quietly let them know</p>
+            </button>
+          </div>
+        )}
+
+        <SetupChecklist />
+
+        {/* Emergency numbers */}
+        <section>
+          <SectionTitle>Emergency numbers</SectionTitle>
+          <a
+            href="tel:112"
+            className="flex items-center gap-4 p-4 rounded-2xl bg-rose-600/15 border border-rose-500/30 hover:bg-rose-600/25 transition mb-3"
+          >
+            <span className="w-11 h-11 rounded-xl bg-rose-600 flex items-center justify-center"><Phone className="w-5 h-5" /></span>
+            <span className="flex-1">
+              <span className="block text-xl font-bold">112</span>
+              <span className="block text-sm text-rose-200/80">All emergencies · Police, fire, ambulance</span>
+            </span>
+          </a>
+          <div className="grid grid-cols-3 gap-3">
+            {HELPLINES.map(h => (
+              <a key={h.number} href={`tel:${h.number}`} className="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 text-center transition">
+                <span className="block text-lg font-bold">{h.number}</span>
+                <span className="block text-xs text-slate-400 mt-0.5 leading-tight">{t[h.key]}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

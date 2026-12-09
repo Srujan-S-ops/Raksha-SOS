@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import 'leaflet/dist/leaflet.css';
 import { AppProvider } from "@/lib/Store";
 import BottomNav from "@/components/BottomNav";
+import GlobalAlerts from "@/components/GlobalAlerts";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,8 +17,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Raksha",
-  description: "Advanced Women's Safety Application",
+  title: "Raksha – Personal Safety",
+  description: "Alert the people you trust with your live location in one tap.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#020617",
 };
 
 export default function RootLayout({
@@ -27,11 +35,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-rose-500/30 touch-manipulation`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} touch-manipulation`}>
         <AppProvider>
           {children}
+          <GlobalAlerts />
           <BottomNav />
         </AppProvider>
       </body>

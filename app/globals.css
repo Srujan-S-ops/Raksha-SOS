@@ -1,23 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * Raksha design tokens.
+ * Calm dark slate surfaces, one strong colour (rose) reserved for SOS/danger,
+ * emerald for "safe", amber for "attention", sky for information.
+ */
 @theme {
-  --color-primary-500: #e11d48;
-  --color-primary-600: #be123c;
-  --color-background: #0f172a;
-  --color-surface: #1e293b;
-  --color-text-main: #f8fafc;
-  --color-text-muted: #94a3b8;
-  
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
   --animate-siren: siren 1s infinite alternate;
   --animate-shake: shake 0.5s;
 }
 
 @layer base {
-  body {
-    background-color: var(--color-background);
-    color: var(--color-text-main);
-    font-family: Arial, Helvetica, sans-serif;
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
   }
+  body {
+    @apply bg-slate-950 text-slate-100 font-sans antialiased;
+  }
+  button, a {
+    -webkit-touch-callout: none;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-sky-400;
+  }
+}
+
+/* Phone notch / gesture-bar spacing */
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
 }
 
 @keyframes siren {
@@ -39,7 +56,15 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Native Leaflet Map Dark Mode Filter */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Leaflet map dark mode */
 .map-tiles {
   filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }

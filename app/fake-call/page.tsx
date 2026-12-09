@@ -1,11 +1,11 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRingtone } from '@/hooks/useRingtone';
-import { Phone, PhoneOff, MicOff, Grid, Volume2, Plus, Video, User, ShieldAlert } from 'lucide-react';
+import { Phone, PhoneOff, MicOff, Grid, Volume2, Plus, Video, User } from 'lucide-react';
 import Link from 'next/link';
 
 export default function FakeCallPage() {
-  const [caller, setCaller] = useState('Mom');
+  const [caller] = useState('Mom');
   const [status, setStatus] = useState<'idle' | 'incoming' | 'active' | 'ended'>('idle');
   const [time, setTime] = useState(0);
   const { playRingtone, stopRingtone } = useRingtone();

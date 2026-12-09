@@ -52,7 +52,7 @@ export function useRingtone() {
     setIsPlaying(true);
     
     if (!audioCtxRef.current) {
-      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioCtxRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     }
     
     // Some browsers start AudioContext in a 'suspended' state
@@ -80,7 +80,7 @@ export function useRingtone() {
     }
 
     activeOscillatorsRef.current.forEach(osc => {
-      try { osc.stop(); } catch (e) {}
+      try { osc.stop(); } catch { /* already stopped */ }
     });
     activeOscillatorsRef.current = [];
     setIsPlaying(false);

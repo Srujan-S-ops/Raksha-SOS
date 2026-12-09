@@ -1,115 +1,95 @@
 "use client";
+import { usePathname } from 'next/navigation';
 import { useAppStore } from '@/lib/Store';
-import { MapPin, ShieldAlert, XOctagon } from 'lucide-react';
+import { MapPin, ShieldAlert, Phone, MessageSquare, Loader2, CheckCircle2 } from 'lucide-react';
 
+const DEFAULT_SMS = 'HELP! I am in danger. Track my location here:';
+
+/** What the person who raised the alert sees. Location tracking itself lives in the store. */
 export default function EmergencyOverlay() {
   const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error } = useAppStore();
+  const pathname = usePathname();
 
   if (!activeAlert) return null;
-  // Location tracking runs in the store (lib/Store.tsx) so it also works from disguise mode.
   const location = activeAlert.location;
+  const accepted = contacts.filter(c => c.status === 'accepted');
 
-  if (activeAlert.level === 'yellow') {
+  const confirmStop = () => {
+    if (window.confirm('Mark yourself safe? Your contacts will be told the alert has ended.')) stopSOS();
+  };
+
+  // Yellow / orange: a slim banner on every screen except Home (Home shows its own card).
+  if (activeAlert.level !== 'red') {
+    if (pathname === '/') return null;
+    const orange = activeAlert.level === 'orange';
     return (
-      <div className="fixed top-20 left-4 right-4 z-50 bg-yellow-500/90 text-black p-4 rounded-xl shadow-xl flex justify-between items-center animate-bounce">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="w-6 h-6" />
-          <div>
-            <h3 className="font-bold text-sm">Yellow Alert Logged</h3>
-            <p className="text-xs opacity-80">Your uneasy status is logged securely.</p>
-          </div>
+      <div className="fixed top-0 inset-x-0 z-50 pt-safe">
+        <div className={`mx-3 mt-3 max-w-lg sm:mx-auto rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg ${orange ? 'bg-orange-600' : 'bg-amber-500 text-slate-950'}`}>
+          <MapPin className="w-5 h-5 shrink-0" />
+          <p className="flex-1 text-sm font-medium">{orange ? 'Sharing your live location' : 'Contacts know you feel unsafe'}</p>
+          <button onClick={confirmStop} className="text-sm font-semibold underline underline-offset-2">Stop</button>
         </div>
-        <button onClick={stopSOS} className="bg-black/20 p-2 rounded-full hover:bg-black/30">
-          <XOctagon className="w-5 h-5" />
-        </button>
       </div>
     );
   }
 
-  if (activeAlert.level === 'orange') {
-    return (
-      <div className="fixed top-20 left-4 right-4 z-50 bg-orange-600/90 text-white p-4 rounded-xl shadow-xl flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <MapPin className="w-6 h-6 animate-pulse" />
-          <div>
-            <h3 className="font-bold text-sm">Orange Alert Active</h3>
-            <p className="text-xs opacity-90">Live streaming GPS to contacts silently.</p>
-          </div>
-        </div>
-        <button onClick={stopSOS} className="bg-black/20 p-2 rounded-full hover:bg-black/30">
-          <XOctagon className="w-5 h-5" />
-        </button>
-      </div>
-    );
-  }
+  const sendSms = () => {
+    const msg = localStorage.getItem('customSmsMessage') || DEFAULT_SMS;
+    const link = location ? ` https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}` : '';
+    const phones = accepted.map(c => c.phone).filter(Boolean).join(',');
+    sendAppMessage(msg + link, 'fallback');
+    window.location.href = `sms:${phones}?body=${encodeURIComponent(msg + link)}`;
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-rose-600/20 backdrop-blur-md animate-siren">
-      <div className="bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 md:p-10 text-center shadow-[0_0_50px_rgba(225,29,72,0.5)] max-w-sm w-full mx-4 flex flex-col items-center">
-        
-        <div className="animate-pulse mb-4 rounded-full bg-rose-500/20 p-4">
-          <ShieldAlert className="w-16 h-16 text-rose-500" />
-        </div>
-
-        <h1 className="text-3xl font-black text-rose-500 mb-2 tracking-tighter">
-          EMERGENCY ACTIVATED
-        </h1>
-        <p className="text-slate-300 mb-6 text-sm">
-          Your trusted contacts have been alerted and your live location is being shared.
-        </p>
-
-        <div className="w-full bg-slate-800 rounded-2xl p-4 mb-8 border border-slate-700">
-          <div className="flex items-center justify-center gap-2 text-rose-400 mb-2">
-            <MapPin className="w-5 h-5 animate-bounce" />
-            <span className="font-semibold text-sm">LIVE TRACKING ACTIVE</span>
+    <div className="fixed inset-0 z-50 bg-slate-950 overflow-y-auto">
+      <div className="min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
+        <div className="pt-10 text-center">
+          <div className="relative w-24 h-24 mx-auto mb-5">
+            <span className="absolute inset-0 rounded-full bg-rose-600/30 animate-ping" />
+            <span className="relative w-24 h-24 rounded-full bg-rose-600 flex items-center justify-center">
+              <ShieldAlert className="w-12 h-12" />
+            </span>
           </div>
-          {location ? (
-            <div className="w-full rounded-xl overflow-hidden shadow-inner border border-slate-700 relative h-32 md:h-40">
-              <iframe
-                title="Your Live Location"
-                width="100%"
-                height="100%"
-                frameBorder="0"
-                scrolling="no"
-                marginHeight={0}
-                marginWidth={0}
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
-                style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(100%)' }}
-              />
-            </div>
-          ) : (
-            <div className="text-xs text-slate-400 py-6">Acquiring highly accurate GPS signal...</div>
+          <h1 className="text-3xl font-bold">SOS sent</h1>
+          <p className="text-slate-300 mt-2">
+            {accepted.length > 0
+              ? `${accepted.length} trusted contact${accepted.length > 1 ? 's are' : ' is'} receiving your live location.`
+              : 'No trusted contact has accepted yet. Call 112 now.'}
+          </p>
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
+          <div className="px-4 py-3 flex items-center gap-2 text-sm">
+            {location ? (
+              <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span>Live location is being shared</span></>
+            ) : (
+              <><Loader2 className="w-4 h-4 animate-spin text-slate-400" /><span className="text-slate-300">{error || 'Finding your location…'}</span></>
+            )}
+          </div>
+          {location && (
+            <iframe
+              title="Your live location"
+              className="w-full h-40 border-0"
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
+              style={{ filter: 'invert(90%) hue-rotate(180deg) contrast(95%)' }}
+            />
           )}
-          {error && <div className="text-xs text-rose-500 mt-2">{error}</div>}
         </div>
 
-        <div className="w-full flex flex-col gap-3">
-          <button
-            onClick={() => {
-              const msg = localStorage.getItem('customSmsMessage') || "HELP! I am in danger. Track my location here:";
-              const locLink = location ? ` https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}` : '';
-              const fullMsg = msg + locLink;
-              const phones = contacts.map(c => c.phone).filter(Boolean).join(','); 
-              
-              sendAppMessage(fullMsg, 'fallback');
-              window.location.href = `sms:${phones}?body=${encodeURIComponent(fullMsg)}`;
-            }}
-            className="w-full relative group overflow-hidden rounded-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(234,88,12,0.5)]"
-          >
-            SEND SMS FALLBACK
-          </button>
-          
-          <button
-            onClick={stopSOS}
-            className="w-full relative group overflow-hidden rounded-full bg-red-600 hover:bg-red-500 text-white font-bold py-4 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(220,38,38,0.5)]"
-          >
-            <div className="flex items-center justify-center gap-2">
-              <XOctagon className="w-6 h-6" />
-              STOP EMERGENCY
-            </div>
+        <div className="mt-6 space-y-3">
+          <a href="tel:112" className="w-full py-4 rounded-xl bg-rose-600 hover:bg-rose-500 font-semibold flex items-center justify-center gap-2">
+            <Phone className="w-5 h-5" /> Call 112
+          </a>
+          <button onClick={sendSms} className="w-full py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold flex items-center justify-center gap-2">
+            <MessageSquare className="w-5 h-5" /> Also send SMS to contacts
           </button>
         </div>
 
+        <div className="flex-1" />
+        <button onClick={confirmStop} className="mt-10 w-full py-4 rounded-xl border border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/40 font-semibold">
+          I&apos;m safe now
+        </button>
       </div>
     </div>
   );

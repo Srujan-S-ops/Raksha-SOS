@@ -4,58 +4,59 @@ import { useAppStore } from '@/lib/Store';
 import { translations, AppLanguage } from '@/lib/i18n';
 import { ShieldAlert } from 'lucide-react';
 
+const COUNTDOWN_S = 10;
+
+/** "Are you okay?" prompt after a shake or voice trigger. Sends SOS if not cancelled in time. */
 export default function ShakeAlertOverlay() {
-  const { shakeAlertActive, setShakeAlertActive, triggerSOS, language } = useAppStore();
-  const [timeLeft, setTimeLeft] = useState(10);
-  
-  // Safe cast for language translation (fallback to 'en')
-  const langKey = (translations[language as AppLanguage] ? language : 'en') as AppLanguage;
-  const t = translations[langKey];
+  const { shakeAlertActive } = useAppStore();
+  // Remount per activation so the countdown always starts fresh.
+  return shakeAlertActive ? <Countdown /> : null;
+}
+
+function Countdown() {
+  const { setShakeAlertActive, triggerSOS, language } = useAppStore();
+  const [timeLeft, setTimeLeft] = useState(COUNTDOWN_S);
+  const t = translations[(translations[language as AppLanguage] ? language : 'en') as AppLanguage];
 
   useEffect(() => {
-    if (!shakeAlertActive) {
-      setTimeLeft(10);
-      return;
-    }
-
-    if (timeLeft <= 0) {
-      // Time ran out -> user might be in danger
-      setShakeAlertActive(false);
-      triggerSOS('red');
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [shakeAlertActive, timeLeft, setShakeAlertActive, triggerSOS]);
-
-  if (!shakeAlertActive) return null;
+    navigator.vibrate?.([300, 200, 300]);
+    const deadline = performance.now() + COUNTDOWN_S * 1000;
+    const id = setInterval(() => {
+      const left = Math.ceil((deadline - performance.now()) / 1000);
+      if (left <= 0) {
+        clearInterval(id);
+        setShakeAlertActive(false);
+        triggerSOS('red');
+      } else {
+        setTimeLeft(left);
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [setShakeAlertActive, triggerSOS]);
 
   return (
-    <div className="fixed inset-0 z-[900] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 animate-in fade-in zoom-in duration-300">
-      
-      <div className="w-32 h-32 bg-orange-500/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
-        <ShieldAlert className="w-16 h-16 text-orange-500" />
+    <div role="alertdialog" aria-labelledby="okay-title" className="fixed inset-0 z-[900] bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center p-6">
+      <div className="w-24 h-24 rounded-full bg-orange-500/15 flex items-center justify-center mb-6">
+        <ShieldAlert className="w-12 h-12 text-orange-400" />
       </div>
-
-      <h2 className="text-4xl font-black text-white mb-2 text-center leading-tight">
-        {t.areYouOkay}
-      </h2>
-      
-      <p className="text-neutral-400 text-center mb-10 max-w-[280px]">
-        {t.autoSosIn} <span className="text-orange-500 font-bold text-xl">{timeLeft}</span> {t.seconds}
+      <h2 id="okay-title" className="text-3xl font-bold text-center">{t.areYouOkay}</h2>
+      <p className="text-slate-400 text-center mt-2 mb-10 max-w-xs">
+        {t.autoSosIn} <span className="text-orange-400 font-bold text-xl tabular-nums">{timeLeft}</span> {t.seconds}
       </p>
-      
-      <button
-        onClick={() => setShakeAlertActive(false)}
-        className="w-full max-w-sm bg-neutral-800 border-2 border-green-500/50 hover:bg-green-500/20 text-green-400 font-black py-5 rounded-3xl transition-all active:scale-95 shadow-[0_0_40px_rgba(34,197,94,0.3)] tracking-widest uppercase"
-      >
-        {t.iAmOkay}
-      </button>
-
+      <div className="w-full max-w-sm space-y-3">
+        <button
+          onClick={() => setShakeAlertActive(false)}
+          className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-lg"
+        >
+          {t.iAmOkay}
+        </button>
+        <button
+          onClick={() => { setShakeAlertActive(false); triggerSOS('red'); }}
+          className="w-full py-4 rounded-xl bg-rose-600/15 border border-rose-500/40 text-rose-300 font-semibold"
+        >
+          Send SOS now
+        </button>
+      </div>
     </div>
   );
 }

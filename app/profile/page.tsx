@@ -1,20 +1,20 @@
 "use client";
+import { PageHeader, Card, Toggle, ListGroup, ListRow, SectionTitle } from '@/components/ui';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { sendEmailVerification } from 'firebase/auth';
 import {
   ChevronRight, Copy, Check, Users, Inbox, MessageSquareText, Languages,
-  LogOut, MailCheck, MailWarning, ShieldCheck, Calculator,
+  LogOut, MailCheck, MailWarning, ShieldCheck, Calculator, Lock,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { languages } from '@/lib/i18n';
-import BackButton from '@/components/BackButton';
 
 type PermState = 'idle' | 'checking' | 'ready' | 'partial';
 
 export default function ProfilePage() {
-  const { userId, userName, contacts, contactRequests, language, setLanguage, logout } = useAppStore();
+  const { userId, userName, contacts, contactRequests, language, setLanguage, logout, settings, updateSettings } = useAppStore();
   const user = auth.currentUser;
   const [copied, setCopied] = useState(false);
   const [verifySent, setVerifySent] = useState(false);
@@ -59,13 +59,11 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-28">
-      <header className="sticky top-0 z-20 bg-black/90 backdrop-blur border-b border-neutral-900 px-4 py-3 flex items-center gap-3">
-        <BackButton />
-        <h1 className="text-lg font-semibold">Profile</h1>
-      </header>
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+      <PageHeader title="Profile" back />
+      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
-      <div className="px-4 pt-6 max-w-lg mx-auto space-y-6">
+      <div className="pt-4 space-y-6">
         {/* Identity */}
         <section className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-xl font-bold text-rose-300">
@@ -73,7 +71,7 @@ export default function ProfilePage() {
           </div>
           <div className="min-w-0">
             <p className="text-xl font-semibold truncate">{userName || 'User'}</p>
-            <p className="text-neutral-400 text-sm truncate">{user?.email}</p>
+            <p className="text-slate-400 text-sm truncate">{user?.email}</p>
             {user && (user.emailVerified ? (
               <p className="text-emerald-400 text-xs flex items-center gap-1 mt-1"><MailCheck className="w-3.5 h-3.5" /> Email verified</p>
             ) : (
@@ -86,19 +84,19 @@ export default function ProfilePage() {
         </section>
 
         {/* Safety ID */}
-        <section className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
-          <p className="text-neutral-400 text-xs uppercase tracking-wider mb-2">Your Safety ID</p>
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p className="text-slate-400 text-xs uppercase tracking-wider mb-2">Your Safety ID</p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 text-sm text-neutral-200 font-mono break-all select-all">{userId}</code>
-            <button onClick={copyId} aria-label="Copy Safety ID" className="p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 shrink-0">
+            <code className="flex-1 text-sm text-slate-200 font-mono break-all select-all">{userId}</code>
+            <button onClick={copyId} aria-label="Copy Safety ID" className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 shrink-0">
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
-          <p className="text-neutral-500 text-xs mt-2">Share only with people you trust.</p>
+          <p className="text-slate-500 text-xs mt-2">Share only with people you trust.</p>
         </section>
 
         {/* Safety settings */}
-        <section className="bg-neutral-900 border border-neutral-800 rounded-2xl divide-y divide-neutral-800 overflow-hidden">
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800 overflow-hidden">
           <Row href="/contacts" icon={<Users className="w-5 h-5 text-sky-400" />} label="Trusted contacts"
                detail={contactRequests.length ? `${contactRequests.length} new request${contactRequests.length > 1 ? 's' : ''}` : `${accepted} accepted`}
                highlight={contactRequests.length > 0} />
@@ -107,12 +105,12 @@ export default function ProfilePage() {
         </section>
 
         {/* Silent SOS */}
-        <section className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4">
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <div className="flex items-center gap-3 mb-2">
-            <Calculator className="w-5 h-5 text-neutral-300" />
+            <Calculator className="w-5 h-5 text-slate-300" />
             <p className="font-medium">Silent SOS (calculator)</p>
           </div>
-          <p className="text-neutral-400 text-sm leading-relaxed">
+          <p className="text-slate-400 text-sm leading-relaxed">
             Open the calculator from Home and tap <span className="text-white font-semibold">0 five times quickly</span>.
             Raksha silently sends an SOS with your live location and records a 10-second video clip for your accepted contacts.
             The screen keeps showing the calculator. You&apos;ll feel a short buzz when it&apos;s sent.
@@ -120,7 +118,7 @@ export default function ProfilePage() {
           <button
             onClick={preparePermissions}
             disabled={perm === 'checking'}
-            className="mt-4 w-full py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
+            className="mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <ShieldCheck className="w-4 h-4" />
             {perm === 'checking' ? 'Checking...' : perm === 'ready' ? 'Ready: camera, mic and location allowed' : 'Prepare silent SOS (allow camera, mic, location)'}
@@ -130,19 +128,43 @@ export default function ProfilePage() {
           )}
         </section>
 
+        {/* Hands-free alerts */}
+        <section>
+          <SectionTitle>Hands-free alerts</SectionTitle>
+          <Card className="divide-y divide-slate-800">
+            <Toggle
+              label="Shake to alert"
+              description="Shake your phone hard to start a 10-second countdown to SOS. You can cancel it."
+              checked={settings.shakeToAlert}
+              onChange={(v) => updateSettings({ shakeToAlert: v })}
+            />
+            <Toggle
+              label='Say "help" to alert'
+              description="Listens for help / bachao while Raksha is open, then starts the same countdown. Uses the microphone and more battery."
+              checked={settings.voiceDetection}
+              onChange={(v) => updateSettings({ voiceDetection: v })}
+            />
+          </Card>
+        </section>
+
         {/* Preferences */}
-        <section className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 flex items-center gap-3">
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
           <Languages className="w-5 h-5 text-emerald-400" />
           <label htmlFor="lang" className="flex-1">Language</label>
           <select
             id="lang"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="bg-black border border-neutral-700 text-sm rounded-lg px-3 py-2 outline-none"
+            className="bg-slate-950 border border-slate-700 text-sm rounded-lg px-3 py-2 outline-none"
           >
             {languages.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
         </section>
+
+        <ListGroup>
+          <ListRow href="/privacy" icon={<Lock className="w-5 h-5 text-emerald-400" />} iconBg="bg-emerald-500/15"
+            label="Privacy & security" description="What Raksha stores and who can see it." />
+        </ListGroup>
 
         <button
           onClick={handleLogout}
@@ -151,17 +173,18 @@ export default function ProfilePage() {
           <LogOut className="w-5 h-5" /> Log out
         </button>
       </div>
+      </div>
     </div>
   );
 }
 
 function Row({ href, icon, label, detail, highlight }: { href: string; icon: React.ReactNode; label: string; detail?: string; highlight?: boolean }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-4 py-3.5 hover:bg-neutral-800/60 active:bg-neutral-800">
+    <Link href={href} className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-800/60 active:bg-slate-800">
       {icon}
       <span className="flex-1">{label}</span>
-      {detail && <span className={`text-sm ${highlight ? 'text-amber-400' : 'text-neutral-500'}`}>{detail}</span>}
-      <ChevronRight className="w-4 h-4 text-neutral-600" />
+      {detail && <span className={`text-sm ${highlight ? 'text-amber-400' : 'text-slate-500'}`}>{detail}</span>}
+      <ChevronRight className="w-4 h-4 text-slate-600" />
     </Link>
   );
 }

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
-import { Shield, Plus } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 // Fix Leaflet's default icon path issues in React
 L.Icon.Default.mergeOptions({
@@ -33,8 +33,10 @@ interface SafeMapViewerProps {
   userLng: number;
 }
 
+type OverpassElement = { id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: { amenity?: string; name?: string } };
+
 export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) {
-  const [places, setPlaces] = useState<any[]>([]);
+  const [places, setPlaces] = useState<{ id: number; lat: number; lon: number; name: string; type?: string; friendlyName: string; icon: L.DivIcon }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
         });
         const data = await res.json();
         
-        const mapped = data.elements.map((el: any) => {
+        const mapped = (data.elements as OverpassElement[]).map((el) => {
           const lat = el.lat || el.center?.lat;
           const lon = el.lon || el.center?.lon;
           const type = el.tags?.amenity;
@@ -77,7 +79,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
           }
           
           return { id: el.id, lat, lon, name, type, friendlyName, icon };
-        }).filter((p: any) => p.lat && p.lon);
+        }).filter((p): p is typeof p & { lat: number; lon: number } => !!p.lat && !!p.lon);
 
         setPlaces(mapped);
       } catch (e) {

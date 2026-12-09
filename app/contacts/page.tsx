@@ -1,7 +1,7 @@
 "use client";
+import { PageHeader } from '@/components/ui';
 import React, { useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
-import BackButton from '@/components/BackButton';
 import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake } from 'lucide-react';
 
 export default function ContactsPage() {
@@ -60,21 +60,19 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white p-6 pb-28 flex flex-col">
-      <header className="flex items-center gap-4 mb-8">
-        <BackButton />
-        <h1 className="text-2xl font-bold">Trusted Contacts</h1>
-      </header>
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+      <PageHeader title="Trusted contacts" subtitle="Who gets your alerts, and who you watch over." />
+      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       {/* Incoming requests */}
       {contactRequests.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-neutral-400 uppercase text-xs font-bold tracking-wider mb-3">Requests for you</h2>
+          <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3">Requests for you</h2>
           <div className="flex flex-col gap-3">
             {contactRequests.map(r => (
-              <div key={r.fromUid} className="bg-neutral-900 border border-amber-500/40 p-4 rounded-2xl">
+              <div key={r.fromUid} className="bg-slate-900 border border-amber-500/40 p-4 rounded-2xl">
                 <p className="text-white font-semibold">{r.fromName}</p>
-                <p className="text-neutral-400 text-sm mt-1">
+                <p className="text-slate-400 text-sm mt-1">
                   wants you as a trusted contact. If you accept, you will receive their SOS alerts and live location during an emergency.
                 </p>
                 <div className="flex gap-3 mt-4">
@@ -86,7 +84,7 @@ export default function ContactsPage() {
                   </button>
                   <button
                     onClick={() => declineContactRequest(r.fromUid)}
-                    className="flex-1 bg-neutral-800 hover:bg-neutral-700 py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
+                    className="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
                   >
                     <X className="w-4 h-4" /> Decline
                   </button>
@@ -98,23 +96,23 @@ export default function ContactsPage() {
       )}
 
       {/* Share ID */}
-      <section className="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl mb-8 text-center">
-        <p className="text-neutral-400 text-sm font-medium mb-2">Your Safety ID</p>
-        <code className="block bg-black px-4 py-3 rounded-xl border border-neutral-800 text-rose-400 font-mono text-sm break-all select-all mb-3">
+      <section className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8 text-center">
+        <p className="text-slate-400 text-sm font-medium mb-2">Your Safety ID</p>
+        <code className="block bg-slate-950 px-4 py-3 rounded-xl border border-slate-800 text-rose-400 font-mono text-sm break-all select-all mb-3">
           {userId || 'Loading...'}
         </code>
         <button
           onClick={handleCopyId}
-          className="bg-neutral-800 hover:bg-neutral-700 w-full py-3 rounded-xl text-sm font-semibold transition flex justify-center items-center gap-2"
+          className="bg-slate-800 hover:bg-slate-700 w-full py-3 rounded-xl text-sm font-semibold transition flex justify-center items-center gap-2"
         >
           {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
           {copied ? 'Copied' : 'Copy ID'}
         </button>
-        <p className="text-neutral-500 text-xs mt-3">Only share this with people you trust. Nobody can alert you unless you accept their request.</p>
+        <p className="text-slate-500 text-xs mt-3">Only share this with people you trust. Nobody can alert you unless you accept their request.</p>
       </section>
 
       {/* Add contact */}
-      <form onSubmit={handleAdd} className="bg-neutral-900 border border-neutral-800 p-5 rounded-2xl mb-8">
+      <form onSubmit={handleAdd} className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8">
         <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
           <UserPlus className="w-5 h-5 text-rose-500" />
           Add a trusted contact
@@ -136,7 +134,7 @@ export default function ContactsPage() {
             value={friendId}
             onChange={(e) => setFriendId(e.target.value)}
             maxLength={64}
-            className="bg-black border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
             required
           />
           <label className="sr-only" htmlFor="nickname">Name</label>
@@ -147,7 +145,7 @@ export default function ContactsPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            className="bg-black border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
             required
           />
           <label className="sr-only" htmlFor="phone">Phone number</label>
@@ -159,7 +157,7 @@ export default function ContactsPage() {
             onChange={(e) => setPhone(e.target.value)}
             maxLength={20}
             pattern="[+0-9 ()\-]*"
-            className="bg-black border border-neutral-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
           />
           <button
             type="submit"
@@ -173,17 +171,17 @@ export default function ContactsPage() {
 
       {/* My contacts */}
       <section className="mb-8">
-        <h2 className="text-neutral-400 uppercase text-xs font-bold tracking-wider mb-3">
+        <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3">
           Who gets my alerts ({contacts.length})
         </h2>
         {contacts.length === 0 ? (
-          <p className="text-center py-8 text-neutral-500 bg-neutral-900/50 rounded-2xl border border-neutral-800 border-dashed">
+          <p className="text-center py-8 text-slate-500 bg-slate-900/50 rounded-2xl border border-slate-800 border-dashed">
             No contacts yet.
           </p>
         ) : (
           <div className="flex flex-col gap-3">
             {contacts.map(c => (
-              <div key={c.id} className="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+              <div key={c.id} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="font-semibold text-white truncate">{c.name}</p>
                   {c.status === 'accepted' ? (
@@ -191,7 +189,7 @@ export default function ContactsPage() {
                   ) : (
                     <p className="text-amber-400 text-xs mt-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Waiting for them to accept</p>
                   )}
-                  {c.phone && <p className="text-neutral-500 text-xs mt-1">{c.phone}</p>}
+                  {c.phone && <p className="text-slate-500 text-xs mt-1">{c.phone}</p>}
                 </div>
                 <button
                   onClick={() => confirmThen(`Remove ${c.name}? They will stop receiving your alerts.`, () => removeContact(c.id))}
@@ -208,19 +206,19 @@ export default function ContactsPage() {
 
       {/* People I protect */}
       <section>
-        <h2 className="text-neutral-400 uppercase text-xs font-bold tracking-wider mb-3 flex items-center gap-2">
+        <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3 flex items-center gap-2">
           <HeartHandshake className="w-4 h-4" /> People I watch over ({protectedPeople.length})
         </h2>
         {protectedPeople.length === 0 ? (
-          <p className="text-neutral-500 text-sm">When you accept someone&apos;s request, they appear here. You can stop receiving their alerts at any time.</p>
+          <p className="text-slate-500 text-sm">When you accept someone&apos;s request, they appear here. You can stop receiving their alerts at any time.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {protectedPeople.map(p => (
-              <div key={p.uid} className="bg-neutral-900 border border-neutral-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+              <div key={p.uid} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
                 <p className="font-semibold text-white truncate">{p.name}</p>
                 <button
                   onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
-                  className="text-sm text-neutral-300 bg-neutral-800 hover:bg-neutral-700 px-3 py-2 rounded-xl"
+                  className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl"
                 >
                   Remove
                 </button>
@@ -229,6 +227,7 @@ export default function ContactsPage() {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

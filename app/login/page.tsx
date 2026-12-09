@@ -49,12 +49,12 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-black text-white px-6 justify-center">
+    <div className="flex flex-col min-h-screen bg-slate-950 text-white px-6 justify-center">
       <div className="w-full max-w-sm mx-auto space-y-8">
         <div className="text-center flex flex-col items-center">
-          <RakshaLogo className="w-20 h-20 text-rose-500 mb-4 drop-shadow-[0_0_15px_rgba(244,63,94,0.6)]" />
-          <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tighter">Raksha</h1>
-          <p className="text-gray-400">Sign in to sync your safety network</p>
+          <RakshaLogo className="w-16 h-16 text-rose-500 mb-4" />
+          <h1 className="text-4xl font-bold mb-2 tracking-tight">Raksha</h1>
+          <p className="text-slate-400">Your personal safety network</p>
         </div>
 
         {error && (
@@ -70,39 +70,39 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">Email Address</label>
+            <label className="text-sm font-medium text-slate-300">Email Address</label>
             <input
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">Password</label>
+            <label className="text-sm font-medium text-slate-300">Password</label>
             <input
               type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 rounded-2xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
               placeholder="••••••••"
             />
           </div>
 
-          <button type="button" onClick={handleReset} className="text-sm text-neutral-400 hover:text-white -mt-2">
+          <button type="button" onClick={handleReset} className="text-sm text-slate-400 hover:text-white -mt-2">
             Forgot password?
           </button>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-bold text-lg shadow-[0_0_20px_rgba(220,38,38,0.4)] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2"
           >
             {loading ? 'Signing In...' : (
               <>
@@ -113,9 +113,9 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="text-center text-gray-400">
+        <p className="text-center text-slate-400">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-red-500 font-bold hover:underline">
+          <Link href="/signup" className="text-rose-400 font-semibold hover:underline">
             Sign Up
           </Link>
         </p>

@@ -2,156 +2,127 @@
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { useAudioSiren } from '@/hooks/useAudioSiren';
-import { AlertCircle, BellOff, Navigation, XCircle, VolumeX } from 'lucide-react';
+import { AlertTriangle, Navigation, Phone, Volume2, VolumeX, X, MapPin } from 'lucide-react';
 
+const isStorageUrl = (u?: string) => !!u && u.startsWith('https://firebasestorage.googleapis.com/');
+const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+const atTime = (ts: number) => `at ${new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+
+/** What a trusted contact sees when someone they protect raises an alert. Shown on every screen. */
 export default function IncomingAlert() {
-  const { incomingAlert, stopIncomingAlarm } = useAppStore();
+  const { incomingAlert, stopIncomingAlarm, contacts } = useAppStore();
   const { playSiren, stopSiren } = useAudioSiren();
-  const [isMuted, setIsMuted] = useState(false);
+  const [mutedId, setMutedId] = useState<string | null>(null);
+  const isMuted = !!incomingAlert && mutedId === incomingAlert.alertId;
 
   useEffect(() => {
-    // Reset mute state when a new alert comes in
-    if (!incomingAlert) setIsMuted(false);
-  }, [incomingAlert]);
-
-  useEffect(() => {
-    if (incomingAlert && incomingAlert.level === 'red' && !isMuted) {
-      playSiren(); // Only Nuclear Red plays the loud siren
-    } else {
-      stopSiren();
-    }
+    if (incomingAlert?.level === 'red' && !isMuted) playSiren();
+    else stopSiren();
   }, [incomingAlert, isMuted, playSiren, stopSiren]);
 
+  useEffect(() => stopSiren, [stopSiren]);
+
   if (!incomingAlert) return null;
+  const { senderName, location, level, timestamp, fromUser, evidenceUrl } = incomingAlert;
+  const phone = contacts.find(c => c.id === fromUser)?.phone;
 
-  // Yellow and Orange are subtle notifications directly in the dashboard
-  if (incomingAlert.level === 'yellow' || incomingAlert.level === 'orange') {
-    const isOrange = incomingAlert.level === 'orange';
+  // Yellow / orange: a card at the top, no siren.
+  if (level !== 'red') {
+    const orange = level === 'orange';
     return (
-      <div className={`fixed top-20 right-4 z-[100] ${isOrange ? 'bg-orange-600/90' : 'bg-yellow-500/90'} text-white p-4 rounded-xl shadow-2xl flex flex-col gap-3 animate-in slide-in-from-right-8 max-w-sm w-full border border-white/20`}>
-        <div className="flex justify-between items-start">
-          <div className="flex items-center gap-3">
-            <AlertCircle className={`w-6 h-6 ${isOrange ? 'animate-pulse' : ''}`} />
-            <div>
-              <h3 className="font-bold text-sm">
-                {incomingAlert.senderName} is {isOrange ? 'sharing live tracking' : 'feeling uneasy'}
-              </h3>
-              <p className="text-xs opacity-90 mt-0.5">
-                {isOrange ? 'They marked a Potential Threat.' : 'They logged a Vibe Check.'}
-              </p>
+      <div className="fixed top-0 inset-x-0 z-[100] pt-safe">
+        <div className="mx-3 mt-3 max-w-lg sm:mx-auto rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-4">
+          <div className="flex items-start gap-3">
+            <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${orange ? 'bg-orange-500/20 text-orange-400' : 'bg-amber-400/20 text-amber-300'}`}>
+              {orange ? <MapPin className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold">{senderName} {orange ? 'is sharing their live location' : 'feels unsafe'}</p>
+              <p className="text-sm text-slate-400">{atTime(timestamp)} · Check in with them</p>
             </div>
+            <button onClick={stopIncomingAlarm} aria-label="Dismiss" className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400">
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button onClick={stopIncomingAlarm} className="bg-black/20 p-1.5 rounded-full hover:bg-black/30 transition shadow-sm active:scale-95">
-            <BellOff className="w-4 h-4" />
-          </button>
+          {location && (
+            <a href={mapsLink(location.lat, location.lng)} target="_blank" rel="noopener noreferrer"
+               className="mt-3 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold flex items-center justify-center gap-2">
+              <Navigation className="w-4 h-4" /> View on map
+            </a>
+          )}
         </div>
-
-        {incomingAlert.location && isOrange && (
-          <div className="w-full h-32 rounded-lg overflow-hidden border border-white/20 mt-2 shadow-inner pointer-events-none">
-            <iframe
-              title="Live Tracker"
-              width="100%"
-              height="100%"
-              frameBorder="0"
-              scrolling="no"
-              marginHeight={0}
-              marginWidth={0}
-              src={`https://www.openstreetmap.org/export/embed.html?bbox=${incomingAlert.location.lng - 0.005},${incomingAlert.location.lat - 0.005},${incomingAlert.location.lng + 0.005},${incomingAlert.location.lat + 0.005}&layer=mapnik&marker=${incomingAlert.location.lat},${incomingAlert.location.lng}`}
-              style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(100%)' }}
-            />
-          </div>
-        )}
       </div>
     );
   }
 
-  // Red Alert Full Screen
+  // Red: full screen with siren.
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-start overflow-y-auto py-12 bg-red-950/80 backdrop-blur-xl animate-shake">
-      
-      {/* Intense pulsing background effect */}
-      <div className="absolute inset-0 bg-rose-600 mix-blend-overlay animate-pulse opacity-50" />
+    <div className="fixed inset-0 z-[100] bg-slate-950 overflow-y-auto">
+      <div className="min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
+        <div className="flex justify-end pt-4">
+          <button onClick={() => setMutedId(incomingAlert.alertId)} disabled={isMuted}
+                  className="flex items-center gap-2 text-sm px-3 py-2 rounded-full bg-slate-900 border border-slate-800 disabled:opacity-60">
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {isMuted ? 'Siren muted' : 'Mute siren'}
+          </button>
+        </div>
 
-      <div className="relative z-10 w-full max-w-md px-6 flex flex-col items-center text-center">
-        <AlertCircle className="w-32 h-32 text-rose-500 mb-6 animate-ping" />
-        
-        <h1 className="text-4xl text-white font-black tracking-tighter mb-2">
-          {incomingAlert.senderName.toUpperCase()} <br /> IS IN DANGER!
-        </h1>
-        
-        <p className="text-rose-200 text-lg mb-8 font-medium">
-          They have triggered their SOS beacon. Immediate action may be required.
-        </p>
+        <div className="text-center pt-6">
+          <div className="relative w-20 h-20 mx-auto mb-4">
+            <span className="absolute inset-0 rounded-full bg-rose-600/30 animate-ping" />
+            <span className="relative w-20 h-20 rounded-full bg-rose-600 flex items-center justify-center">
+              <AlertTriangle className="w-10 h-10" />
+            </span>
+          </div>
+          <p className="text-rose-300 text-sm font-semibold uppercase tracking-wider">SOS · {atTime(timestamp)}</p>
+          <h1 className="text-3xl font-bold mt-1">{senderName} needs help</h1>
+          <p className="text-slate-400 mt-2">Go to them or call emergency services. Their location updates live.</p>
+        </div>
 
-        <div className="flex flex-col gap-4 w-full">
-          {incomingAlert.evidenceUrl?.startsWith('https://firebasestorage.googleapis.com/') && (
-            <div className="w-full bg-black/50 border-2 border-rose-500 rounded-xl overflow-hidden shadow-[0_0_30px_rgba(225,29,72,0.6)] flex flex-col items-center">
-              <div className="bg-rose-600 text-white text-[10px] uppercase font-black tracking-widest px-4 py-1.5 w-full flex items-center justify-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                Live Camera Feed Captured
-              </div>
-              <video
-                src={incomingAlert.evidenceUrl}
-                controls
-                autoPlay
-                className="w-full max-h-[300px] object-cover"
-              />
-            </div>
+        {location ? (
+          <div className="mt-6 rounded-2xl overflow-hidden border border-slate-800">
+            <iframe
+              title={`${senderName}'s live location`}
+              className="w-full h-52 border-0"
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
+              style={{ filter: 'invert(90%) hue-rotate(180deg) contrast(95%)' }}
+            />
+          </div>
+        ) : (
+          <p className="mt-6 text-center text-sm text-slate-400 bg-slate-900 border border-slate-800 rounded-2xl p-4">Waiting for their location…</p>
+        )}
+
+        {isStorageUrl(evidenceUrl) && (
+          <div className="mt-4 rounded-2xl overflow-hidden border border-slate-800 bg-black">
+            <p className="text-xs text-slate-400 px-4 py-2 bg-slate-900">Evidence clip</p>
+            <video src={evidenceUrl} controls playsInline className="w-full max-h-72" />
+          </div>
+        )}
+
+        <div className="mt-6 space-y-3">
+          {location && (
+            <a href={mapsLink(location.lat, location.lng)} target="_blank" rel="noopener noreferrer"
+               className="w-full py-4 rounded-xl bg-white text-slate-950 font-semibold flex items-center justify-center gap-2">
+              <Navigation className="w-5 h-5" /> Navigate to {senderName}
+            </a>
           )}
-
-          {incomingAlert.location && (
-            <div className="w-full flex md:flex-row flex-col gap-4">
-              <div className="w-full flex-1 rounded-2xl overflow-hidden border-2 border-slate-700 shadow-xl relative min-h-[200px] md:min-h-[250px]">
-                <iframe
-                  title="Live Tracking Map"
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  scrolling="no"
-                  marginHeight={0}
-                  marginWidth={0}
-                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${incomingAlert.location.lng - 0.005},${incomingAlert.location.lat - 0.005},${incomingAlert.location.lng + 0.005},${incomingAlert.location.lat + 0.005}&layer=mapnik&marker=${incomingAlert.location.lat},${incomingAlert.location.lng}`}
-                  style={{ border: 0, filter: 'invert(90%) hue-rotate(180deg) contrast(100%)' }} // Night mode filter
-                />
-              </div>
-              <a
-                href={`https://maps.google.com/?q=${incomingAlert.location.lat},${incomingAlert.location.lng}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-rose-600 w-full md:w-auto flex items-center justify-center gap-3 py-4 md:px-8 rounded-xl font-bold text-lg shadow-xl hover:bg-slate-100 transition-colors"
-              >
-                <Navigation className="w-6 h-6" />
-                <span className="md:hidden">OPEN MAP APP</span>
-                <span className="hidden md:inline">OPEN GPS APP</span>
+          <div className="grid grid-cols-2 gap-3">
+            {phone ? (
+              <a href={`tel:${phone}`} className="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold flex items-center justify-center gap-2">
+                <Phone className="w-4 h-4" /> Call them
               </a>
-            </div>
-          )}
-          
-          <div className="flex flex-col gap-3">
-            <button
-              onClick={() => setIsMuted(true)}
-              disabled={isMuted}
-              className={`border-2 text-white w-full flex items-center justify-center gap-3 py-4 rounded-xl font-bold text-lg transition-colors ${
-                isMuted 
-                  ? 'bg-slate-800 border-slate-700 opacity-50 cursor-not-allowed' 
-                  : 'bg-black border-yellow-500 hover:bg-slate-900 shadow-[0_0_15px_rgba(234,179,8,0.3)]'
-              }`}
-            >
-              <VolumeX className={`w-6 h-6 ${isMuted ? 'text-slate-500' : 'text-yellow-400'}`} />
-              {isMuted ? 'SIREN MUTED' : 'MUTE SIREN ONLY'}
-            </button>
-
-            <button
-              onClick={stopIncomingAlarm}
-              className="bg-slate-900 border-2 border-slate-700 text-white w-full flex items-center justify-center gap-3 py-4 rounded-xl font-bold text-lg hover:bg-rose-950 hover:border-rose-500 transition-colors"
-            >
-              <BellOff className="w-6 h-6 text-slate-400" />
-              DISMISS FULL ALERT
-            </button>
+            ) : <span className="py-3.5 rounded-xl bg-slate-900 text-slate-500 text-sm flex items-center justify-center text-center px-2">No number saved</span>}
+            <a href="tel:112" className="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-semibold flex items-center justify-center gap-2">
+              <Phone className="w-4 h-4" /> Call 112
+            </a>
           </div>
         </div>
-      </div>
 
+        <div className="flex-1" />
+        <button onClick={stopIncomingAlarm} className="mt-10 w-full py-3.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-900">
+          Close (alert stays in your inbox)
+        </button>
+      </div>
     </div>
   );
 }
