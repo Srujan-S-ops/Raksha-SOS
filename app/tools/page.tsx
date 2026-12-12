@@ -15,7 +15,7 @@ export default function ToolsPage() {
         <section>
           <SectionTitle>On the move</SectionTitle>
           <ListGroup>
-            <ListRow href="/walk" icon={<Footprints className="w-5 h-5 text-emerald-400" />} iconBg="bg-emerald-500/15"
+            <ListRow href="/walk" icon={<Footprints className="w-[18px] h-[18px]" />}
               label="Safe walk timer" description="Contacts are alerted if you don't check in on time." />
           </ListGroup>
         </section>
@@ -23,9 +23,9 @@ export default function ToolsPage() {
         <section>
           <SectionTitle>Get out of a situation</SectionTitle>
           <ListGroup>
-            <ListRow href="/fake-call" icon={<PhoneIncoming className="w-5 h-5 text-sky-400" />} iconBg="bg-sky-500/15"
+            <ListRow href="/fake-call" icon={<PhoneIncoming className="w-[18px] h-[18px]" />}
               label="Fake incoming call" description="Your phone rings so you have a reason to leave." />
-            <ListRow href="/smart-excuse" icon={<MessageSquareText className="w-5 h-5 text-violet-400" />} iconBg="bg-violet-500/15"
+            <ListRow href="/smart-excuse" icon={<MessageSquareText className="w-[18px] h-[18px]" />}
               label="Exit scripts" description="Ready-made lines to leave a cab, date or party." />
           </ListGroup>
         </section>
@@ -33,10 +33,10 @@ export default function ToolsPage() {
         <section>
           <SectionTitle>Alerts</SectionTitle>
           <ListGroup>
-            <ListRow href="/messages" icon={<Inbox className="w-5 h-5 text-rose-400" />} iconBg="bg-rose-500/15"
+            <ListRow href="/messages" icon={<Inbox className="w-[18px] h-[18px]" />}
               label="Alert inbox" description="Alerts from people you watch over."
               detail={alerts ? String(alerts) : undefined} />
-            <ListRow href="/sms" icon={<MessageSquareWarning className="w-5 h-5 text-orange-400" />} iconBg="bg-orange-500/15"
+            <ListRow href="/sms" icon={<MessageSquareWarning className="w-[18px] h-[18px]" />}
               label="SMS backup message" description="Text sent when you have no internet." />
           </ListGroup>
         </section>
@@ -44,14 +44,14 @@ export default function ToolsPage() {
         <section>
           <SectionTitle>Learn</SectionTitle>
           <ListGroup>
-            <ListRow href="/videos" icon={<PlaySquare className="w-5 h-5 text-amber-400" />} iconBg="bg-amber-500/15"
+            <ListRow href="/videos" icon={<PlaySquare className="w-[18px] h-[18px]" />}
               label="Self-defence videos" description="Short tutorials from instructors." />
           </ListGroup>
         </section>
 
-        <div className="flex gap-3 text-sm text-slate-400 glass-card rounded-2xl p-4">
-          <Calculator className="w-5 h-5 shrink-0 text-slate-500" />
-          <p>Tip: the calculator icon on Home hides Raksha. Tap <span className="text-slate-200 font-medium">0 five times</span> there to send a silent SOS.</p>
+        <div className="flex gap-3 text-[14px] text-secondary card rounded-[20px] p-4 leading-snug">
+          <Calculator className="w-5 h-5 shrink-0 text-tertiary" />
+          <p>Tip: the calculator icon on Home hides Raksha. Tap <span className="text-fg font-medium">0 five times</span> there to send a silent SOS.</p>
         </div>
       </Content>
     </Screen>

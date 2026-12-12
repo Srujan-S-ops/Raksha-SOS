@@ -2,12 +2,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Map as MapIcon, Users, LayoutGrid } from 'lucide-react';
+import { House, MapPin, Users, LayoutGrid } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 
 const TABS = [
-  { href: '/', label: 'Home', icon: Home, match: (p: string) => p === '/' },
-  { href: '/safe-spaces', label: 'Safe places', icon: MapIcon, match: (p: string) => p.startsWith('/safe-spaces') },
+  { href: '/', label: 'Home', icon: House, match: (p: string) => p === '/' },
+  { href: '/safe-spaces', label: 'Safe places', icon: MapPin, match: (p: string) => p.startsWith('/safe-spaces') },
   { href: '/contacts', label: 'Contacts', icon: Users, match: (p: string) => p.startsWith('/contacts') },
   { href: '/tools', label: 'Tools', icon: LayoutGrid, match: (p: string) => ['/tools', '/walk', '/fake-call', '/smart-excuse', '/videos'].some(x => p.startsWith(x)) },
 ];
@@ -20,25 +20,34 @@ export default function BottomNav() {
   const { userId, contactRequests } = useAppStore();
 
   if (!userId || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
+  const active = TABS.findIndex(t => t.match(pathname));
 
   return (
-    // A floating glass pill above the gesture bar; content scrolls underneath it.
-    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 px-3 pb-safe pointer-events-none">
-      <div className="pointer-events-auto max-w-md mx-auto mb-2 grid grid-cols-4 gap-1 p-1.5 rounded-[28px] glass-bar">
-        {TABS.map(({ href, label, icon: Icon, match }) => {
-          const active = match(pathname);
+    // A floating liquid-glass pill above the gesture bar; content scrolls underneath it.
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 px-4 pb-safe pointer-events-none">
+      <div className="pointer-events-auto relative max-w-[26rem] mx-auto mb-2 grid grid-cols-4 p-1.5 rounded-full glass">
+        {/* The lens: a brighter glass pill that glides to the current tab. */}
+        {active >= 0 && (
+          <span
+            aria-hidden
+            className="absolute top-1.5 bottom-1.5 left-1.5 rounded-full transition-transform duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            style={{ width: 'calc((100% - 0.75rem) / 4)', transform: `translateX(${active * 100}%)`, background: 'var(--lens-bg)', boxShadow: 'var(--lens-shadow)' }}
+          />
+        )}
+        {TABS.map(({ href, label, icon: Icon }, i) => {
+          const isActive = i === active;
           const badge = href === '/contacts' && contactRequests.length > 0;
           return (
             <Link
               key={href}
               href={href}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center gap-0.5 py-2 rounded-[22px] text-[11px] font-medium transition-colors ${active ? 'text-rose-300 bg-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]' : 'text-slate-400 hover:text-slate-200'}`}
+              aria-current={isActive ? 'page' : undefined}
+              className={`relative z-10 flex flex-col items-center gap-0.5 pt-2 pb-1.5 rounded-full text-[10.5px] font-semibold tracking-[0.01em] transition-colors ${isActive ? 'text-fg' : 'text-tertiary hover:text-secondary'}`}
             >
               <span className="relative">
-                <Icon className="w-6 h-6" strokeWidth={active ? 2.4 : 1.8} />
+                <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.3 : 1.9} />
                 {badge && (
-                  <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-sos text-white text-[10px] font-bold flex items-center justify-center">
                     {contactRequests.length}
                   </span>
                 )}

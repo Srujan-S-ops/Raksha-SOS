@@ -1,5 +1,5 @@
 "use client";
-import { PageHeader } from '@/components/ui';
+import { PageHeader, Card } from '@/components/ui';
 import React, { useState } from 'react';
 import { MessageSquare, Car, HeartCrack, Footprints, RefreshCcw } from 'lucide-react';
 
@@ -28,83 +28,65 @@ const excuses = {
   ]
 };
 
+/** A random line for the situation. Kept outside the component: it only runs on a tap. */
+function pickExcuse(situation: Situation) {
+  const list = excuses[situation];
+  return list[Math.floor(Math.random() * list.length)];
+}
+
 export default function SmartExcusePage() {
   const [activeSituation, setActiveSituation] = useState<Situation | null>(null);
   const [currentExcuse, setCurrentExcuse] = useState<string>("");
 
   const generateExcuse = (situation: Situation) => {
     setActiveSituation(situation);
-    const list = excuses[situation];
-    // Pick a random excuse from the list
-    const random = list[Math.floor(Math.random() * list.length)];
-    setCurrentExcuse(random);
+    setCurrentExcuse(pickExcuse(situation));
   };
 
+  const situations: { key: Situation; label: string; icon: React.ReactNode }[] = [
+    { key: 'date', label: 'Uncomfortable date', icon: <HeartCrack className="w-5 h-5" /> },
+    { key: 'uber', label: 'Unsafe cab or ride', icon: <Car className="w-5 h-5" /> },
+    { key: 'walking', label: 'Being followed', icon: <Footprints className="w-5 h-5" /> },
+    { key: 'party', label: 'Leaving a party', icon: <MessageSquare className="w-5 h-5" /> },
+  ];
+
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="Exit scripts" back />
-      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
+      <div className="max-w-lg mx-auto px-4 pt-3 space-y-6">
+        <p className="text-secondary text-[15px] leading-relaxed px-1">
+          Pick your situation for a believable line you can say or text to leave safely.
+        </p>
 
-      <p className="text-slate-400 text-sm mb-6 leading-relaxed">
-        Select your current situation. The system will instantly generate a culturally bulletproof, realistic excuse for you to use to safely exit an uncomfortable environment.
-      </p>
-
-      {/* Situation Grid */}
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <button 
-          onClick={() => generateExcuse('date')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'date' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
-        >
-          <HeartCrack className={`w-8 h-8 ${activeSituation === 'date' ? 'text-white' : 'text-pink-500'}`} />
-          <span className="font-bold text-sm">Weird Date</span>
-        </button>
-
-        <button 
-          onClick={() => generateExcuse('uber')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'uber' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
-        >
-          <Car className={`w-8 h-8 ${activeSituation === 'uber' ? 'text-white' : 'text-yellow-500'}`} />
-          <span className="font-bold text-sm">Creepy Cab/Uber</span>
-        </button>
-
-        <button 
-          onClick={() => generateExcuse('walking')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'walking' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
-        >
-          <Footprints className={`w-8 h-8 ${activeSituation === 'walking' ? 'text-white' : 'text-emerald-500'}`} />
-          <span className="font-bold text-sm">Followed Walking</span>
-        </button>
-
-        <button 
-          onClick={() => generateExcuse('party')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'party' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
-        >
-          <MessageSquare className={`w-8 h-8 ${activeSituation === 'party' ? 'text-white' : 'text-purple-500'}`} />
-          <span className="font-bold text-sm">Unsafe Party</span>
-        </button>
-      </div>
-
-      {/* Result Area */}
-      {currentExcuse && (
-        <div className="glass-card border-2 border-indigo-400/60 rounded-[22px] p-6 relative animate-in fade-in slide-in-from-bottom-4 duration-300">
-          <div className="absolute -top-3 left-6 bg-indigo-500 text-xs font-bold px-3 py-1 rounded-full tracking-wider">
-            YOUR SCRIPT
-          </div>
-          
-          <p className="text-xl font-medium leading-relaxed mt-2 text-indigo-50">
-            &ldquo;{currentExcuse}&rdquo;
-          </p>
-
-          <button 
-            onClick={() => generateExcuse(activeSituation!)}
-            className="mt-6 w-full py-4 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-center gap-2 font-bold text-sm text-indigo-300"
-          >
-            <RefreshCcw className="w-4 h-4" />
-            GENERATE ANOTHER EXCUSE
-          </button>
+        <div className="grid grid-cols-2 gap-3">
+          {situations.map(({ key, label, icon }) => {
+            const active = activeSituation === key;
+            return (
+              <button
+                key={key}
+                onClick={() => generateExcuse(key)}
+                aria-pressed={active}
+                className={`p-4 rounded-[20px] text-left flex flex-col gap-3 ${active ? 'bg-ink text-on-ink' : 'card hover:bg-surface-2'}`}
+              >
+                <span className={`w-9 h-9 rounded-[10px] flex items-center justify-center ${active ? 'bg-on-ink/15' : 'bg-fill'}`}>{icon}</span>
+                <span className="font-semibold text-[15px] leading-tight">{label}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
 
+        {currentExcuse && (
+          <Card key={currentExcuse} className="p-5 anim-rise-in">
+            <p className="text-[12px] font-semibold text-tertiary uppercase tracking-[0.06em]">Your script</p>
+            <p className="text-[19px] leading-relaxed mt-2 tracking-[-0.01em]">&ldquo;{currentExcuse}&rdquo;</p>
+            <button
+              onClick={() => generateExcuse(activeSituation!)}
+              className="mt-5 w-full py-3 rounded-xl chip flex items-center justify-center gap-2 font-semibold text-[15px]"
+            >
+              <RefreshCcw className="w-4 h-4" /> Another one
+            </button>
+          </Card>
+        )}
       </div>
     </div>
   );

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Raksha is always dark, so the theme never follows the phone's light mode. -->
-    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+    <!-- Follows the phone (light / dark) until the app applies the theme chosen in Profile. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="android:windowBackground">@color/appBackground</item>
         <item name="android:statusBarColor">@color/appBackground</item>
         <item name="android:navigationBarColor">@color/appBackground</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">@bool/lightSystemBars</item>
+        <item name="android:windowLightNavigationBar">@bool/lightSystemBars</item>
     </style>
 
     <style name="AppTheme.NoActionBar" parent="AppTheme">

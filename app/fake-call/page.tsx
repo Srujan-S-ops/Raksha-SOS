@@ -49,8 +49,8 @@ export default function FakeCallPage() {
 
   if (status === 'ended') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-slate-500 font-bold text-xl">Call Ended</p>
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <p className="text-neutral-500 font-semibold text-xl">Call Ended</p>
       </div>
     );
   }
@@ -58,31 +58,31 @@ export default function FakeCallPage() {
   if (status === 'idle') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-        <Link href="/" className="absolute top-8 left-6 text-slate-400 font-bold">Close</Link>
-        <div className="w-24 h-24 bg-cyan-500/10 rounded-full flex items-center justify-center mb-8 border border-cyan-500/30">
-          <Phone className="w-10 h-10 text-cyan-400" />
+        <Link href="/tools" className="absolute left-4 px-3 py-2 rounded-full chip text-[15px] font-medium" style={{ top: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 1rem)' }}>Close</Link>
+        <div className="w-20 h-20 bg-safe/12 rounded-full flex items-center justify-center mb-7">
+          <Phone className="w-9 h-9 text-safe" />
         </div>
-        <h1 className="text-3xl text-white font-bold mb-4 tracking-tight">Fake Call Escape</h1>
-        <p className="text-slate-400 mb-12 max-w-xs leading-relaxed">
-          Tap the button below. Your screen will instantly simulate an incoming iPhone call and blare the iPhone ringtone to help you excuse yourself.
+        <h1 className="text-[30px] font-bold mb-3 tracking-[-0.025em]">Fake incoming call</h1>
+        <p className="text-secondary mb-10 max-w-xs leading-relaxed">
+          Your phone will show an incoming call and ring, giving you a reason to step away.
         </p>
-        <button 
+        <button
           onClick={triggerCall}
-          className="bg-cyan-500 hover:bg-cyan-400 text-black font-black py-5 px-12 rounded-full text-lg shadow-[0_0_30px_rgba(6,182,212,0.4)] active:scale-95 transition w-full max-w-xs"
+          className="bg-safe text-white font-semibold py-4 px-10 rounded-full text-[17px] w-full max-w-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
         >
-          TRIGGER FAKE CALL
+          Ring my phone
         </button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-between pb-16 pt-32 px-6 font-sans">
+    <div className="min-h-screen bg-gradient-to-b from-[#3a3a3c] to-black text-white flex flex-col items-center justify-between pb-16 pt-32 px-6 font-sans">
       
       {/* Caller Info */}
       <div className="text-center w-full">
-        <h1 className="text-4xl text-white font-medium mb-3 tracking-wide">{caller}</h1>
-        <p className="text-lg text-slate-400 font-light">
+        <h1 className="text-4xl font-medium mb-3 tracking-tight">{caller}</h1>
+        <p className="text-lg text-white/60 font-light">
           {status === 'incoming' ? 'mobile' : formatTime(time)}
         </p>
       </div>
@@ -92,40 +92,40 @@ export default function FakeCallPage() {
         <div className="w-full max-w-[280px] mb-8 mt-auto">
           <div className="grid grid-cols-3 gap-y-10 gap-x-6">
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-white active:bg-white active:text-black transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <MicOff className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-300">mute</span>
+              <span className="text-[13px] text-white/80">mute</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-white active:bg-white active:text-black transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Grid className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-300">keypad</span>
+              <span className="text-[13px] text-white/80">keypad</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-white active:bg-white active:text-black transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Volume2 className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-300">speaker</span>
+              <span className="text-[13px] text-white/80">speaker</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-white active:bg-white active:text-black transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Plus className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-300">add call</span>
+              <span className="text-[13px] text-white/80">add call</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-slate-500 transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white/40 transition">
                 <Video className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-500">FaceTime</span>
+              <span className="text-[13px] text-white/40">FaceTime</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
-              <button className="w-[72px] h-[72px] rounded-full bg-slate-800 flex items-center justify-center text-white active:bg-white active:text-black transition">
+              <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <User className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-slate-300">contacts</span>
+              <span className="text-[13px] text-white/80">contacts</span>
             </div>
           </div>
         </div>

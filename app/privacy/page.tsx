@@ -39,22 +39,22 @@ const POINTS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="Privacy & security" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-3">
-        <p className="text-slate-400 text-sm px-1 pb-2">Raksha is built to keep you safe without giving away your privacy. In plain words:</p>
+        <p className="text-secondary text-sm px-1 pb-2">Raksha is built to keep you safe without giving away your privacy. In plain words:</p>
         {POINTS.map(({ icon: Icon, title, body }) => (
           <Card key={title} className="p-4 flex gap-3">
-            <span className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0">
-              <Icon className="w-5 h-5 text-emerald-400" />
+            <span className="w-10 h-10 rounded-xl bg-safe/15 flex items-center justify-center shrink-0">
+              <Icon className="w-5 h-5 text-safe" />
             </span>
             <span>
               <span className="block font-semibold">{title}</span>
-              <span className="block text-sm text-slate-400 leading-relaxed mt-1">{body}</span>
+              <span className="block text-sm text-secondary leading-relaxed mt-1">{body}</span>
             </span>
           </Card>
         ))}
-        <p className="text-xs text-slate-500 px-1 pt-2">
+        <p className="text-xs text-tertiary px-1 pt-2">
           Raksha helps you reach people you trust. It does not replace emergency services. In danger, call 112.
         </p>
         <PrivacyPolicy />

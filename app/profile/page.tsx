@@ -2,17 +2,19 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound, FileText, Info,
+  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound, FileText, Info, Sun, Moon, SunMoon,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { languages } from '@/lib/i18n';
 import { checkPermission } from '@/lib/permissions';
-import { PageHeader, Card, SectionTitle, ListGroup, ListRow } from '@/components/ui';
+import { PageHeader, Card, SectionTitle, ListGroup, ListRow, IconTile, Segmented } from '@/components/ui';
+import { useTheme } from '@/lib/theme';
 
 export default function ProfilePage() {
   const { userId, userName, contacts, contactRequests, language, logout, settings, pinConfigured } = useAppStore();
   const user = auth.currentUser;
+  const { pref, setPref } = useTheme();
   const [copied, setCopied] = useState(false);
   const [accessOk, setAccessOk] = useState<boolean | null>(null);
 
@@ -39,23 +41,23 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="Profile" back />
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
+      <div className="max-w-lg mx-auto px-4 pt-3 space-y-7">
 
         {/* Profile card */}
         <Card className="p-5 flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-xl font-bold text-rose-300 shrink-0">
+          <div className="w-16 h-16 rounded-full bg-ink text-on-ink flex items-center justify-center text-[22px] font-semibold shrink-0">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-lg font-semibold truncate">{userName || 'User'}</p>
-            <p className="text-slate-400 text-sm truncate">{user?.email}</p>
+            <p className="text-[19px] font-semibold tracking-[-0.01em] truncate">{userName || 'User'}</p>
+            <p className="text-secondary text-[14px] truncate">{user?.email}</p>
             {user && !user.emailVerified && (
-              <p className="text-amber-400 text-xs flex items-center gap-1 mt-1"><MailWarning className="w-3.5 h-3.5" /> Email not verified</p>
+              <p className="text-warn text-[12px] font-medium flex items-center gap-1 mt-1"><MailWarning className="w-3.5 h-3.5" /> Email not verified</p>
             )}
           </div>
-          <Link href="/profile/edit" className="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl glass-chip shrink-0">
+          <Link href="/profile/edit" className="flex items-center gap-1.5 text-[14px] font-medium px-3.5 py-2 rounded-full chip shrink-0">
             <Pencil className="w-4 h-4" /> Edit
           </Link>
         </Card>
@@ -63,35 +65,50 @@ export default function ProfilePage() {
         <section>
           <SectionTitle>Safety</SectionTitle>
           <ListGroup>
-            <ListRow href="/contacts" icon={<Users className="w-5 h-5 text-sky-400" />} iconBg="bg-sky-500/15"
+            <ListRow href="/contacts" icon={<Users className="w-[18px] h-[18px]" />}
               label="Trusted contacts"
               detail={contactRequests.length ? `${contactRequests.length} new` : `${accepted} accepted`}
               detailTone={contactRequests.length ? 'warn' : 'muted'} />
-            <ListRow href="/settings/alerts" icon={<Zap className="w-5 h-5 text-rose-400" />} iconBg="bg-rose-500/15"
+            <ListRow href="/settings/alerts" icon={<Zap className="w-[18px] h-[18px]" />}
               label="Alert triggers" detail={triggersOn || 'Button only'} />
-            <ListRow href="/settings/pin" icon={<KeyRound className="w-5 h-5 text-emerald-400" />} iconBg="bg-emerald-500/15"
+            <ListRow href="/settings/pin" icon={<KeyRound className="w-[18px] h-[18px]" />}
               label="Safety PIN" detail={pinConfigured ? 'On' : 'Off'} detailTone={pinConfigured ? 'muted' : 'warn'} />
-            <ListRow href="/sms" icon={<MessageSquareWarning className="w-5 h-5 text-orange-400" />} iconBg="bg-orange-500/15"
+            <ListRow href="/sms" icon={<MessageSquareWarning className="w-[18px] h-[18px]" />}
               label="SMS backup message" />
-            <ListRow href="/messages" icon={<Inbox className="w-5 h-5 text-violet-400" />} iconBg="bg-violet-500/15"
+            <ListRow href="/messages" icon={<Inbox className="w-[18px] h-[18px]" />}
               label="Alert inbox" />
           </ListGroup>
         </section>
 
         <section>
+          <SectionTitle>Appearance</SectionTitle>
+          <Segmented
+            label="Appearance"
+            value={pref}
+            onChange={setPref}
+            options={[
+              { value: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
+              { value: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+              { value: 'system', label: 'Auto', icon: <SunMoon className="w-4 h-4" /> },
+            ]}
+          />
+          <p className="text-[13px] text-tertiary px-1 mt-2">Auto follows your phone&apos;s setting.</p>
+        </section>
+
+        <section>
           <SectionTitle>App</SectionTitle>
           <ListGroup>
-            <ListRow href="/settings/access" icon={<ShieldCheck className="w-5 h-5 text-emerald-400" />} iconBg="bg-emerald-500/15"
+            <ListRow href="/settings/access" icon={<ShieldCheck className="w-[18px] h-[18px]" />}
               label="App access"
               detail={accessOk === null ? undefined : accessOk ? 'All set' : 'Needs attention'}
               detailTone={accessOk === false ? 'warn' : 'muted'} />
-            <ListRow href="/settings/language" icon={<Languages className="w-5 h-5 text-teal-400" />} iconBg="bg-teal-500/15"
+            <ListRow href="/settings/language" icon={<Languages className="w-[18px] h-[18px]" />}
               label="Language" detail={languageName} />
-            <ListRow href="/privacy" icon={<Lock className="w-5 h-5 text-slate-300" />}
+            <ListRow href="/privacy" icon={<Lock className="w-[18px] h-[18px]" />}
               label="Privacy & security" />
-            <ListRow href="/terms" icon={<FileText className="w-5 h-5 text-slate-300" />}
+            <ListRow href="/terms" icon={<FileText className="w-[18px] h-[18px]" />}
               label="Terms of use" />
-            <ListRow href="/about" icon={<Info className="w-5 h-5 text-slate-300" />}
+            <ListRow href="/about" icon={<Info className="w-[18px] h-[18px]" />}
               label="About Raksha" />
           </ListGroup>
         </section>
@@ -99,17 +116,17 @@ export default function ProfilePage() {
         <section>
           <SectionTitle>Account</SectionTitle>
           <ListGroup>
-            <ListRow onClick={copyId} icon={<Copy className="w-5 h-5 text-slate-300" />}
+            <ListRow onClick={copyId} icon={<Copy className="w-[18px] h-[18px]" />}
               label="Copy my Safety ID" description="Share it only with people you trust."
               detail={copied ? 'Copied' : undefined} />
-            <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3.5 w-full text-left text-red-400 hover:bg-red-950/30">
-              <span className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center"><LogOut className="w-5 h-5" /></span>
-              <span className="font-medium">Log out</span>
+            <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full text-left text-sos hover:bg-sos/5 active:scale-100">
+              <IconTile tone="sos"><LogOut className="w-[18px] h-[18px]" /></IconTile>
+              <span className="font-medium text-[15px]">Log out</span>
             </button>
           </ListGroup>
         </section>
 
-        <p className="text-center text-xs text-slate-600">Raksha · In danger, always call 112.</p>
+        <p className="text-center text-[12px] text-tertiary">Raksha · In danger, always call 112.</p>
       </div>
     </div>
   );

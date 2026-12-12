@@ -12,8 +12,8 @@ const config: CapacitorConfig = {
   },
   plugins: {
     // Edge-to-edge: Capacitor passes the status/navigation bar sizes to CSS as --safe-area-inset-*.
-    // DARK = light icons, for the app's dark background.
-    SystemBars: { insetsHandling: 'css', style: 'DARK' },
+    // DEFAULT follows the phone until the app sets the style for the chosen theme (lib/theme.ts).
+    SystemBars: { insetsHandling: 'css', style: 'DEFAULT' },
   },
 };
 

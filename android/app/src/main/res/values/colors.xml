@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches the app's slate-950 background so the system bars blend in. -->
-    <color name="colorPrimary">#020617</color>
-    <color name="colorPrimaryDark">#020617</color>
-    <color name="colorAccent">#E11D48</color>
-    <color name="appBackground">#020617</color>
+    <!-- Light theme. Matches the bg colour in app/globals.css so the system bars blend in.
+         values-night/colors.xml holds the dark-mode colours. -->
+    <color name="colorPrimary">#F4F4F6</color>
+    <color name="colorPrimaryDark">#F4F4F6</color>
+    <color name="colorAccent">#D92D20</color>
+    <color name="appBackground">#F4F4F6</color>
+    <bool name="lightSystemBars">true</bool>
 </resources>

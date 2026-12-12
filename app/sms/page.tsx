@@ -20,17 +20,17 @@ export default function SMSConfigPage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="SMS backup message" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
-      <div className="glass-card p-5 rounded-2xl mb-8 flex flex-col">
+      <div className="card p-5 rounded-2xl mb-8 flex flex-col">
         <div className="flex items-center gap-3 mb-4">
-          <MessageSquareWarning className="w-6 h-6 text-orange-500" />
-          <h2 className="text-white font-medium">Custom Emergency Message</h2>
+          <MessageSquareWarning className="w-6 h-6 text-warn" />
+          <h2 className="font-semibold">Custom Emergency Message</h2>
         </div>
         
-        <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+        <p className="text-secondary text-sm mb-6 leading-relaxed">
           If you lose internet connection, Raksha can open your phone&apos;s SMS app as a fallback. 
           Configure the default message that will be sent to your trusted contacts. <br/><br/>
           <em>(We will automatically attach a Google Maps tracking link to the end of this message when triggered).</em>
@@ -40,13 +40,13 @@ export default function SMSConfigPage() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={4}
-          className="glass-field rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 w-full resize-none mb-4"
+          className="field rounded-xl px-4 py-3 text-[16px] w-full resize-none mb-4"
           placeholder="Enter your emergency message..."
         />
         
         <button 
           onClick={handleSave}
-          className="bg-orange-600 hover:bg-orange-500 text-white font-bold py-4 rounded-xl transition flex justify-center items-center gap-2"
+          className="bg-ink text-on-ink hover:opacity-90 font-semibold py-4 rounded-2xl flex justify-center items-center gap-2"
         >
           <Save className="w-5 h-5" />
           {saved ? 'Saved!' : 'Save Message'}

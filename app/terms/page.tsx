@@ -8,21 +8,21 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="text-slate-300 text-[15px] leading-relaxed space-y-2">{children}</div>
+      <div className="text-secondary text-[15px] leading-relaxed space-y-2">{children}</div>
     </section>
   );
 }
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen text-slate-100 pb-16">
+    <div className="min-h-screen pb-16">
       <PageHeader title="Terms of Use" back />
       <main className="max-w-lg mx-auto px-4 pt-4 space-y-7">
-        <p className="text-sm text-slate-400">Last updated {LEGAL.lastUpdated}. These terms are an agreement between you and {operator}.</p>
+        <p className="text-sm text-secondary">Last updated {LEGAL.lastUpdated}. These terms are an agreement between you and {operator}.</p>
 
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-rose-100">
+        <div className="rounded-2xl bg-sos/10 p-4 text-sos">
           <p className="font-semibold">Raksha is not an emergency service.</p>
-          <p className="text-sm mt-1 text-rose-100/90">
+          <p className="text-sm mt-1 text-fg/80">
             If you are in danger, call <a href="tel:112" className="underline font-semibold">112</a> (or your local emergency number) first.
             Raksha only helps you reach people you have chosen. It cannot guarantee that an alert, location or message is delivered,
             delivered on time, or seen.

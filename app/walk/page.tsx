@@ -100,27 +100,27 @@ export default function SafeWalkPage() {
         {!walk ? (
           <>
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 flex items-center justify-center mb-4">
-                <Footprints className="w-8 h-8 text-emerald-400" />
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-safe/15 flex items-center justify-center mb-4">
+                <Footprints className="w-8 h-8 text-safe" />
               </div>
-              <p className="text-slate-300 max-w-sm mx-auto">
+              <p className="text-secondary max-w-sm mx-auto">
                 Set how long your trip should take. If you don&apos;t check in, your trusted contacts get an SOS with your location.
               </p>
             </div>
 
             <Card className="p-4 space-y-4">
               <div>
-                <label htmlFor="dest" className="text-sm text-slate-400">Where are you going? (optional)</label>
+                <label htmlFor="dest" className="text-sm text-secondary">Where are you going? (optional)</label>
                 <input id="dest" value={destination} onChange={e => setDestination(e.target.value)} maxLength={60}
                        placeholder="e.g. Home, Office"
-                       className="mt-1 w-full glass-field rounded-xl px-4 py-3 outline-none focus:border-emerald-500" />
+                       className="mt-1 w-full field rounded-xl px-4 py-3 text-[16px]" />
               </div>
               <div>
-                <p className="text-sm text-slate-400 mb-2">Expected time</p>
+                <p className="text-sm text-secondary mb-2">Expected time</p>
                 <div className="grid grid-cols-3 gap-2">
                   {PRESETS.map(m => (
                     <button key={m} onClick={() => setMinutes(m)}
-                            className={`py-2.5 rounded-xl text-sm font-semibold border transition ${minutes === m ? 'bg-emerald-600 border-emerald-500' : 'glass-chip'}`}>
+                            className={`py-2.5 rounded-xl text-sm font-semibold transition ${minutes === m ? 'bg-ink text-on-ink' : 'chip'}`}>
                       {m} min
                     </button>
                   ))}
@@ -129,7 +129,7 @@ export default function SafeWalkPage() {
             </Card>
 
             {accepted === 0 && (
-              <p className="text-sm text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+              <p className="text-sm text-warn bg-warn/12 rounded-xl p-3">
                 No trusted contact has accepted yet, so nobody would be alerted.
               </p>
             )}
@@ -137,10 +137,10 @@ export default function SafeWalkPage() {
           </>
         ) : inGrace ? (
           <div className="text-center pt-6">
-            <ShieldAlert className="w-14 h-14 text-orange-400 mx-auto mb-4" />
-            <h2 className="text-3xl font-bold">Are you safe?</h2>
-            <p className="text-slate-400 mt-2">Your time is up. SOS will be sent in</p>
-            <p className="text-5xl font-bold tabular-nums text-orange-400 my-6">{Math.ceil(graceLeft / 1000)}s</p>
+            <ShieldAlert className="w-14 h-14 text-warn mx-auto mb-4" />
+            <h2 className="text-[30px] font-bold tracking-[-0.025em]">Are you safe?</h2>
+            <p className="text-secondary mt-2">Your time is up. SOS will be sent in</p>
+            <p className="text-5xl font-bold tabular-nums text-warn my-6">{Math.ceil(graceLeft / 1000)}s</p>
             <div className="space-y-3">
               <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> I&apos;m safe</Button>
               <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> I need 5 more minutes</Button>
@@ -148,9 +148,9 @@ export default function SafeWalkPage() {
           </div>
         ) : (
           <div className="text-center pt-6">
-            <p className="text-slate-400">{walk.destination ? `Walking to ${walk.destination}` : 'Safe walk in progress'}</p>
-            <p className={`text-6xl font-bold tabular-nums my-6 ${remaining < 120_000 ? 'text-amber-300' : 'text-emerald-400'}`}>{fmt(remaining)}</p>
-            <p className="text-sm text-slate-500 mb-8">
+            <p className="text-secondary">{walk.destination ? `Walking to ${walk.destination}` : 'Safe walk in progress'}</p>
+            <p className={`text-6xl font-bold tabular-nums my-6 ${remaining < 120_000 ? 'text-warn' : 'text-safe'}`}>{fmt(remaining)}</p>
+            <p className="text-sm text-tertiary mb-8">
               {accepted > 0 ? `${accepted} contact${accepted > 1 ? 's' : ''} will be alerted if you don't check in.` : 'No contacts will be alerted.'}
             </p>
             <div className="space-y-3">

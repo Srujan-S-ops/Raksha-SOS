@@ -45,14 +45,14 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className={`fixed inset-0 z-[950] bg-black/55 backdrop-blur-md flex items-end sm:items-center justify-center p-4 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
-      <form onSubmit={submit} className={`w-full max-w-sm glass-bar rounded-[28px] p-6 pb-safe ${closing ? 'anim-sheet-out' : 'anim-sheet-in'}`}>
-        <h2 id="safe-title" className="text-xl font-bold">{title}</h2>
-        <p className="text-slate-400 text-sm mt-1">{description}</p>
+    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className={`fixed inset-0 z-[950] bg-[var(--scrim)] flex items-end sm:items-center justify-center p-4 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+      <form onSubmit={submit} className={`w-full max-w-sm glass rounded-[30px] p-6 pb-safe ${closing ? 'anim-sheet-out' : 'anim-sheet-in'}`}>
+        <h2 id="safe-title" className="text-[22px] font-bold tracking-[-0.02em]">{title}</h2>
+        <p className="text-secondary text-[15px] mt-1">{description}</p>
 
         {pinConfigured && (
           <>
-            <label htmlFor="safe-pin" className="block text-sm text-slate-300 mt-5 mb-2">Enter your Safety PIN</label>
+            <label htmlFor="safe-pin" className="block text-[14px] text-secondary mt-5 mb-2">Enter your Safety PIN</label>
             <input
               id="safe-pin"
               type="password"
@@ -63,18 +63,18 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
               autoFocus
               value={pin}
               onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setError(''); }}
-              className="w-full glass-field rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em]"
+              className="w-full field rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em]"
             />
-            {error && <p role="alert" className="text-sm text-red-300 mt-2">{error}</p>}
+            {error && <p role="alert" className="text-[14px] text-sos mt-2">{error}</p>}
           </>
         )}
 
         <div className="mt-6 space-y-3">
           <button type="submit" disabled={checking || (pinConfigured && pin.length < 4)}
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold disabled:opacity-50">
+                  className="w-full py-3.5 rounded-2xl bg-safe text-white font-semibold disabled:opacity-40">
             {checking ? 'Checking…' : "Yes, I'm safe"}
           </button>
-          <button type="button" onClick={onCancel} className="w-full py-3 rounded-xl glass-chip font-semibold">
+          <button type="button" onClick={onCancel} className="w-full py-3.5 rounded-2xl chip font-semibold">
             Cancel
           </button>
         </div>

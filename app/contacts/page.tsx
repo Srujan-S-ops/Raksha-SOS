@@ -1,5 +1,5 @@
 "use client";
-import { PageHeader } from '@/components/ui';
+import { Screen, PageHeader, Content, Card, SectionTitle, Button, Notice, inputCls } from '@/components/ui';
 import React, { useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
 import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
@@ -59,208 +59,167 @@ export default function ContactsPage() {
     if (window.confirm(message)) action();
   };
 
+  const initial = (n: string) => (n || '?').trim().charAt(0).toUpperCase();
+
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <Screen>
       <PageHeader title="Trusted contacts" subtitle="Who gets your alerts, and who you watch over." />
-      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
+      <Content>
 
       {/* Incoming requests */}
       {contactRequests.length > 0 && (
-        <section className="mb-8">
-          <h2 className="text-slate-300 text-sm font-semibold mb-3">Requests for you</h2>
-          <div className="flex flex-col gap-3">
+        <section>
+          <SectionTitle>Requests for you</SectionTitle>
+          <div className="space-y-3">
             {contactRequests.map(r => (
-              <div key={r.fromUid} className="glass-card border-amber-400/40 p-4 rounded-[22px]">
-                <p className="text-white font-semibold">{r.fromName}</p>
-                <p className="text-slate-400 text-sm mt-1">
-                  wants you as a trusted contact. If you accept, you will receive their SOS alerts and live location during an emergency.
+              <Card key={r.fromUid} className="p-4">
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-info/12 text-info flex items-center justify-center font-semibold">{initial(r.fromName)}</span>
+                  <p className="font-semibold text-[16px] flex-1 min-w-0 truncate">{r.fromName}</p>
+                </div>
+                <p className="text-secondary text-[14px] mt-2 leading-snug">
+                  Wants you as a trusted contact. If you accept, you&apos;ll receive their SOS alerts and live location during an emergency.
                 </p>
-                <div className="flex gap-3 mt-4">
-                  <button
-                    onClick={() => acceptContactRequest(r)}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
-                  >
-                    <UserCheck className="w-4 h-4" /> Accept
-                  </button>
-                  <button
-                    onClick={() => declineContactRequest(r.fromUid)}
-                    className="flex-1 glass-chip py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
-                  >
-                    <X className="w-4 h-4" /> Decline
-                  </button>
+                <div className="flex gap-2 mt-4">
+                  <Button size="md" variant="primary" onClick={() => acceptContactRequest(r)}><UserCheck className="w-4 h-4" /> Accept</Button>
+                  <Button size="md" variant="secondary" onClick={() => declineContactRequest(r.fromUid)}><X className="w-4 h-4" /> Decline</Button>
                 </div>
                 <button
                   onClick={() => confirmThen(`Block ${r.fromName}? They won't be able to send you requests again.`, () => blockUser(r.fromUid, r.fromName))}
-                  className="mt-3 w-full text-sm text-red-300 hover:text-red-200 flex items-center justify-center gap-1.5"
+                  className="mt-3 w-full text-[14px] text-sos font-medium flex items-center justify-center gap-1.5 py-1"
                 >
                   <Ban className="w-4 h-4" /> Don&apos;t know them? Block
                 </button>
-              </div>
+              </Card>
             ))}
           </div>
         </section>
       )}
 
       {/* Share ID */}
-      <section className="glass-card p-5 rounded-2xl mb-8 text-center">
-        <p className="text-slate-400 text-sm font-medium mb-2">Your Safety ID</p>
-        <code className="block glass-field px-4 py-3 rounded-xl text-rose-400 font-mono text-sm break-all select-all mb-3">
-          {userId || 'Loading…'}
-        </code>
-        <button
-          onClick={handleCopyId}
-          className="glass-chip w-full py-3 rounded-xl text-sm font-semibold transition flex justify-center items-center gap-2"
-        >
-          {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-          {copied ? 'Copied' : 'Copy ID'}
-        </button>
-        <p className="text-slate-500 text-xs mt-3">Only share this with people you trust. Nobody can alert you unless you accept their request.</p>
+      <section>
+        <SectionTitle>Your Safety ID</SectionTitle>
+        <Card className="p-4">
+          <div className="flex items-center gap-3">
+            <code className="flex-1 min-w-0 font-mono text-[14px] break-all select-all">{userId || 'Loading…'}</code>
+            <button
+              onClick={handleCopyId}
+              className="shrink-0 chip px-3.5 py-2 rounded-full text-[14px] font-semibold flex items-center gap-1.5"
+            >
+              {copied ? <Check className="w-4 h-4 text-safe" /> : <Copy className="w-4 h-4" />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <p className="text-tertiary text-[13px] mt-3 leading-snug">Only share this with people you trust. Nobody can alert you unless you accept their request.</p>
+        </Card>
       </section>
 
       {/* Add contact */}
-      <form onSubmit={handleAdd} className="glass-card p-5 rounded-2xl mb-8">
-        <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-          <UserPlus className="w-5 h-5 text-rose-500" />
-          Add a trusted contact
-        </h2>
+      <section>
+        <SectionTitle>Add a trusted contact</SectionTitle>
+        <form onSubmit={handleAdd}>
+          <Card className="p-4 space-y-3">
+            {error && <Notice tone="sos" role="alert">{error}</Notice>}
+            {notice && <Notice tone="safe">{notice}</Notice>}
 
-        {error && <p role="alert" className="mb-3 text-sm text-red-300 bg-red-950/40 border border-red-800 rounded-xl p-3">{error}</p>}
-        {notice && <p className="mb-3 text-sm text-emerald-300 bg-emerald-950/40 border border-emerald-800 rounded-xl p-3">{notice}</p>}
-
-        <div className="flex flex-col gap-3">
-          <label className="sr-only" htmlFor="friendId">Their Safety ID</label>
-          <input
-            id="friendId"
-            type="text"
-            inputMode="text"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="Their Safety ID"
-            value={friendId}
-            onChange={(e) => setFriendId(e.target.value)}
-            maxLength={64}
-            className="glass-field rounded-xl px-4 py-3 text-white"
-            required
-          />
-          <label className="sr-only" htmlFor="nickname">Name</label>
-          <input
-            id="nickname"
-            type="text"
-            placeholder="Name (e.g. Mom)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={60}
-            className="glass-field rounded-xl px-4 py-3 text-white"
-            required
-          />
-          <label className="sr-only" htmlFor="phone">Phone number</label>
-          <input
-            id="phone"
-            type="tel"
-            placeholder="Phone (optional, for SMS backup)"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            maxLength={20}
-            pattern="[+0-9 ()\-]*"
-            className="glass-field rounded-xl px-4 py-3 text-white"
-          />
-          <button
-            type="submit"
-            disabled={busy || !userId || !name.trim() || !friendId.trim()}
-            className="bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 mt-1 rounded-xl transition"
-          >
-            {busy ? 'Sending…' : 'Send request'}
-          </button>
-        </div>
-      </form>
+            <label className="sr-only" htmlFor="friendId">Their Safety ID</label>
+            <input id="friendId" type="text" inputMode="text" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+              placeholder="Their Safety ID" value={friendId} onChange={(e) => setFriendId(e.target.value)} maxLength={64}
+              className={inputCls} required />
+            <label className="sr-only" htmlFor="nickname">Name</label>
+            <input id="nickname" type="text" placeholder="Name (e.g. Mom)" value={name} onChange={(e) => setName(e.target.value)}
+              maxLength={60} className={inputCls} required />
+            <label className="sr-only" htmlFor="phone">Phone number</label>
+            <input id="phone" type="tel" placeholder="Phone (optional, for SMS backup)" value={phone} onChange={(e) => setPhone(e.target.value)}
+              maxLength={20} pattern="[+0-9 ()\-]*" className={inputCls} />
+            <Button type="submit" disabled={busy || !userId || !name.trim() || !friendId.trim()}>
+              <UserPlus className="w-[18px] h-[18px]" /> {busy ? 'Sending…' : 'Send request'}
+            </Button>
+          </Card>
+        </form>
+      </section>
 
       {/* My contacts */}
-      <section className="mb-8">
-        <h2 className="text-slate-300 text-sm font-semibold mb-3">
-          Who gets my alerts ({contacts.length})
-        </h2>
+      <section>
+        <SectionTitle>Who gets my alerts ({contacts.length})</SectionTitle>
         {contacts.length === 0 ? (
-          <p className="text-center py-8 text-slate-500 bg-white/[0.03] rounded-[22px] border border-white/10 border-dashed">
-            No contacts yet.
-          </p>
+          <Card className="px-6 py-10 text-center">
+            <p className="font-medium">No contacts yet</p>
+            <p className="text-secondary text-[14px] mt-1">Add someone above. They&apos;ll get your alerts once they accept.</p>
+          </Card>
         ) : (
-          <div className="flex flex-col gap-3">
+          <Card className="overflow-hidden [&>*+*]:border-t [&>*+*]:border-line">
             {contacts.map(c => (
-              <div key={c.id} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="font-semibold text-white truncate">{c.name}</p>
+              <div key={c.id} className="px-4 py-3 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-fill flex items-center justify-center font-semibold shrink-0">{initial(c.name)}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-[15px] truncate">{c.name}</p>
                   {c.status === 'accepted' ? (
-                    <p className="text-emerald-400 text-xs mt-1 flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" /> Accepted, will receive alerts</p>
+                    <p className="text-safe text-[13px] flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" /> Accepted, will receive alerts</p>
                   ) : (
-                    <p className="text-amber-400 text-xs mt-1 flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Waiting for them to accept</p>
+                    <p className="text-warn text-[13px] flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Waiting for them to accept</p>
                   )}
-                  {c.phone && <p className="text-slate-500 text-xs mt-1">{c.phone}</p>}
+                  {c.phone && <p className="text-tertiary text-[13px]">{c.phone}</p>}
                 </div>
                 <button
                   onClick={() => confirmThen(`Remove ${c.name}? They will stop receiving your alerts.`, () => removeContact(c.id))}
-                  className="bg-red-950/30 text-red-400 hover:bg-red-900/50 p-3 rounded-xl transition flex-shrink-0"
+                  className="w-10 h-10 rounded-full text-tertiary hover:text-sos hover:bg-sos/10 flex items-center justify-center shrink-0"
                   aria-label={`Remove ${c.name}`}
                 >
-                  <Trash2 className="w-5 h-5" />
+                  <Trash2 className="w-[18px] h-[18px]" />
                 </button>
               </div>
             ))}
-          </div>
+          </Card>
         )}
       </section>
 
       {/* People I protect */}
       <section>
-        <h2 className="text-slate-300 text-sm font-semibold mb-3 flex items-center gap-2">
-          <HeartHandshake className="w-4 h-4" /> People I watch over ({protectedPeople.length})
-        </h2>
+        <SectionTitle>People I watch over ({protectedPeople.length})</SectionTitle>
         {protectedPeople.length === 0 ? (
-          <p className="text-slate-500 text-sm">When you accept someone&apos;s request, they appear here. You can stop receiving their alerts at any time.</p>
+          <p className="text-tertiary text-[14px] px-1 leading-snug">When you accept someone&apos;s request, they appear here. You can stop receiving their alerts at any time.</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <Card className="overflow-hidden [&>*+*]:border-t [&>*+*]:border-line">
             {protectedPeople.map(p => (
-              <div key={p.uid} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
-                <p className="font-semibold text-white truncate">{p.name}</p>
-                <div className="flex gap-2 shrink-0">
-                  <button
-                    onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
-                    className="text-sm text-slate-300 glass-chip px-3 py-2 rounded-xl"
-                  >
-                    Remove
-                  </button>
-                  <button
-                    onClick={() => confirmThen(`Block ${p.name}? They will stop reaching you and can't send new requests.`, () => blockUser(p.uid, p.name))}
-                    aria-label={`Block ${p.name}`}
-                    className="text-sm text-red-300 bg-red-950/30 hover:bg-red-900/40 px-3 py-2 rounded-xl"
-                  >
-                    <Ban className="w-4 h-4" />
-                  </button>
-                </div>
+              <div key={p.uid} className="px-4 py-3 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-safe/12 text-safe flex items-center justify-center shrink-0"><HeartHandshake className="w-[18px] h-[18px]" /></span>
+                <p className="font-medium text-[15px] truncate flex-1">{p.name}</p>
+                <button
+                  onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
+                  className="text-[14px] font-medium chip px-3 py-1.5 rounded-full"
+                >
+                  Remove
+                </button>
+                <button
+                  onClick={() => confirmThen(`Block ${p.name}? They will stop reaching you and can't send new requests.`, () => blockUser(p.uid, p.name))}
+                  aria-label={`Block ${p.name}`}
+                  className="w-9 h-9 rounded-full text-sos hover:bg-sos/10 flex items-center justify-center"
+                >
+                  <Ban className="w-4 h-4" />
+                </button>
               </div>
             ))}
-          </div>
+          </Card>
         )}
       </section>
 
       {blockedPeople.length > 0 && (
         <section>
-          <h2 className="text-slate-300 text-sm font-semibold mb-3 flex items-center gap-2">
-            <Ban className="w-4 h-4" /> Blocked ({blockedPeople.length})
-          </h2>
-          <div className="flex flex-col gap-3">
+          <SectionTitle>Blocked ({blockedPeople.length})</SectionTitle>
+          <Card className="overflow-hidden [&>*+*]:border-t [&>*+*]:border-line">
             {blockedPeople.map(b => (
-              <div key={b.uid} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
-                <p className="text-slate-300 truncate">{b.name}</p>
-                <button onClick={() => unblockUser(b.uid)} className="text-sm text-slate-300 glass-chip px-3 py-2 rounded-xl shrink-0">
+              <div key={b.uid} className="px-4 py-3 flex items-center justify-between gap-4">
+                <p className="text-secondary truncate">{b.name}</p>
+                <button onClick={() => unblockUser(b.uid)} className="text-[14px] font-medium chip px-3 py-1.5 rounded-full shrink-0">
                   Unblock
                 </button>
               </div>
             ))}
-          </div>
+          </Card>
         </section>
       )}
-      </div>
-    </div>
+      </Content>
+    </Screen>
   );
 }

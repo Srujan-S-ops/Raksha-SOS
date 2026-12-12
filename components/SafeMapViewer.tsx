@@ -25,12 +25,12 @@ const createIcon = (color: string) => {
   });
 };
 
-const policeIcon = createIcon('#3b82f6'); // Blue
-const hospitalIcon = createIcon('#ef4444'); // Red
-const fireIcon = createIcon('#f97316'); // Orange
-const pharmacyIcon = createIcon('#14b8a6'); // Teal
-const govIcon = createIcon('#a855f7'); // Purple
-const userIcon = createIcon('#ffffff'); // White
+const policeIcon = createIcon('#0a66d1'); // Blue
+const hospitalIcon = createIcon('#d92d20'); // Red
+const fireIcon = createIcon('#e8730c'); // Orange
+const pharmacyIcon = createIcon('#1f8a46'); // Green
+const govIcon = createIcon('#6b7280'); // Grey
+const userIcon = createIcon('#0b0b0d'); // You
 
 interface SafeMapViewerProps {
   userLat: number;
@@ -97,11 +97,11 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
   }, [userLat, userLng]);
 
   return (
-    <div className="absolute inset-0 z-0 bg-[#0f172a]">
+    <div className="absolute inset-0 z-0 bg-surface-2">
       {loading && (
-        <div className="absolute inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center text-white">
+        <div className="absolute inset-0 z-[1000] bg-bg/60 backdrop-blur-sm flex items-center justify-center">
           <div className="animate-pulse flex flex-col items-center">
-            <Shield className="w-12 h-12 mb-4 text-indigo-400" />
+            <Shield className="w-10 h-10 mb-3 text-secondary" />
             <p className="font-semibold text-center px-4">Finding safe places within 2&nbsp;km…</p>
           </div>
         </div>
@@ -127,7 +127,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
         <Circle 
           center={[userLat, userLng]} 
           radius={2000} 
-          pathOptions={{ fillColor: '#4f46e5', fillOpacity: 0.1, color: '#4f46e5', weight: 1 }} 
+          pathOptions={{ fillColor: '#0a66d1', fillOpacity: 0.06, color: '#0a66d1', weight: 1 }} 
         />
 
         {/* Safe Spaces Markers */}
@@ -139,7 +139,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
           >
             <Popup className="text-black">
               <div className="font-bold text-sm mb-1">{place.name}</div>
-              <div className="text-xs text-slate-500 font-medium">
+              <div className="text-xs text-[#55555e] font-medium">
                 {place.friendlyName}
               </div>
             </Popup>

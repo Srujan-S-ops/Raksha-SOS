@@ -39,25 +39,25 @@ function Countdown({ closing }: { closing: boolean }) {
   }, [closing, setShakeAlertActive, triggerSOS]);
 
   return (
-    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-[#04060d]/85 backdrop-blur-2xl flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-bg/80 backdrop-blur-2xl flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
       <div className={`w-full flex flex-col items-center ${closing ? 'anim-pop-out' : 'anim-pop-in'}`}>
-      <div className="w-24 h-24 rounded-full bg-orange-500/15 flex items-center justify-center mb-6">
-        <ShieldAlert className="w-12 h-12 text-orange-400" />
+      <div className="w-24 h-24 rounded-full bg-warn/14 flex items-center justify-center mb-6">
+        <ShieldAlert className="w-12 h-12 text-warn" />
       </div>
-      <h2 id="okay-title" className="text-3xl font-bold text-center">{t.areYouOkay}</h2>
-      <p className="text-slate-400 text-center mt-2 mb-10 max-w-xs">
-        {t.autoSosIn} <span className="text-orange-400 font-bold text-xl tabular-nums">{timeLeft}</span> {t.seconds}
+      <h2 id="okay-title" className="text-[30px] font-bold text-center tracking-[-0.02em]">{t.areYouOkay}</h2>
+      <p className="text-secondary text-center mt-2 mb-10 max-w-xs">
+        {t.autoSosIn} <span className="text-warn font-bold text-xl tabular-nums">{timeLeft}</span> {t.seconds}
       </p>
       <div className="w-full max-w-sm space-y-3">
         <button
           onClick={() => setShakeAlertActive(false)}
-          className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-lg"
+          className="w-full py-4 rounded-2xl bg-safe text-white font-semibold text-[17px]"
         >
           {t.iAmOkay}
         </button>
         <button
           onClick={() => { setShakeAlertActive(false); triggerSOS('red'); }}
-          className="w-full py-4 rounded-xl bg-rose-600/15 border border-rose-500/40 text-rose-300 font-semibold"
+          className="w-full py-4 rounded-2xl bg-sos/10 text-sos font-semibold"
         >
           Send SOS now
         </button>

@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import 'leaflet/dist/leaflet.css';
 import { AppProvider } from "@/lib/Store";
+import { THEME_SCRIPT } from "@/lib/theme";
 import BottomNav from "@/components/BottomNav";
 import GlobalAlerts from "@/components/GlobalAlerts";
+import ThemeSync from "@/components/ThemeSync";
 
 export const metadata: Metadata = {
   title: "Raksha – Personal Safety",
@@ -14,7 +16,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#020617",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+  ],
 };
 
 export default function RootLayout({
@@ -23,9 +28,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // data-theme is corrected by the inline script before first paint (light / dark / system).
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="touch-manipulation">
         <AppProvider>
+          <ThemeSync />
           {children}
           <GlobalAlerts />
           <BottomNav />

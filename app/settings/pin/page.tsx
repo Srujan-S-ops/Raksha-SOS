@@ -5,7 +5,7 @@ import { useAppStore } from '@/lib/Store';
 import { hashPin, isValidPin, storePins } from '@/lib/pin';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 
-const pinInput = 'w-full glass-field rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em] outline-none focus:border-emerald-500';
+const pinInput = 'w-full field rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em]';
 
 export default function PinSettingsPage() {
   const { userId, pinConfigured, refreshPinState, verifyPin } = useAppStore();
@@ -55,15 +55,15 @@ export default function PinSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="Safety PIN" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
-        <Card className="p-4 space-y-3 text-sm text-slate-300 leading-relaxed">
-          <p className="flex gap-3"><KeyRound className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span><b className="text-white">Safety PIN</b> is needed to end an alert or a safe walk, so nobody can stop it by grabbing your phone.</span></p>
-          <p className="flex gap-3"><ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
-            <span><b className="text-white">Duress PIN</b> (optional): if someone forces you to stop, enter this instead. The screen shows the alert ended, but it secretly keeps running and your contacts are told you may be under pressure.</span></p>
-          <p className="text-slate-500 text-xs">PINs are stored only on this phone, scrambled. If you reinstall the app, set them again.</p>
+        <Card className="p-4 space-y-3 text-sm text-secondary leading-relaxed">
+          <p className="flex gap-3"><KeyRound className="w-5 h-5 text-safe shrink-0" />
+            <span><b className="text-fg">Safety PIN</b> is needed to end an alert or a safe walk, so nobody can stop it by grabbing your phone.</span></p>
+          <p className="flex gap-3"><ShieldAlert className="w-5 h-5 text-sos shrink-0" />
+            <span><b className="text-fg">Duress PIN</b> (optional): if someone forces you to stop, enter this instead. The screen shows the alert ended, but it secretly keeps running and your contacts are told you may be under pressure.</span></p>
+          <p className="text-tertiary text-xs">PINs are stored only on this phone, scrambled. If you reinstall the app, set them again.</p>
         </Card>
 
         <form onSubmit={save} className="space-y-6">
@@ -85,7 +85,7 @@ export default function PinSettingsPage() {
             <input type="password" inputMode="numeric" autoComplete="off" placeholder="Different 4–6 digits" value={duress} onChange={e => setDuress(digits(e.target.value))} className={pinInput} aria-label="Duress PIN" />
           </section>
 
-          {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-emerald-400' : 'text-red-300'}`}>{msg.text}</p>}
+          {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-safe' : 'text-sos'}`}>{msg.text}</p>}
           <Button type="submit" variant="safe" disabled={busy}>{pinConfigured ? 'Update PINs' : 'Save PIN'}</Button>
         </form>
 

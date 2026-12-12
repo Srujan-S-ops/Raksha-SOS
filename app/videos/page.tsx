@@ -28,14 +28,14 @@ export default function DefenseVideosPage() {
   ];
 
   return (
-    <div className="min-h-screen text-slate-100 pb-28">
+    <div className="min-h-screen pb-32">
       <PageHeader title="Self-defence videos" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       <div className="flex flex-col gap-6">
         {videos.map((vid) => (
-          <div key={vid.id} className="glass-card rounded-2xl overflow-hidden shadow-lg flex flex-col">
-            <div className="w-full relative pt-[56.25%] bg-slate-950">
+          <div key={vid.id} className="card rounded-2xl overflow-hidden shadow-lg flex flex-col">
+            <div className="w-full relative pt-[56.25%] bg-surface-2">
               <iframe 
                 src={`https://www.youtube-nocookie.com/embed/${vid.id}`}
                 loading="lazy"
@@ -48,16 +48,16 @@ export default function DefenseVideosPage() {
             </div>
             <div className="p-4 flex justify-between items-start">
               <div>
-                <h3 className="text-white font-bold text-base leading-tight mb-1">{vid.title}</h3>
-                <p className="text-slate-500 text-xs font-medium">{vid.creator}</p>
+                <h3 className="font-semibold text-[16px] leading-tight mb-1">{vid.title}</h3>
+                <p className="text-tertiary text-xs font-medium">{vid.creator}</p>
               </div>
             </div>
           </div>
         ))}
       </div>
       
-      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl glass-card text-slate-300 font-bold hover:bg-slate-800 transition">
-        Browse More on YouTube <ExternalLink className="w-4 h-4 text-slate-500" />
+      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl card text-secondary font-bold hover:bg-fill transition">
+        Browse More on YouTube <ExternalLink className="w-4 h-4 text-tertiary" />
       </a>
       </div>
     </div>

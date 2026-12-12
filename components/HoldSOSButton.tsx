@@ -89,23 +89,32 @@ export default function HoldSOSButton({ onTrigger, label, hint }: { onTrigger: (
         className="relative rounded-full select-none touch-none active:scale-[0.98] transition-transform"
         style={{ width: SIZE, height: SIZE }}
       >
-        <span className="absolute inset-3 rounded-full bg-gradient-to-b from-rose-500 to-rose-700 shadow-[0_10px_40px_-10px_rgba(225,29,72,0.7)]" />
-        <span className="absolute inset-3 rounded-full ring-1 ring-inset ring-white/15" />
+        {/* Glass well the button sits in; the progress ring runs around its edge. */}
+        <span className="absolute inset-0 rounded-full glass" />
         <svg className="absolute inset-0 -rotate-90" width={SIZE} height={SIZE} aria-hidden>
-          <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="rgb(225 29 72 / 0.18)" strokeWidth={STROKE} />
           <circle
-            cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="white" strokeWidth={STROKE} strokeLinecap="round"
+            cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--sos)" strokeWidth={STROKE} strokeLinecap="round"
             strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - progress)}
+            style={{ opacity: progress > 0 ? 1 : 0 }}
           />
         </svg>
+        {/* The button: solid red with a soft top highlight, like light on a glossy surface. */}
+        <span
+          className="absolute inset-[18px] rounded-full bg-sos transition-transform duration-200"
+          style={{
+            transform: `scale(${1 - progress * 0.04})`,
+            boxShadow: 'inset 0 2px 1px rgb(255 255 255 / 0.28), inset 0 -10px 24px rgb(0 0 0 / 0.16), 0 18px 40px -16px var(--sos)',
+          }}
+        />
+        <span aria-hidden className="absolute inset-[18px] rounded-full bg-[radial-gradient(120%_70%_at_50%_0%,rgb(255_255_255/0.26),transparent_55%)]" />
         <span className="relative flex flex-col items-center justify-center h-full text-white">
-          <span className="text-5xl font-extrabold tracking-wider">{label}</span>
-          <span className="text-sm font-medium text-white/85 mt-1">
-            {holding ? 'Keep holding…' : 'Hold 2 seconds'}
+          <span className="text-[44px] leading-none font-bold tracking-[0.04em]">{label}</span>
+          <span className="text-[13px] font-medium text-white/85 mt-2">
+            {holding ? 'Keep holding…' : 'Hold for 2 seconds'}
           </span>
         </span>
       </button>
-      <p className="text-slate-400 text-sm text-center mt-4 max-w-xs">{hint}</p>
+      <p className="text-secondary text-[14px] text-center mt-5 max-w-[18rem] leading-snug">{hint}</p>
     </div>
   );
 }

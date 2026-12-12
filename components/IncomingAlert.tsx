@@ -31,22 +31,22 @@ export default function IncomingAlert() {
     const orange = level === 'orange';
     return (
       <div className="fixed top-0 inset-x-0 z-[100] pt-safe">
-        <div className="mx-3 mt-3 max-w-lg sm:mx-auto rounded-[22px] glass-bar p-4">
+        <div className="mx-3 mt-3 max-w-lg sm:mx-auto rounded-[24px] glass p-4 anim-rise-in">
           <div className="flex items-start gap-3">
-            <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${orange ? 'bg-orange-500/20 text-orange-400' : 'bg-amber-400/20 text-amber-300'}`}>
+            <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-warn/14 text-warn`}>
               {orange ? <MapPin className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
             </span>
             <div className="flex-1 min-w-0">
               <p className="font-semibold">{senderName} {orange ? 'is sharing their live location' : 'feels unsafe'}</p>
-              <p className="text-sm text-slate-400">{atTime(timestamp)} · Check in with them</p>
+              <p className="text-[13px] text-secondary">{atTime(timestamp)} · Check in with them</p>
             </div>
-            <button onClick={stopIncomingAlarm} aria-label="Dismiss" className="p-1.5 rounded-full hover:bg-white/[0.07] text-slate-400">
+            <button onClick={stopIncomingAlarm} aria-label="Dismiss" className="p-1.5 rounded-full hover:bg-fill text-tertiary">
               <X className="w-5 h-5" />
             </button>
           </div>
           {location && (
             <a href={mapsLink(location.lat, location.lng)} target="_blank" rel="noopener noreferrer"
-               className="mt-3 w-full py-2.5 rounded-xl glass-chip text-sm font-semibold flex items-center justify-center gap-2">
+               className="mt-3 w-full py-2.5 rounded-xl chip text-[14px] font-semibold flex items-center justify-center gap-2">
               <Navigation className="w-4 h-4" /> View on map
             </a>
           )}
@@ -57,11 +57,11 @@ export default function IncomingAlert() {
 
   // Red: full screen with siren.
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0a0307]/92 backdrop-blur-2xl overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-bg overflow-y-auto">
       <div className="min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
         <div className="flex justify-end pt-4">
           <button onClick={() => setMutedId(incomingAlert.alertId)} disabled={isMuted}
-                  className="flex items-center gap-2 text-sm px-3 py-2 rounded-full glass-card disabled:opacity-60">
+                  className="flex items-center gap-2 text-[14px] font-medium px-3.5 py-2 rounded-full chip disabled:opacity-60">
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             {isMuted ? 'Siren muted' : 'Mute siren'}
           </button>
@@ -69,57 +69,56 @@ export default function IncomingAlert() {
 
         <div className="text-center pt-6">
           <div className="relative w-20 h-20 mx-auto mb-4">
-            <span className="absolute inset-0 rounded-full bg-rose-600/30 animate-ping" />
-            <span className="relative w-20 h-20 rounded-full bg-rose-600 flex items-center justify-center">
+            <span className="absolute inset-0 rounded-full bg-sos/25 animate-ping" />
+            <span className="relative w-20 h-20 rounded-full bg-sos text-white flex items-center justify-center shadow-[inset_0_2px_1px_rgb(255_255_255/0.25)]">
               <AlertTriangle className="w-10 h-10" />
             </span>
           </div>
-          <p className="text-rose-300 text-sm font-semibold uppercase tracking-wider">SOS · {atTime(timestamp)}</p>
-          <h1 className="text-3xl font-bold mt-1">{senderName} needs help</h1>
-          <p className="text-slate-400 mt-2">Go to them or call emergency services. Their location updates live.</p>
+          <p className="text-sos text-[13px] font-semibold uppercase tracking-[0.06em]">SOS · {atTime(timestamp)}</p>
+          <h1 className="text-[30px] font-bold tracking-[-0.025em] mt-1">{senderName} needs help</h1>
+          <p className="text-secondary mt-2 leading-snug">Go to them or call emergency services. Their location updates live.</p>
         </div>
 
         {location ? (
-          <div className="mt-6 rounded-2xl overflow-hidden border border-white/10">
+          <div className="mt-6 rounded-[20px] overflow-hidden card">
             <iframe
               title={`${senderName}'s live location`}
-              className="w-full h-52 border-0"
+              className="w-full h-52 border-0 map-embed"
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
-              style={{ filter: 'invert(90%) hue-rotate(180deg) contrast(95%)' }}
             />
           </div>
         ) : (
-          <p className="mt-6 text-center text-sm text-slate-400 glass-card rounded-2xl p-4">Waiting for their location…</p>
+          <p className="mt-6 text-center text-[14px] text-secondary card rounded-[20px] p-4">Waiting for their location…</p>
         )}
 
         {isStorageUrl(evidenceUrl) && (
-          <div className="mt-4 rounded-2xl overflow-hidden border border-white/10 bg-black">
-            <p className="text-xs text-slate-400 px-4 py-2 bg-white/5">Evidence clip</p>
-            <video src={evidenceUrl} controls playsInline className="w-full max-h-72" />
+          <div className="mt-4 rounded-[20px] overflow-hidden card">
+            <p className="text-[12px] font-medium text-secondary px-4 py-2">Evidence clip</p>
+            <video src={evidenceUrl} controls playsInline className="w-full max-h-72 bg-black" />
           </div>
         )}
 
         <div className="mt-6 space-y-3">
           {location && (
             <a href={mapsLink(location.lat, location.lng)} target="_blank" rel="noopener noreferrer"
-               className="w-full py-4 rounded-xl bg-white text-slate-950 font-semibold flex items-center justify-center gap-2">
+               className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold text-[17px] flex items-center justify-center gap-2">
               <Navigation className="w-5 h-5" /> Navigate to {senderName}
             </a>
           )}
           <div className="grid grid-cols-2 gap-3">
             {phone ? (
-              <a href={`tel:${phone}`} className="py-3.5 rounded-xl glass-chip font-semibold flex items-center justify-center gap-2">
+              <a href={`tel:${phone}`} className="py-3.5 rounded-2xl chip font-semibold flex items-center justify-center gap-2">
                 <Phone className="w-4 h-4" /> Call them
               </a>
-            ) : <span className="py-3.5 rounded-xl glass-chip text-slate-400 text-sm flex items-center justify-center text-center px-2">No number saved</span>}
-            <a href="tel:112" className="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-semibold flex items-center justify-center gap-2">
+            ) : <span className="py-3.5 rounded-2xl chip text-tertiary text-[14px] flex items-center justify-center text-center px-2">No number saved</span>}
+            <a href="tel:112" className="py-3.5 rounded-2xl bg-sos text-white font-semibold flex items-center justify-center gap-2">
               <Phone className="w-4 h-4" /> Call 112
             </a>
           </div>
         </div>
 
         <div className="flex-1" />
-        <button onClick={stopIncomingAlarm} className="mt-10 w-full py-3.5 rounded-xl glass-chip text-slate-200">
+        <button onClick={stopIncomingAlarm} className="mt-10 w-full py-3.5 rounded-2xl chip text-secondary font-medium">
           Close (alert stays in your inbox)
         </button>
       </div>

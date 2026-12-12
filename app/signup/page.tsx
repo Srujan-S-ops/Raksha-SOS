@@ -58,23 +58,23 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen text-white px-6 justify-center">
+    <div className="flex flex-col min-h-screen px-6 justify-center">
       <div className="w-full max-w-sm mx-auto space-y-8">
         <div className="text-center flex flex-col items-center">
-          <RakshaLogo className="w-14 h-14 text-rose-500 mb-4" />
-          <h1 className="text-3xl font-bold mb-2">Create your account</h1>
-          <p className="text-slate-400">Set up Raksha in under a minute.</p>
+          <RakshaLogo className="w-14 h-14 text-sos mb-4" />
+          <h1 className="text-[30px] leading-tight font-bold mb-1.5 tracking-[-0.025em]">Create your account</h1>
+          <p className="text-secondary">Set up Raksha in under a minute.</p>
         </div>
 
         {error && (
-          <div className="p-4 bg-red-900/50 border border-red-500 rounded-2xl text-red-200 text-sm">
+          <div className="p-4 bg-sos/10 rounded-2xl text-sos text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSignUp} className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-slate-300">Full name</label>
+            <label htmlFor="name" className="text-sm font-medium text-secondary">Full name</label>
             <input
               id="name"
               type="text"
@@ -83,13 +83,13 @@ export default function SignUp() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 glass-field rounded-2xl"
+              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="Jane Doe"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-secondary">Email</label>
             <input
               id="email"
               type="email"
@@ -97,13 +97,13 @@ export default function SignUp() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 glass-field rounded-2xl"
+              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-slate-300">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-secondary">Password</label>
             <input
               id="password"
               type="password"
@@ -111,45 +111,45 @@ export default function SignUp() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3.5 glass-field rounded-2xl"
+              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="••••••••"
               minLength={8}
             />
-            <p className="text-xs text-slate-500">At least 8 characters, with letters and numbers.</p>
+            <p className="text-xs text-tertiary">At least 8 characters, with letters and numbers.</p>
           </div>
 
-          <label htmlFor="agree" className="flex items-start gap-3 text-sm text-slate-300 cursor-pointer">
+          <label htmlFor="agree" className="flex items-start gap-3 text-sm text-secondary cursor-pointer">
             <input
               id="agree"
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 w-5 h-5 shrink-0 accent-rose-600"
+              className="mt-0.5 w-5 h-5 shrink-0"
             />
             <span>
               I am {LEGAL.minAge} or older and agree to the{' '}
-              <Link href="/terms" className="underline underline-offset-2 text-slate-100">Terms of Use</Link> and{' '}
-              <Link href="/privacy#policy" className="underline underline-offset-2 text-slate-100">Privacy Policy</Link>.
+              <Link href="/terms" className="underline underline-offset-2 text-fg">Terms of Use</Link> and{' '}
+              <Link href="/privacy#policy" className="underline underline-offset-2 text-fg">Privacy Policy</Link>.
             </span>
           </label>
 
           <button
             type="submit"
             disabled={loading || !agreed}
-            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition"
+            className="w-full py-4 bg-ink text-on-ink hover:opacity-90 rounded-2xl font-semibold text-[17px] disabled:opacity-40"
           >
             {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
-        <p className="text-xs text-slate-500 text-center leading-relaxed">
+        <p className="text-xs text-tertiary text-center leading-relaxed">
           Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
           <Link href="/privacy" className="underline underline-offset-2">How we protect you</Link>
         </p>
 
-        <p className="text-center text-slate-400">
+        <p className="text-center text-secondary">
           Already have an account?{' '}
-          <Link href="/login" className="text-rose-400 font-semibold hover:underline">
+          <Link href="/login" className="text-fg font-semibold underline underline-offset-2">
             Sign in
           </Link>
         </p>

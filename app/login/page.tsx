@@ -49,28 +49,28 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen text-white px-6 justify-center">
+    <div className="flex flex-col min-h-screen px-6 justify-center">
       <div className="w-full max-w-sm mx-auto space-y-8">
         <div className="text-center flex flex-col items-center">
-          <RakshaLogo className="w-16 h-16 text-rose-500 mb-4" />
-          <h1 className="text-4xl font-bold mb-2 tracking-tight">Raksha</h1>
-          <p className="text-slate-400">Your personal safety network</p>
+          <RakshaLogo className="w-16 h-16 text-sos mb-5" />
+          <h1 className="text-[34px] leading-tight font-bold mb-1.5 tracking-[-0.03em]">Raksha</h1>
+          <p className="text-secondary">Your personal safety network</p>
         </div>
 
         {error && (
-          <div role="alert" className="p-4 bg-red-900/50 border border-red-500 rounded-2xl text-red-200 text-sm">
+          <div role="alert" className="p-4 bg-sos/10 rounded-2xl text-sos text-sm">
             {error}
           </div>
         )}
         {info && (
-          <div className="p-4 bg-emerald-900/40 border border-emerald-600 rounded-2xl text-emerald-200 text-sm">
+          <div className="p-4 bg-safe/10 rounded-2xl text-safe text-sm">
             {info}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-secondary">Email</label>
             <input
               id="email"
               type="email"
@@ -78,13 +78,13 @@ export default function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 glass-field rounded-2xl"
+              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-slate-300">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-secondary">Password</label>
             <input
               id="password"
               type="password"
@@ -92,19 +92,19 @@ export default function Login() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3.5 glass-field rounded-2xl"
+              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="••••••••"
             />
           </div>
 
-          <button type="button" onClick={handleReset} className="text-sm text-slate-400 hover:text-white -mt-2">
+          <button type="button" onClick={handleReset} className="text-sm text-secondary hover:text-fg -mt-2">
             Forgot password?
           </button>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition flex items-center justify-center gap-2"
+            className="w-full py-4 bg-ink text-on-ink hover:opacity-90 rounded-2xl font-semibold text-[17px] disabled:opacity-40 flex items-center justify-center gap-2"
           >
             {loading ? 'Signing in…' : (
               <>
@@ -115,9 +115,9 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="text-center text-slate-400">
+        <p className="text-center text-secondary">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-rose-400 font-semibold hover:underline">
+          <Link href="/signup" className="text-fg font-semibold underline underline-offset-2">
             Sign up
           </Link>
         </p>
