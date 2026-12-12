@@ -1,0 +1,29 @@
+
+> safety-women@0.1.0 test:functions
+> node --test "functions/test/*.test.js"
+
+▶ sendAlertPush
+  ✔ sends one high-priority push using the name the receiver saved, not the claimed one (3.7922ms)
+  ✔ puts no location or personal data in the push (2.2973ms)
+  ✔ does nothing if the sender is not (or no longer) accepted (0.6565ms)
+  ✔ ignores stopped alerts, malformed alerts and self-alerts (0.5815ms)
+  ✔ ignores very old (replayed) alerts (0.5913ms)
+  ✔ no tokens -> no push (0.6758ms)
+  ✔ unknown level falls back to red wording (0.9135ms)
+  ✔ removes tokens of uninstalled apps, keeps others (0.6505ms)
+  ✔ reports failed when every token fails (expired token), without throwing (0.4881ms)
+  ✔ caps tokens per user (1.1141ms)
+✔ sendAlertPush (15.3369ms)
+▶ push rate limit (notification spam)
+  ✔ allows 6 pushes per window from one sender, then stops (0.8297ms)
+  ✔ allows pushes again after the window (0.399ms)
+  ✔ fails open if the limiter is down (a missed SOS is worse than an extra push) (0.2391ms)
+✔ push rate limit (notification spam) (2.4677ms)
+ℹ tests 13
+ℹ suites 2
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.1221

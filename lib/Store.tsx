@@ -8,6 +8,12 @@ import { LEGAL } from '@/lib/legal';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { checkPin, loadPins, PinResult } from '@/lib/pin';
 import { disablePush } from '@/lib/push';
+import {
+  isValidSafetyId, summarizeDelivery, shouldSendLocation, isValidCoordinate,
+  type DeliveryState, type DeliverySummary,
+} from '@/lib/sosLogic';
+
+export { isValidSafetyId };
 
 export type ThreatLevel = 'yellow' | 'orange' | 'red';
 
@@ -56,15 +62,20 @@ export type AppMessage = {
   evidenceUrl?: string;
 };
 
+/** accuracy: metres (from the phone's GPS). at: when the fix was saved (server time). */
+export type AlertLocation = { lat: number; lng: number; accuracy?: number; at?: number };
+
 export type AlertEvent = {
   alertId: string;
   fromUser: string;
   senderName: string;
-  location: { lat: number; lng: number } | null;
+  location: AlertLocation | null;
   timestamp: number;
   status: 'active' | 'stopped';
   level: ThreatLevel;
   evidenceUrl?: string;
+  /** Set by the receiver's app when the alert was on their screen. */
+  seen?: boolean;
 };
 
 interface AppContextType {
@@ -90,6 +101,12 @@ interface AppContextType {
   blockUser: (uid: string, name: string) => Promise<void>;
   unblockUser: (uid: string) => Promise<void>;
   activeAlert: AlertEvent | null;
+  /** How far my active alert got, per the server's answers. Never more than the evidence shows. */
+  alertDelivery: DeliverySummary;
+  /** Re-send the alert to contacts whose copy failed (bounded). */
+  retryAlertDelivery: () => void;
+  /** True once my contacts and their acceptance have loaded from the server. */
+  contactsLoaded: boolean;
   /**
    * silent: no screens/SMS app opened (used by the disguise calculator).
    * hidden: the alert runs but the UI acts as if nothing is happening (duress).
@@ -109,12 +126,13 @@ interface AppContextType {
   stopSOS: () => void;
   incomingAlert: AlertEvent | null;
   stopIncomingAlarm: () => void;
-  updateLocation: (lat: number, lng: number) => void;
+  updateLocation: (lat: number, lng: number, accuracy?: number) => void;
   logout: () => void;
   /** Change the display name shown to contacts on new alerts and messages. */
   updateName: (name: string) => Promise<void>;
   inbox: AppMessage[];
-  sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => void;
+  /** Resolves when every accepted contact's copy was accepted or refused by the server. */
+  sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[]) => Promise<void>;
   shakeAlertActive: boolean;
   setShakeAlertActive: (val: boolean) => void;
   language: string;
@@ -132,17 +150,25 @@ const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-accoun
 /** Pages an unverified account may still open. */
 const VERIFY_PATHS = ['/verify', ...PUBLIC_PATHS];
 
-/** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
-export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
-
 /** Alerts older than this are treated as over (e.g. the sender's phone died before they could stop it). */
 export const ALERT_TTL_MS = 12 * 60 * 60 * 1000;
 /** Newest inbox messages kept in sync; older ones stay stored but are not downloaded. */
 export const INBOX_LIMIT = 50;
 const DISMISSED_KEY = 'dismissedAlerts';
 const activeAlertKey = (uid: string) => `activeAlert:${uid}`;
+/** Contacts whose copy of my active alert the server confirmed, so a restart doesn't resend to them. */
+const deliveredKey = (uid: string) => `activeAlertDelivered:${uid}`;
+/** Manual "Try again" presses allowed per alert, so a stuck screen can't spam contacts. */
+const MAX_MANUAL_RETRIES = 3;
 
 const clip = (s: string, max: number) => s.trim().slice(0, max);
+/** What goes into the database for a location: server time, so contacts can tell how fresh it is. */
+const locationPayload = (loc: AlertLocation) => ({
+  lat: loc.lat,
+  lng: loc.lng,
+  ...(loc.accuracy !== undefined ? { accuracy: loc.accuracy } : {}),
+  at: serverTimestamp(),
+});
 const randomSuffix = () => Math.random().toString(36).slice(2, 8);
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
@@ -168,6 +194,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [disguiseActive, setDisguiseActive] = useState(false);
   const [duressActive, setDuressActive] = useState(false);
   const [pinConfigured, setPinConfigured] = useState(false);
+  const [contactsSnapLoaded, setContactsSnapLoaded] = useState(false);
+  const [delivery, setDelivery] = useState<Record<string, DeliveryState>>({});
   const { captureEvidence } = useAudioVault();
 
   const router = useRouter();
@@ -177,17 +205,24 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     ...c,
     status: acceptedBy[c.id] ? 'accepted' : 'pending',
   }));
+  const contactsLoaded = contactsSnapLoaded && contactEntries.every(c => c.id in acceptedBy);
 
   // Refs so long-lived callbacks always see fresh values (synced after each render).
   const acceptedContactsRef = useRef<Contact[]>([]);
   const userIdRef = useRef('');
   const userNameRef = useRef('');
   const activeAlertRef = useRef<AlertEvent | null>(null);
-  const locationRef = useRef<{ lat: number; lng: number } | null>(null);
+  const locationRef = useRef<AlertLocation | null>(null);
+  /** Last location actually written to contacts (for throttling). */
+  const lastSentLocationRef = useRef<{ lat: number; lng: number; accuracy?: number; sentAt: number } | null>(null);
+  const deliveryRef = useRef<Record<string, DeliveryState>>({});
+  const retriesRef = useRef(0);
   useEffect(() => {
     acceptedContactsRef.current = contacts.filter(c => c.status === 'accepted');
     userIdRef.current = userId;
     userNameRef.current = userName;
+    // triggerSOS also sets this ref synchronously (together with the state), so two triggers in
+    // the same moment (e.g. shake countdown and the button) can't start two alerts.
     activeAlertRef.current = activeAlert;
   });
 
@@ -208,6 +243,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         setInbox([]);
         setIncomingAlert(null);
         setActiveAlert(null);
+        activeAlertRef.current = null;
+        deliveryRef.current = {};
+        setDelivery({});
+        setContactsSnapLoaded(false);
       }
     });
     return () => unsubscribe();
@@ -269,6 +308,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         .filter(([id]) => isValidSafetyId(id))
         .map(([id, c]) => ({ id, name: c?.name || 'Contact', phone: c?.phone || undefined }));
       setContactEntries(list);
+      setContactsSnapLoaded(true);
     }));
 
     // Only the newest messages are downloaded, so the inbox can't grow the database bill without limit.
@@ -332,9 +372,19 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const saved = JSON.parse(localStorage.getItem(activeAlertKey(userId)) || 'null') as AlertEvent | null;
       if (saved && saved.fromUser === userId && Date.now() - saved.timestamp < ALERT_TTL_MS) {
-        setActiveAlert(prev => prev ?? saved);
+        if (!activeAlertRef.current) {
+          activeAlertRef.current = saved;
+          // Contacts the server already confirmed keep their copy; everyone else gets it (again).
+          const confirmed = JSON.parse(localStorage.getItem(deliveredKey(userId)) || '[]');
+          deliveryRef.current = Array.isArray(confirmed)
+            ? Object.fromEntries(confirmed.filter((x): x is string => typeof x === 'string').map(id => [id, 'sent' as DeliveryState]))
+            : {};
+          setDelivery(deliveryRef.current);
+          setActiveAlert(saved);
+        }
       } else if (saved) {
         localStorage.removeItem(activeAlertKey(userId));
+        localStorage.removeItem(deliveredKey(userId));
       }
     } catch { /* ignore corrupt value */ }
   }, [userId]);
@@ -426,24 +476,59 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   // --- Messaging & alerts (only reach contacts who accepted; rules enforce this too) ---
-  const sendAppMessage = useCallback((text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string) => {
-    const me = userIdRef.current;
+  const sendAppMessage = useCallback(async (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[], fromUid?: string) => {
+    const me = fromUid || userIdRef.current;
     if (!me) return;
     const msgId = `msg_${Date.now()}_${randomSuffix()}`;
     const msg: Record<string, unknown> = {
       id: msgId,
       senderId: me,
-      senderName: clip(userNameRef.current || 'User', 60),
+      senderName: clip(userNameRef.current || auth.currentUser?.displayName || 'User', 60),
       text: clip(text, 500),
       timestamp: serverTimestamp(),
       type,
     };
     if (priority) msg.priority = priority;
     if (evidenceUrl) msg.evidenceUrl = evidenceUrl;
-    acceptedContactsRef.current.forEach(contact => {
-      set(ref(db, `users/${contact.id}/messages/${msgId}`), msg).catch(err => console.warn('Message not delivered', err?.code));
-    });
+    const recipients = to ?? acceptedContactsRef.current.map(c => c.id);
+    await Promise.allSettled([...new Set(recipients)].map(id =>
+      set(ref(db, `users/${id}/messages/${msgId}`), msg).catch(err => console.warn('Message not delivered', err?.code))
+    ));
   }, []);
+
+  /** Record one contact's delivery state for the alert that is active now (ignores late answers for old alerts). */
+  const setDeliveryState = useCallback((alertId: string, contactId: string, state: DeliveryState) => {
+    const current = activeAlertRef.current;
+    if (!current || current.alertId !== alertId) return;
+    const prev = deliveryRef.current[contactId];
+    if (prev === 'seen' && state !== 'seen') return; // a receipt never goes backwards
+    deliveryRef.current = { ...deliveryRef.current, [contactId]: state };
+    setDelivery(deliveryRef.current);
+    const confirmed = Object.entries(deliveryRef.current).filter(([, s]) => s === 'sent' || s === 'seen').map(([id]) => id);
+    localStorage.setItem(deliveredKey(current.fromUser), JSON.stringify(confirmed));
+  }, []);
+
+  /** Write (or re-write) my alert into one contact's inbox and track the server's answer. */
+  const deliverAlertTo = useCallback((alert: AlertEvent, contactId: string) => {
+    setDeliveryState(alert.alertId, contactId, 'sending');
+    const loc = locationRef.current;
+    const payload: Record<string, unknown> = {
+      alertId: alert.alertId,
+      fromUser: alert.fromUser,
+      senderName: alert.senderName,
+      timestamp: serverTimestamp(),
+      status: 'active',
+      level: alert.level,
+    };
+    if (loc) payload.location = locationPayload(loc);
+    // update(), not set(): a re-send after a restart keeps the evidence link and the contact's "seen" receipt.
+    update(ref(db, `users/${contactId}/incomingAlerts/${alert.alertId}`), payload)
+      .then(() => setDeliveryState(alert.alertId, contactId, 'sent'))
+      .catch(err => {
+        console.warn('Alert not delivered', err?.code);
+        setDeliveryState(alert.alertId, contactId, 'failed');
+      });
+  }, [setDeliveryState]);
 
   const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: { silent?: boolean; hidden?: boolean; evidenceMs?: number } = {}) => {
     const me = userIdRef.current;
@@ -471,8 +556,15 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       status: 'active',
       level,
     };
+    // Set the ref now, not after the next render, so a second trigger in the same moment is ignored.
+    activeAlertRef.current = alert;
+    deliveryRef.current = {};
+    retriesRef.current = 0;
+    lastSentLocationRef.current = null;
+    setDelivery({});
     setActiveAlert(alert);
     localStorage.setItem(activeAlertKey(me), JSON.stringify(alert));
+    localStorage.removeItem(deliveredKey(me));
 
     const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     if (isOffline && level === 'red' && !opts.silent && !opts.hidden) {
@@ -482,12 +574,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       window.open(`sms:${phones}?body=${encodeURIComponent(smsBody)}`, '_system');
     }
 
-    const payload: Record<string, unknown> = { ...alert, timestamp: serverTimestamp() };
-    if (!location) delete payload.location;
-    acceptedContactsRef.current.forEach(contact => {
-      set(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), payload)
-        .catch(err => console.warn('Alert not delivered', err?.code));
-    });
+    // Contacts known now get it straight away; contacts that finish loading later are picked up by the
+    // delivery effect below (e.g. SOS pressed right after the app opened).
+    acceptedContactsRef.current.forEach(contact => deliverAlertTo(alert, contact.id));
 
     sendAppMessage(
       opts.silent
@@ -499,8 +588,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     if (level === 'red') {
       captureEvidence(me, alertId, opts.evidenceMs ?? 5000).then((url) => {
         if (!url) return;
-        acceptedContactsRef.current.forEach(contact => {
-          update(ref(db, `users/${contact.id}/incomingAlerts/${alertId}`), { evidenceUrl: url })
+        const current = activeAlertRef.current;
+        if (!current || current.alertId !== alertId) return; // alert already ended
+        Object.entries(deliveryRef.current).forEach(([contactId, state]) => {
+          if (state === 'failed') return;
+          update(ref(db, `users/${contactId}/incomingAlerts/${alertId}`), { evidenceUrl: url })
             .catch(err => console.warn('Evidence link not delivered', err?.code));
         });
         setActiveAlert(prev => {
@@ -512,19 +604,61 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         sendAppMessage('Video evidence captured.', 'fallback', 'red', url);
       });
     }
-  }, [captureEvidence, sendAppMessage]);
+  }, [captureEvidence, sendAppMessage, deliverAlertTo]);
+
+  // --- Deliver my active alert to every accepted contact, including ones that load or accept later. ---
+  const activeAlertId = activeAlert?.alertId;
+  const acceptedIdsKey = contacts.filter(c => c.status === 'accepted').map(c => c.id).sort().join(',');
+  useEffect(() => {
+    const alert = activeAlertRef.current;
+    if (!activeAlertId || !alert || !userId || !acceptedIdsKey) return;
+    acceptedIdsKey.split(',').forEach(id => {
+      if (!deliveryRef.current[id]) deliverAlertTo(alert, id);
+    });
+  }, [activeAlertId, acceptedIdsKey, userId, deliverAlertTo]);
+
+  // --- Read receipts: once a copy is on the server, watch for the contact's app marking it seen. ---
+  const sentIdsKey = Object.entries(delivery).filter(([, s]) => s === 'sent').map(([id]) => id).sort().join(',');
+  useEffect(() => {
+    const alert = activeAlertRef.current;
+    if (!activeAlertId || !alert || !sentIdsKey) return;
+    const unsubs = sentIdsKey.split(',').map(id =>
+      onValue(
+        ref(db, `users/${id}/incomingAlerts/${activeAlertId}/seen`),
+        snap => { if (snap.val() === true) setDeliveryState(activeAlertId, id, 'seen'); },
+        () => { /* not readable (e.g. access removed): stays "sent" */ },
+      )
+    );
+    return () => unsubs.forEach(u => u());
+  }, [activeAlertId, sentIdsKey, setDeliveryState]);
+
+  const retryAlertDelivery = useCallback(() => {
+    const alert = activeAlertRef.current;
+    if (!alert || retriesRef.current >= MAX_MANUAL_RETRIES) return;
+    retriesRef.current += 1;
+    const accepted = new Set(acceptedContactsRef.current.map(c => c.id));
+    Object.entries(deliveryRef.current).forEach(([id, state]) => {
+      if (state === 'failed' && accepted.has(id)) deliverAlertTo(alert, id);
+    });
+  }, [deliverAlertTo]);
 
   const stopSOS = useCallback(() => {
     const current = activeAlertRef.current;
     if (!current) return;
     if (userIdRef.current) {
-      acceptedContactsRef.current.forEach(contact => {
-        set(ref(db, `users/${contact.id}/incomingAlerts/${current.alertId}/status`), 'stopped')
+      Object.entries(deliveryRef.current).forEach(([contactId, state]) => {
+        if (state === 'failed') return;
+        set(ref(db, `users/${contactId}/incomingAlerts/${current.alertId}/status`), 'stopped')
           .catch(err => console.warn('Stop not delivered', err?.code));
       });
     }
     localStorage.removeItem(activeAlertKey(current.fromUser));
+    localStorage.removeItem(deliveredKey(current.fromUser));
     localStorage.removeItem(`duress:${current.fromUser}`);
+    activeAlertRef.current = null;
+    deliveryRef.current = {};
+    lastSentLocationRef.current = null;
+    setDelivery({});
     setDuressActive(false);
     setActiveAlert(null);
   }, []);
@@ -558,30 +692,39 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [incomingAlert]);
 
-  const updateLocation = useCallback((lat: number, lng: number) => {
-    locationRef.current = { lat, lng };
+  const updateLocation = useCallback((lat: number, lng: number, accuracy?: number) => {
+    if (!isValidCoordinate(lat, lng)) return;
+    const acc = typeof accuracy === 'number' && Number.isFinite(accuracy) ? Math.min(100000, Math.max(0, Math.round(accuracy))) : undefined;
+    const loc: AlertLocation = { lat, lng, ...(acc !== undefined ? { accuracy: acc } : {}), at: Date.now() };
+    locationRef.current = loc;
     const current = activeAlertRef.current;
     if (!current) return;
+    // Throttled: every GPS fix would cost a database write per contact and drain the battery.
+    const now = Date.now();
+    if (!shouldSendLocation(lastSentLocationRef.current, loc, now)) return;
+    lastSentLocationRef.current = { lat, lng, accuracy: acc, sentAt: now };
     if (userIdRef.current) {
-      acceptedContactsRef.current.forEach(c => {
-        set(ref(db, `users/${c.id}/incomingAlerts/${current.alertId}/location`), { lat, lng })
+      Object.entries(deliveryRef.current).forEach(([contactId, state]) => {
+        if (state === 'failed') return;
+        set(ref(db, `users/${contactId}/incomingAlerts/${current.alertId}/location`), locationPayload(loc))
           .catch(err => console.warn('Location not delivered', err?.code));
       });
     }
-    setActiveAlert(prev => (prev ? { ...prev, location: { lat, lng } } : prev));
+    setActiveAlert(prev => (prev ? { ...prev, location: loc } : prev));
   }, []);
 
   // --- Live location while an alert is active, whatever screen is showing
   // (including the disguise calculator). ---
-  const activeAlertId = activeAlert?.alertId;
   useEffect(() => {
     if (!activeAlertId || typeof navigator === 'undefined' || !navigator.geolocation) return;
     const onPos = (p: GeolocationPosition) => {
       setLocationError(null);
-      updateLocation(p.coords.latitude, p.coords.longitude);
+      updateLocation(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
     };
     const onErr = (e: GeolocationPositionError) => setLocationError(
-      e.code === e.PERMISSION_DENIED ? 'Location permission is off. Turn it on so contacts can find you.' : 'Still trying to get your location...'
+      e.code === e.PERMISSION_DENIED ? 'Location permission is off. Turn it on so contacts can find you.'
+        : e.code === e.POSITION_UNAVAILABLE ? 'Location is unavailable. Turn on Location (GPS) in your phone settings.'
+        : 'Still trying to get your location...'
     );
     // Quick first fix, then continuous updates.
     navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
@@ -607,10 +750,39 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const needsConsent = !!userId && consentVersion !== undefined && consentVersion !== LEGAL.termsVersion;
 
   const logout = useCallback(async () => {
+    // Logout can be tapped right after a reload, before the saved session and alert are restored
+    // into state: wait for auth and fall back to what this device saved.
+    await auth.authStateReady();
+    const me = userIdRef.current || auth.currentUser?.uid || '';
+    let alertRunning = !!activeAlertRef.current;
+    let notified = Object.entries(deliveryRef.current).filter(([, st]) => st !== 'failed').map(([id]) => id);
+    if (me && !alertRunning) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(activeAlertKey(me)) || 'null') as AlertEvent | null;
+        if (saved && saved.fromUser === me && saved.status === 'active' && Date.now() - saved.timestamp < ALERT_TTL_MS) {
+          alertRunning = true;
+          const confirmed = JSON.parse(localStorage.getItem(deliveredKey(me)) || '[]');
+          if (Array.isArray(confirmed)) notified = [...notified, ...confirmed.filter((x): x is string => typeof x === 'string')];
+        }
+      } catch { /* ignore corrupt value */ }
+    }
+    // Signing out stops live location. If an alert is running (perhaps hidden by the duress PIN),
+    // tell contacts instead of letting the map silently freeze. The alert itself stays active.
+    if (me && alertRunning) {
+      const name = clip(userNameRef.current || auth.currentUser?.displayName || 'User', 60);
+      await Promise.race([
+        // Everyone who got the alert (known even right after a restart) plus anyone accepted since.
+        sendAppMessage(`${name} was signed out of Raksha during an active alert. Their live location has stopped updating; the last known location is in the alert. Check on them or call 112.`, 'alert', 'red', undefined, [
+          ...notified,
+          ...acceptedContactsRef.current.map(c => c.id),
+        ], me),
+        new Promise(r => setTimeout(r, 4000)),
+      ]);
+    }
     // Stop this phone receiving the signed-out person's alerts.
-    await disablePush(userIdRef.current);
+    await disablePush(me);
     signOut(auth);
-  }, []);
+  }, [sendAppMessage]);
 
   // Show senders by the name *this* user saved when accepting them (links/{me}/{sender}/name, which only
   // this user can write), never the name inside the payload: a contact could otherwise put any name,
@@ -618,8 +790,25 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const trustedName = (uid: string | undefined, claimed: string | undefined) =>
     protectedPeople.find(p => p.uid === uid)?.name || claimed || 'Unknown contact';
   const shownAlert = incomingAlert && !dismissedAlertIds.has(incomingAlert.alertId) ? incomingAlert : null;
+  const alertDelivery = summarizeDelivery(acceptedIdsKey ? acceptedIdsKey.split(',') : [], delivery, contactsLoaded);
   const visibleIncomingAlert = shownAlert ? { ...shownAlert, senderName: trustedName(shownAlert.fromUser, shownAlert.senderName) } : null;
   const shownInbox = inbox.map(m => (m.senderId && m.senderId !== userId ? { ...m, senderName: trustedName(m.senderId, m.senderName) } : m));
+
+  // Receipt for the sender: mark an incoming alert "seen" once it is actually on this screen.
+  const shownAlertId = shownAlert?.alertId;
+  const seenMarkedRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!shownAlertId || !userId) return;
+    const mark = () => {
+      if (document.visibilityState !== 'visible' || seenMarkedRef.current.has(shownAlertId)) return;
+      seenMarkedRef.current.add(shownAlertId);
+      update(ref(db, `users/${userId}/incomingAlerts/${shownAlertId}`), { seen: true })
+        .catch(err => { seenMarkedRef.current.delete(shownAlertId); console.warn('Seen receipt not saved', err?.code); });
+    };
+    mark();
+    document.addEventListener('visibilitychange', mark);
+    return () => document.removeEventListener('visibilitychange', mark);
+  }, [shownAlertId, userId]);
 
   return (
     <AppContext.Provider value={{
@@ -630,6 +819,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
       // While under duress the alert keeps running but the UI is told nothing is happening.
       activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError,
+      alertDelivery, retryAlertDelivery, contactsLoaded,
       needsConsent, acceptConsent,
       pinConfigured, refreshPinState, verifyPin, enterDuress,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,

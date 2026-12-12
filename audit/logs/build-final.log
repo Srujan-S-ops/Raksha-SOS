@@ -1,0 +1,49 @@
+
+> safety-women@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 80ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1784ms
+  Running TypeScript ...
+  Finished TypeScript in 3.2s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/26) ...
+  Generating static pages using 15 workers (6/26) 
+  Generating static pages using 15 workers (12/26) 
+  Generating static pages using 15 workers (19/26) 
+✓ Generating static pages using 15 workers (26/26) in 502ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ○ /contacts
+├ ○ /delete-account
+├ ○ /fake-call
+├ ○ /login
+├ ○ /messages
+├ ○ /privacy
+├ ○ /profile
+├ ○ /profile/edit
+├ ○ /safe-spaces
+├ ○ /settings/access
+├ ○ /settings/alerts
+├ ○ /settings/language
+├ ○ /settings/pin
+├ ○ /signup
+├ ○ /smart-excuse
+├ ○ /sms
+├ ○ /terms
+├ ○ /tools
+├ ○ /verify
+├ ○ /videos
+└ ○ /walk
+
+
+○  (Static)  prerendered as static content
+

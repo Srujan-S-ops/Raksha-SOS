@@ -1,5 +1,6 @@
 // Security tests for database.rules.json. Runs against the local Firebase emulator only.
 //   npm run test:rules
+// Every client here talks to the database directly, bypassing the app's UI, as an attacker would.
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
@@ -7,10 +8,16 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebas
 const A = 'aliceAAAAAAAAAAAAAAAAAAAAAAA'; // protected person (sends alerts)
 const B = 'bobBBBBBBBBBBBBBBBBBBBBBBBBB'; // trusted contact who accepted A
 const C = 'carolCCCCCCCCCCCCCCCCCCCCCCC'; // stranger
+// (Revocation is tested by B removing links/B/A.)
 const TS = { '.sv': 'timestamp' };
 
+/** A fully verified account (email link opened and phone confirmed by SMS), like every real user. */
+const VERIFIED = (uid) => ({ email: `${uid}@example.test`, email_verified: true, phone_number: `+9198${uid.length}000000${uid.charCodeAt(0) % 10}` });
+
 let env;
-const as = (uid) => env.authenticatedContext(uid).database();
+const as = (uid) => env.authenticatedContext(uid, VERIFIED(uid)).database();
+/** Signed in, but never verified email or phone (e.g. made with the REST API, skipping the app). */
+const unverified = (uid, claims = { email: `${uid}@example.test`, email_verified: false }) => env.authenticatedContext(uid, claims).database();
 const anon = () => env.unauthenticatedContext().database();
 const alert = (from, id, extra = {}) => ({ alertId: id, fromUser: from, senderName: 'Alice', timestamp: TS, status: 'active', level: 'red', ...extra });
 const msg = (from, id, extra = {}) => ({ id, senderId: from, senderName: 'Alice', text: 'help', timestamp: TS, type: 'alert', ...extra });
@@ -32,15 +39,36 @@ describe('privacy', () => {
   it('signed-out users cannot read anything', async () => {
     await assertFails(anon().ref(`users/${A}`).get());
     await assertFails(anon().ref('/').get());
+    await assertFails(anon().ref('users').get());
+    await assertFails(anon().ref(`links/${B}`).get());
+  });
+  it('signed-out users cannot write anything', async () => {
+    await assertFails(anon().ref(`users/${B}/incomingAlerts/x`).set(alert(A, 'x')));
+    await assertFails(anon().ref(`contactRequests/${B}/${A}`).set({ fromName: 'Alice', timestamp: TS }));
+    await assertFails(anon().ref(`users/${A}/profile`).set({ name: 'x' }));
   });
   it('users cannot read each other', async () => {
     await assertFails(as(C).ref(`users/${A}`).get());
     await assertSucceeds(as(A).ref(`users/${A}`).get());
   });
+  it('nobody can list all users, links, requests or the root (bulk extraction)', async () => {
+    await assertFails(as(A).ref('users').get());
+    await assertFails(as(A).ref('links').get());
+    await assertFails(as(A).ref('contactRequests').get());
+    await assertFails(as(A).ref('/').get());
+    await assertFails(as(A).ref('users').orderByKey().limitToFirst(10).get());
+  });
   it('strangers cannot read someone\'s links or requests', async () => {
     await assertFails(as(C).ref(`links/${B}`).get());
     await assertFails(as(C).ref(`contactRequests/${B}`).get());
     await assertSucceeds(as(A).ref(`links/${B}/${A}`).get()); // A can check if B accepted
+  });
+  it('a trusted contact cannot read the sender\'s contacts, phone numbers or inbox', async () => {
+    await env.withSecurityRulesDisabled(ctx => ctx.database().ref(`users/${A}/contacts/${C}`).set({ name: 'Carol', phone: '+91 98765 43210', addedAt: Date.now() }));
+    await assertFails(as(B).ref(`users/${A}/contacts`).get());
+    await assertFails(as(B).ref(`users/${A}/messages`).get());
+    await assertFails(as(B).ref(`users/${A}/incomingAlerts`).get());
+    await assertFails(as(B).ref(`users/${A}/pushTokens`).get());
   });
 });
 
@@ -53,26 +81,121 @@ describe('alerts', () => {
   });
   it('sender cannot impersonate someone else', async () => {
     await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(C, 'a1')));
+    await assertFails(as(C).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'))); // stranger claiming to be A
   });
-  it('rejects bad levels and unknown fields', async () => {
+  it('alertId in the body must match its key', async () => {
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'other')));
+  });
+  it('rejects bad levels, statuses, unknown fields, scripts and oversized names', async () => {
     await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { level: 'purple' })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { status: 'resolved' })));
     await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { hack: true })));
     await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { evidenceUrl: 'javascript:alert(1)' })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { evidenceUrl: 'https://evil.example/x' })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { senderName: 'x'.repeat(61) })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { senderName: '' })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { timestamp: Date.now() + 3_600_000 })));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { timestamp: 'now' })));
   });
-  it('sender can update location and stop their own alert', async () => {
+  it('accepts unicode names within the length limit', async () => {
+    await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { senderName: 'प्रिया 👩🏽' })));
+  });
+  it('sender can update location (with accuracy and server time) and stop their own alert', async () => {
     await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
     await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 12.9, lng: 77.6 }));
-    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 500, lng: 77.6 }));
+    await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 12.9, lng: 77.6, accuracy: 18, at: TS }));
     await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1/status`).set('stopped'));
   });
-  it('after B removes access, A can no longer alert B', async () => {
+  it('rejects invalid locations', async () => {
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
+    const loc = (l) => as(A).ref(`users/${B}/incomingAlerts/a1/location`).set(l);
+    await assertFails(loc({ lat: 500, lng: 77.6 }));
+    await assertFails(loc({ lat: 12.9, lng: -181 }));
+    await assertFails(loc({ lat: '12.9', lng: 77.6 }));
+    await assertFails(loc({ lat: 12.9 }));
+    await assertFails(loc({ lat: 12.9, lng: 77.6, accuracy: -1 }));
+    await assertFails(loc({ lat: 12.9, lng: 77.6, accuracy: 1e9 }));
+    await assertFails(loc({ lat: 12.9, lng: 77.6, at: Date.now() + 3_600_000 }));
+    await assertFails(loc({ lat: 12.9, lng: 77.6, speed: 3 }));
+  });
+  it('a location write cannot create an alert from nothing', async () => {
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/ghost/location`).set({ lat: 1, lng: 1 }));
+  });
+  it('after B removes access, A can no longer alert B or update a running alert', async () => {
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
     await assertSucceeds(as(B).ref(`links/${B}/${A}`).remove());
     await assertFails(as(A).ref(`users/${B}/incomingAlerts/a2`).set(alert(A, 'a2')));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 1, lng: 1 }));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).get());
+  });
+  it('after B blocks A (link removed), A is cut off', async () => {
+    await assertSucceeds(as(B).ref(`users/${B}/blocked/${A}`).set({ name: 'Alice', blockedAt: TS }));
+    await assertSucceeds(as(B).ref(`links/${B}/${A}`).remove());
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a3`).set(alert(A, 'a3')));
+    await assertFails(as(A).ref(`contactRequests/${B}/${A}`).set({ fromName: 'Alice', timestamp: TS }));
   });
   it('receiver can delete an alert but not rewrite who sent it', async () => {
     await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
     await assertFails(as(B).ref(`users/${B}/incomingAlerts/a1/fromUser`).set(C));
     await assertSucceeds(as(B).ref(`users/${B}/incomingAlerts/a1`).remove());
+  });
+  it('receiver cannot fabricate an alert from someone else into their own inbox', async () => {
+    await assertFails(as(B).ref(`users/${B}/incomingAlerts/fake`).set(alert(A, 'fake')));
+  });
+  it('another linked sender cannot touch A\'s alert', async () => {
+    await env.withSecurityRulesDisabled(ctx => ctx.database().ref(`links/${B}/${C}`).set({ name: 'Carol', acceptedAt: Date.now() }));
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
+    await assertFails(as(C).ref(`users/${B}/incomingAlerts/a1/status`).set('stopped'));
+    await assertFails(as(C).ref(`users/${B}/incomingAlerts/a1`).remove());
+    await assertFails(as(C).ref(`users/${B}/incomingAlerts/a1`).get());
+    await assertFails(as(C).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 1, lng: 1 }));
+  });
+});
+
+describe('read receipts ("seen")', () => {
+  it('only the receiver can mark an alert seen; the sender can read it back', async () => {
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1/seen`).set(true)); // sender can't fake a receipt
+    await assertSucceeds(as(B).ref(`users/${B}/incomingAlerts/a1`).update({ seen: true }));
+    const snap = await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1/seen`).get());
+    if (snap.val() !== true) throw new Error('sender should see the receipt');
+  });
+  it('sender cannot set seen when creating the alert', async () => {
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1', { seen: true })));
+  });
+  it('sender\'s later updates keep the receipt', async () => {
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
+    await as(B).ref(`users/${B}/incomingAlerts/a1`).update({ seen: true });
+    await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1`).update({ status: 'active', level: 'red', timestamp: TS }));
+    await assertSucceeds(as(A).ref(`users/${B}/incomingAlerts/a1/location`).set({ lat: 1, lng: 1, at: TS }));
+  });
+  it('the sender can read only their own alerts, never the whole inbox', async () => {
+    await as(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1'));
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts`).get());
+    await assertFails(as(A).ref(`users/${B}/incomingAlerts/nonexistent`).get());
+  });
+});
+
+describe('verified accounts only (email and phone)', () => {
+  it('an unverified account cannot send requests, accept, alert or message', async () => {
+    await assertFails(unverified(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS }));
+    await assertFails(unverified(B).ref(`links/${B}/${C}`).set({ name: 'Carol', acceptedAt: TS }));
+    await assertFails(unverified(A).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1')));
+    await assertFails(unverified(A).ref(`users/${B}/messages/m1`).set(msg(A, 'm1')));
+  });
+  it('email verified but no phone is not enough, and neither is phone without email', async () => {
+    await assertFails(unverified(A, { email: 'a@x.test', email_verified: true }).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1')));
+    await assertFails(unverified(A, { email: 'a@x.test', email_verified: false, phone_number: '+919876543210' }).ref(`users/${B}/incomingAlerts/a1`).set(alert(A, 'a1')));
+  });
+  it('an unverified account can still set up and delete its own data', async () => {
+    await assertSucceeds(unverified(C).ref(`users/${C}/profile`).set({ name: 'Carol' }));
+    await assertSucceeds(unverified(C).ref(`users/${C}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS }));
+    await assertSucceeds(unverified(C).ref(`users/${C}`).remove());
+  });
+  it('an unverified account can still remove links and requests it is part of', async () => {
+    await assertSucceeds(unverified(B).ref(`links/${B}/${A}`).remove());
+    await env.withSecurityRulesDisabled(ctx => ctx.database().ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: Date.now() }));
+    await assertSucceeds(unverified(C).ref(`contactRequests/${B}/${C}`).remove());
   });
 });
 
@@ -86,8 +209,14 @@ describe('messages', () => {
     await as(A).ref(`users/${B}/messages/m1`).set(msg(A, 'm1'));
     await assertSucceeds(as(B).ref(`users/${B}/messages/m1`).remove());
   });
-  it('rejects oversized text', async () => {
+  it('rejects oversized text, impersonation and unknown fields', async () => {
     await assertFails(as(A).ref(`users/${B}/messages/m3`).set(msg(A, 'm3', { text: 'x'.repeat(501) })));
+    await assertFails(as(A).ref(`users/${B}/messages/m4`).set(msg(C, 'm4')));
+    await assertFails(as(A).ref(`users/${B}/messages/m5`).set(msg(A, 'm5', { admin: true })));
+    await assertFails(as(A).ref(`users/${B}/messages/m6`).set(msg(A, 'm6', { type: 'admin' })));
+  });
+  it('receiver cannot plant messages "from" a contact', async () => {
+    await assertFails(as(B).ref(`users/${B}/messages/m7`).set(msg(A, 'm7')));
   });
 });
 
@@ -96,24 +225,60 @@ describe('consent and blocking', () => {
     await assertFails(as(C).ref(`links/${B}/${C}`).set({ name: 'Carol', acceptedAt: TS }));
     await assertSucceeds(as(B).ref(`links/${B}/${C}`).set({ name: 'Carol', acceptedAt: TS }));
   });
-  it('anyone can request, but not as someone else', async () => {
+  it('the sender can remove their own link but not rename or re-grant it', async () => {
+    await assertFails(as(A).ref(`links/${B}/${A}/name`).set('Mom'));
+    await assertSucceeds(as(A).ref(`links/${B}/${A}`).remove());
+    await assertFails(as(A).ref(`links/${B}/${A}`).set({ name: 'Alice', acceptedAt: TS }));
+  });
+  it('nobody can link themselves to themselves', async () => {
+    await assertFails(as(B).ref(`links/${B}/${B}`).set({ name: 'Me', acceptedAt: TS }));
+    await assertFails(as(B).ref(`contactRequests/${B}/${B}`).set({ fromName: 'Me', timestamp: TS }));
+  });
+  it('anyone verified can request, but not as someone else', async () => {
     await assertSucceeds(as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS }));
     await assertFails(as(C).ref(`contactRequests/${B}/${A}`).set({ fromName: 'Alice', timestamp: TS }));
+  });
+  it('requests are validated', async () => {
+    await assertFails(as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: '', timestamp: TS }));
+    await assertFails(as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'x'.repeat(61), timestamp: TS }));
+    await assertFails(as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS, role: 'admin' }));
   });
   it('blocked users cannot send requests', async () => {
     await assertSucceeds(as(B).ref(`users/${B}/blocked/${C}`).set({ name: 'Carol', blockedAt: TS }));
     await assertFails(as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS }));
   });
-  it('users cannot block on behalf of someone else', async () => {
+  it('users cannot block on behalf of someone else, or unblock themselves', async () => {
     await assertFails(as(C).ref(`users/${B}/blocked/${A}`).set({ name: 'Alice', blockedAt: TS }));
+    await as(B).ref(`users/${B}/blocked/${C}`).set({ name: 'Carol', blockedAt: TS });
+    await assertFails(as(C).ref(`users/${B}/blocked/${C}`).remove());
+  });
+  it('the receiver can decline (delete) a request; strangers cannot', async () => {
+    await as(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS });
+    await assertFails(as(A).ref(`contactRequests/${B}/${C}`).remove());
+    await assertSucceeds(as(B).ref(`contactRequests/${B}/${C}`).remove());
   });
 });
 
-describe('profile, contacts and account deletion', () => {
+describe('profile, contacts, roles and account deletion', () => {
   it('validates contacts', async () => {
     await assertSucceeds(as(A).ref(`users/${A}/contacts/${B}`).set({ name: 'Bob', phone: '+91 98765 43210', addedAt: TS }));
     await assertFails(as(A).ref(`users/${A}/contacts/${C}`).set({ name: 'Carol', phone: '<script>', addedAt: TS }));
+    await assertFails(as(A).ref(`users/${A}/contacts/${C}`).set({ name: 'Carol', phone: '1'.repeat(21), addedAt: TS }));
+    await assertFails(as(A).ref(`users/${A}/contacts/${A}`).set({ name: 'Me', addedAt: TS }));
     await assertFails(as(C).ref(`users/${A}/contacts/${C}`).set({ name: 'Carol', addedAt: TS }));
+  });
+  it('users cannot give themselves roles or any field the app does not define', async () => {
+    await assertFails(as(A).ref(`users/${A}/role`).set('admin'));
+    await assertFails(as(A).ref(`users/${A}/isAdmin`).set(true));
+    await assertFails(as(A).ref(`users/${A}/profile`).set({ name: 'Alice', role: 'admin' }));
+    await assertFails(as(A).ref(`admins/${A}`).set(true));
+    await assertFails(as(A).ref(`rateLimits/push/${A}`).set(null));
+  });
+  it('profile name is required and bounded', async () => {
+    await assertFails(as(A).ref(`users/${A}/profile`).set({ name: '' }));
+    await assertFails(as(A).ref(`users/${A}/profile`).set({ name: 'x'.repeat(61) }));
+    await assertFails(as(A).ref(`users/${A}/profile`).set({ name: 42 }));
+    await assertSucceeds(as(A).ref(`users/${A}/profile`).set({ name: 'Ánñâ ✨' }));
   });
   it('a user can delete their whole account data, nobody else can', async () => {
     await as(A).ref(`users/${A}/profile`).set({ name: 'Alice' });
@@ -131,6 +296,7 @@ describe('profile, contacts and account deletion', () => {
   it('rate limit data is never readable or writable by clients', async () => {
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).get());
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).set([1]));
+    await assertFails(as(A).ref(`rateLimits/push/${B}/${A}`).get());
   });
 });
 
@@ -145,6 +311,8 @@ describe('push tokens', () => {
   it('rejects malformed tokens', async () => {
     await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, platform: 'web' }));
     await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, token: 'short' }));
+    await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, token: 'f'.repeat(4097) }));
     await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, extra: 1 }));
+    await assertFails(as(A).ref(`users/${A}/pushTokens/${'k'.repeat(65)}`).set(tok));
   });
 });

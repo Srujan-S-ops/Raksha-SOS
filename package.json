@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test:rules": "firebase emulators:exec --only database --project demo-raksha \"node --test tests/database.rules.test.mjs\"",
-    "test:e2e": "firebase emulators:exec --only auth,database,storage --project demo-raksha \"playwright test\""
+    "test:e2e": "firebase emulators:exec --only auth,database,storage --project demo-raksha \"playwright test\"",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "test:storage": "firebase emulators:exec --only storage --project demo-raksha \"node --test tests/storage.rules.test.mjs\"",
+    "test:functions": "node --test \"functions/test/*.test.js\"",
+    "test": "npm run test:unit && npm run test:rules && npm run test:storage && npm run test:functions"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.7.0",
@@ -37,5 +41,8 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }

@@ -1,0 +1,29 @@
+
+> safety-women@0.1.0 test:storage
+> firebase emulators:exec --only storage --project demo-raksha "node --test tests/storage.rules.test.mjs"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi [22m[39m Running script: [1mnode --test tests/storage.rules.test.mjs[22m
+▶ evidence uploads
+  ✔ owner can upload a small video clip for their own alert (289.1453ms)
+  ✔ signed-out users and other users cannot upload into someone's folder (85.5039ms)
+  ✔ unverified accounts cannot upload (31.36ms)
+  ✔ rejects other file types, names, empty and oversized files (457.2528ms)
+  ✔ clips cannot be overwritten (36.5577ms)
+  ✔ only the owner can read, list or delete (121.9779ms)
+  ✔ everything outside evidence/ is closed (44.9608ms)
+✔ evidence uploads (1182.4081ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1775.202
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

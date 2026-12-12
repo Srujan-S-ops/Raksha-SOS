@@ -30,6 +30,7 @@ export default function PinSettingsPage() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg(null);
+    if (!userId) return setMsg({ ok: false, text: 'Still signing you in. Try again in a moment.' });
     if (!isValidPin(safe)) return setMsg({ ok: false, text: 'Safety PIN must be 4 to 6 digits.' });
     if (safe !== safe2) return setMsg({ ok: false, text: 'The two Safety PINs do not match.' });
     if (duress && !isValidPin(duress)) return setMsg({ ok: false, text: 'Duress PIN must be 4 to 6 digits.' });
@@ -45,6 +46,7 @@ export default function PinSettingsPage() {
 
   const removePins = async () => {
     setMsg(null);
+    if (!userId) return setMsg({ ok: false, text: 'Still signing you in. Try again in a moment.' });
     setBusy(true);
     if (!(await requireCurrent())) return setBusy(false);
     storePins(userId, null);
@@ -86,7 +88,7 @@ export default function PinSettingsPage() {
           </section>
 
           {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-safe' : 'text-sos'}`}>{msg.text}</p>}
-          <Button type="submit" variant="safe" disabled={busy}>{pinConfigured ? 'Update PINs' : 'Save PIN'}</Button>
+          <Button type="submit" variant="safe" disabled={busy || !userId}>{pinConfigured ? 'Update PINs' : 'Save PIN'}</Button>
         </form>
 
         {pinConfigured && (

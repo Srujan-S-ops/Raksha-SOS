@@ -1,0 +1,89 @@
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, database, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mnpx playwright test tests/e2e/sos.spec.ts[22m
+
+Running 9 tests using 1 worker
+
+[36m[1mi [22m[39m To verify the email address asha.1797090573876.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Ry5-4kcCX9vxrpWFdp_mBDZQoDrjFSESsg-RuJ1AfC7BrC5AU8MQVp&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919057363800, use the code 492448.
+  ok 1 tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted (7.7s)
+[36m[1mi [22m[39m To verify the email address asha.1797090581484.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=nBLADzofDXystSoIFjAKvSIHfGnNWjpLycUrwXHYZz4LyLihm0Ybn4&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919058132502, use the code 900333.
+[36m[1mi [22m[39m To verify the email address bina.1797090584159.5@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=z-B2Dm1dfXtOD1jKN0lqER0zwNHRm4b2H1EE2uLCoG_in0swTxocge&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919058403704, use the code 849891.
+  ok 2 tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it (10.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797090591710.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Dn7-cvSat7HxnzN8nLLRb0iTcYLjSMD028n6zxd17BPBIltKeQBMgf&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919059158206, use the code 527645.
+[36m[1mi [22m[39m To verify the email address bina.1797090594345.9@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=CZAK5YJeD1fZMITJRz2gGyJMx346qIaGhcTbyvcD5jB7Ble2AA_YI3&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919059421908, use the code 076213.
+  ok 3 tests\e2e\sos.spec.ts:61:3 › SOS delivery status (never claims more than the server confirmed) › offline: the screen says "Sending", not "sent", and catches up when the connection returns (17.6s)
+[36m[1mi [22m[39m To verify the email address asha.1797090609361.11@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=CyOjsPoUlBZysShe0oHIW2XG9yDx3dzgEoudmYUssOexWmdUpw6Q5O&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919060923410, use the code 197367.
+[36m[1mi [22m[39m To verify the email address bina.1797090612066.13@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Lf_tjFYgiNI4HWAwRAdvDV6kOSyPv56mzU90KSYlOPQbLL6hiyMRsp&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919061195112, use the code 051601.
+  ok 4 tests\e2e\sos.spec.ts:81:3 › SOS delivery status (never claims more than the server confirmed) › two triggers in the same moment start only one alert (8.7s)
+[36m[1mi [22m[39m To verify the email address asha.1797090618017.15@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=75k874MTaNv1hsJ8mFqgEOBDkFWbiRaz1PFvzxUXxU3l2kOwLL6NOO&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919061790014, use the code 169318.
+[36m[1mi [22m[39m To verify the email address bina.1797090620600.17@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=WA-qjFjNFr4vfcf5A0j5znuxP9xF5R1GXyWHW_iJPgb0wX57sZIKPI&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919062049116, use the code 092602.
+  ok 5 tests\e2e\sos.spec.ts:101:3 › SOS delivery status (never claims more than the server confirmed) › contacts see how fresh and how precise the location is (9.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797090627577.19@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=uxHu5JtMTP990t0ip88-JjghZK4KB-NCcblbtgl-Rjs4sTYWykkMrY&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919062742918, use the code 980975.
+  ok 6 tests\e2e\sos.spec.ts:119:3 › safe walk works from any screen › time up while on another screen: the check-in prompt opens (3.2s)
+[36m[1mi [22m[39m To verify the email address asha.1797090630776.21@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=KDNGeE8x7jjHceYTygg8y9yyLvHuksdW8n5tEVQ1L-COqFrIIddteZ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919063065920, use the code 999586.
+[36m[1mi [22m[39m To verify the email address bina.1797090633325.23@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=efQsmTv9odk7M3eUPN5-1gN8TrVziZfWe1IlUPD1bDIuZKsN_yPHl_&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919063321222, use the code 012986.
+  ok 7 tests\e2e\sos.spec.ts:128:3 › safe walk works from any screen › no check-in: SOS goes out even though the Safe walk screen was never open (8.6s)
+[36m[1mi [22m[39m To verify the email address asha.1797090639353.25@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ciEqceBWsOujBTPfWb2zVb8tmIAAi_nNepxts6H1cjNYbid6FMz4fc&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919063922724, use the code 420201.
+[36m[1mi [22m[39m To verify the email address bina.1797090641992.27@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=vJy2A4iB39ykgYqE_QFivGa0N_yxKap-eoco_ZRSOcvD-JTgUUA6Lv&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919064185926, use the code 472828.
+  ok 8 tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running (8.4s)
+[36m[1mi [22m[39m To verify the email address asha.1797090647774.29@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=vCgLtLjSiRmyS7qNnWHCK7nZVfTnRTHnFWcH94QG2guOZe8iYPtgGQ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919064765528, use the code 640651.
+[36m[1mi [22m[39m To verify the email address bina.1797090650378.31@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=6hTp40PdSkaUqqRuBmbPTAk_PCx3B9Wfppovu1VLHu0VT93PAAW4jP&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919065026830, use the code 631247.
+  x  9 tests\e2e\sos.spec.ts:182:3 › sign-out during an alert › contacts are told live location stopped (7.2s)
+
+
+  1) tests\e2e\sos.spec.ts:182:3 › sign-out during an alert › contacts are told live location stopped 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      192 |     await asha.page.getByRole('button', { name: 'Log out' }).click();
+      193 |     await asha.page.waitForURL(/\/login/);
+    > 194 |     expect((await inbox(bina)).some(m => /signed out of Raksha during an active alert/.test(m.text))).toBe(true);
+          |                                                                                                       ^
+      195 |     const [a] = await alerts(bina);
+      196 |     expect(a.status).toBe('active'); // signing out must not cancel the alert
+      197 |     await asha.context.close();
+        at C:\Users\salma\Vs code\safety-women\tests\e2e\sos.spec.ts:194:103
+
+    Error Context: test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\sos.spec.ts:182:3 › sign-out during an alert › contacts are told live location stopped 
+  8 passed (1.5m)
+[33m[1m! [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test tests/e2e/sos.spec.ts[22m" exited with code 1

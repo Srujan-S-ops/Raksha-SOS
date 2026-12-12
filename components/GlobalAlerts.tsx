@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/Store';
 import { useSensors } from '@/hooks/useSensors';
+import { useSafeWalkWatchdog } from '@/hooks/useSafeWalkWatchdog';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
@@ -22,6 +23,7 @@ export default function GlobalAlerts() {
     if (Capacitor.isNativePlatform() && window.location.pathname !== '/') router.refresh();
   }, [router]);
   useSensors();
+  useSafeWalkWatchdog();
   // iOS Safari only applies :active (our press feedback) once a touch listener exists.
   useEffect(() => {
     const noop = () => {};

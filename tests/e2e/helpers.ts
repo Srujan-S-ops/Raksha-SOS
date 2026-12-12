@@ -87,8 +87,8 @@ export async function link(from: { page: Page }, to: { page: Page; uid: string }
   await expect(from.page.getByText('Accepted, will receive alerts')).toBeVisible();
 }
 
-export async function holdSOS(page: Page) {
-  await page.goto('/');
+export async function holdSOS(page: Page, { reload = true }: { reload?: boolean } = {}) {
+  if (reload) await page.goto('/');
   const sos = page.getByRole('button', { name: /trusted contact/ });
   await sos.scrollIntoViewIfNeeded();
   const box = (await sos.boundingBox())!;

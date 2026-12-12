@@ -3,10 +3,28 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { useAudioSiren } from '@/hooks/useAudioSiren';
 import { AlertTriangle, Navigation, Phone, Volume2, VolumeX, X, MapPin } from 'lucide-react';
+import { locationAge } from '@/lib/sosLogic';
+import type { AlertLocation } from '@/lib/Store';
 
 const isStorageUrl = (u?: string) => !!u && u.startsWith('https://firebasestorage.googleapis.com/');
 const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const atTime = (ts: number) => `at ${new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+
+/** "Updated 3 min ago · within 20 m", with a warning when the location may be out of date. */
+function Freshness({ location, now }: { location: AlertLocation; now: number }) {
+  const age = locationAge(location.at, now);
+  const acc = location.accuracy;
+  const parts = [
+    age ? (age.minutes === 0 ? 'Updated just now' : `Updated ${age.minutes} min ago`) : null,
+    acc !== undefined ? (acc >= 1000 ? `within ${Math.round(acc / 100) / 10} km` : `within ${acc} m`) : null,
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return (
+    <p className={`text-[13px] px-4 py-2 ${age?.stale ? 'text-warn font-medium' : 'text-secondary'}`}>
+      {parts.join(' · ')}{age?.stale ? '. May be out of date: their phone may be offline or locked.' : ''}
+    </p>
+  );
+}
 
 /** What a trusted contact sees when someone they protect raises an alert. Shown on every screen. */
 export default function IncomingAlert() {
@@ -14,6 +32,12 @@ export default function IncomingAlert() {
   const { playSiren, stopSiren } = useAudioSiren();
   const [mutedId, setMutedId] = useState<string | null>(null);
   const isMuted = !!incomingAlert && mutedId === incomingAlert.alertId;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!incomingAlert) return;
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [incomingAlert]);
 
   useEffect(() => {
     if (incomingAlert?.level === 'red' && !isMuted) playSiren();
@@ -44,6 +68,7 @@ export default function IncomingAlert() {
               <X className="w-5 h-5" />
             </button>
           </div>
+          {location && <Freshness location={location} now={now} />}
           {location && (
             <a href={mapsLink(location.lat, location.lng)} target="_blank" rel="noopener noreferrer"
                className="mt-3 w-full py-2.5 rounded-xl chip text-[14px] font-semibold flex items-center justify-center gap-2">
@@ -86,6 +111,7 @@ export default function IncomingAlert() {
               className="w-full h-52 border-0 map-embed"
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
             />
+            <Freshness location={location} now={now} />
           </div>
         ) : (
           <p className="mt-6 text-center text-[14px] text-secondary card rounded-[20px] p-4">Waiting for their location…</p>

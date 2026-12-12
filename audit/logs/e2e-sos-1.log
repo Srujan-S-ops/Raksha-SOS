@@ -1,0 +1,195 @@
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, database, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mnpx playwright test tests/e2e/sos.spec.ts[22m
+
+Running 9 tests using 1 worker
+
+[36m[1mi [22m[39m To verify the email address asha.1797089385905.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=HpxcyqSuPZ9bn6W6BxQhZ0WwFclfhozr-vKPn69bevJ1a4zC52nuf4&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919938564900, use the code 145030.
+  x  1 tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted (8.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797089397448.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ujQKPt7OgVCfWxtWRHOFQz_Or1ougXv8u6NWzJQQzUW5O4PxVBsi8X&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919939718200, use the code 748635.
+[36m[1mi [22m[39m To verify the email address bina.1797089400983.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=oJH0hDlJxMGZzqE5P1sz2zs6AZJwKQ9c_H_AOem0jfUviwWSDlwnrR&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919940080902, use the code 595256.
+  x  2 tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it (11.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797089411866.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=t2JhRxxynus95wJ_9aGJY3PCDvx91xD3n0-ANTVz70A62j1ULh06ec&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919941160700, use the code 111932.
+[36m[1mi [22m[39m To verify the email address bina.1797089415391.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=EyXIRtu5CJPheQmZhElKhkJ4NG1tUQEGlio4Y1j-cLk4UPfoVteoCH&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919941520502, use the code 777641.
+  ok 3 tests\e2e\sos.spec.ts:61:3 › SOS delivery status (never claims more than the server confirmed) › offline: the screen says "Sending", not "sent", and catches up when the connection returns (20.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797089432135.5@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=cHFRXCXTCrEnPZEBB2vOhp6-7u92d2BeZxzbZ1JlcuG1IN188aW80A&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919943191904, use the code 662582.
+[36m[1mi [22m[39m To verify the email address bina.1797089435532.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=D68RJQ4AeAiq72lwghG6AWyv7DrG04e0rsGV6ULriMf71bLkvtj2zS&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919943534506, use the code 995933.
+  ok 4 tests\e2e\sos.spec.ts:81:3 › SOS delivery status (never claims more than the server confirmed) › two triggers in the same moment start only one alert (10.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797089442872.9@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=UsvhX4tmVT0HIcDRVDty1gJcm1nJu7Wk0uqQoAPQTnUcz6K0t7nc21&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919944268308, use the code 986290.
+[36m[1mi [22m[39m To verify the email address bina.1797089446084.11@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=mWXBjnFsxSGAdIMPjr_7p5mJT7Pw6G2eJABs-GrQoLxl9Oj_L0f2_t&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919944591410, use the code 344644.
+  ok 5 tests\e2e\sos.spec.ts:101:3 › SOS delivery status (never claims more than the server confirmed) › contacts see how fresh and how precise the location is (11.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797089454648.13@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=RvPe12CbXHkgrQHqgQOEGAqEyEEpkmVf-8R-Q8JMNcu8wE3XssZtKH&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919945445912, use the code 179693.
+  ok 6 tests\e2e\sos.spec.ts:119:3 › safe walk works from any screen › time up while on another screen: the check-in prompt opens (4.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797089458695.15@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=VLxXekxkjalIxbZPme1Zq7rZLA1PuFtVxjMVC08lXh36WjbCMNMLkB&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919945851014, use the code 828991.
+[36m[1mi [22m[39m To verify the email address bina.1797089461695.17@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=-pqJ7tPm4lrAtoIYjvTLnHo6_c5C0-q1QtZL9FLXMnVNbA9xEdfnmH&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919946152416, use the code 287865.
+  ok 7 tests\e2e\sos.spec.ts:128:3 › safe walk works from any screen › no check-in: SOS goes out even though the Safe walk screen was never open (10.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797089468714.19@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=qX_k0hdLaBXEOp7ov8_TCTjKeefF-B8FkNWV3eOsE1--vIpVm7vcKh&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919946854218, use the code 402932.
+[36m[1mi [22m[39m To verify the email address bina.1797089471831.21@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=6bjy3pDcBUe1rfxVBYCWkDEoDhH96jxZeFTQYRG-qva8EFuIkoUA_M&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919947166120, use the code 801267.
+  x  8 tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running (1.5m)
+[36m[1mi [22m[39m To verify the email address asha.1797089562831.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=BRKJv9IPReLR30wVoLIHDBs9eXZUtXafycVWJlQaPNKeypATu4oD9d&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919956257600, use the code 544131.
+[36m[1mi [22m[39m To verify the email address bina.1797089566239.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=s9jm9nV-lGgJVuDY-QdlFM0h88m4dTf_dS6M0o-coXNAKSR-4D5miC&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919956606202, use the code 057357.
+  x  9 tests\e2e\sos.spec.ts:179:3 › sign-out during an alert › contacts are told live location stopped (23.1s)
+
+
+  1) tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('No trusted contact has accepted yet. Call 112 now.')
+    Expected: visible
+    Error: strict mode violation: getByText('No trusted contact has accepted yet. Call 112 now.') resolved to 2 elements:
+        1) <p role="status" class="text-[15px] text-secondary mt-1 mb-5">No trusted contact has accepted yet. Call 112 now.</p> aka getByRole('main').getByText('No trusted contact has')
+        2) <p role="status" class="text-[16px] mt-2 leading-snug text-sos font-medium">No trusted contact has accepted yet. Call 112 now.</p> aka getByText('No trusted contact has').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" getByText('No trusted contact has accepted yet. Call 112 now.') with timeout 15000ms
+      - waiting for getByText('No trusted contact has accepted yet. Call 112 now.')
+
+
+      31 |     await holdSOS(asha.page);
+      32 |     await expect(sosStatus(asha.page)).toHaveText('No one was alerted');
+    > 33 |     await expect(asha.page.getByText('No trusted contact has accepted yet. Call 112 now.')).toBeVisible();
+         |                                                                                             ^
+      34 |     await expect(asha.page.getByText('SOS sent')).toHaveCount(0);
+      35 |     await asha.context.close();
+      36 |   });
+        at C:\Users\salma\Vs code\safety-women\tests\e2e\sos.spec.ts:33:93
+
+    Error Context: test-results\sos-SOS-delivery-status-ne-6654d-een-says-nobody-was-alerted\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\sos-SOS-delivery-status-ne-6654d-een-says-nobody-was-alerted\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\sos-SOS-delivery-status-ne-6654d-een-says-nobody-was-alerted\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/we can't confirm they've seen it yet/)
+    Expected: visible
+    Error: strict mode violation: getByText(/we can't confirm they've seen it yet/) resolved to 2 elements:
+        1) <p role="status" class="text-[15px] text-secondary mt-1 mb-5">Delivered to Raksha for 1 contact. Their phones a…</p> aka getByRole('main').getByText('Delivered to Raksha for 1')
+        2) <p role="status" class="text-[16px] mt-2 leading-snug text-secondary">Delivered to Raksha for 1 contact. Their phones a…</p> aka getByText('Delivered to Raksha for 1').nth(1)
+
+    Call log:
+      - Expect "toBeVisible" getByText(/we can't confirm they've seen it yet/) with timeout 15000ms
+      - waiting for getByText(/we can't confirm they've seen it yet/)
+
+
+      46 |     await holdSOS(asha.page);
+      47 |     await expect(sosStatus(asha.page)).toHaveText('SOS sent');
+    > 48 |     await expect(asha.page.getByText(/we can't confirm they've seen it yet/)).toBeVisible();
+         |                                                                               ^
+      49 |
+      50 |     // Bina opens Raksha: her app marks the alert seen, and Asha's screen says so.
+      51 |     await bina.page.goto('http://localhost:3100/');
+        at C:\Users\salma\Vs code\safety-women\tests\e2e\sos.spec.ts:48:79
+
+    Error Context: test-results\sos-SOS-delivery-status-ne-1cc89--the-contact-s-app-shows-it\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\sos-SOS-delivery-status-ne-1cc89--the-contact-s-app-shows-it\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\sos-SOS-delivery-status-ne-1cc89--the-contact-s-app-shows-it\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.click: Test ended.
+    Call log:
+      - waiting for getByRole('button', { name: 'I\'m safe now' })
+
+
+      156 |     await asha.page.goto('/');
+      157 |     await asha.page.getByRole('button', { name: /Share location/ }).click();
+    > 158 |     await asha.page.getByRole('button', { name: "I'm safe now" }).click();
+          |                                                                   ^
+      159 |     const pin = asha.page.locator('#safe-pin');
+      160 |     const submit = asha.page.getByRole('button', { name: "Yes, I'm safe" });
+      161 |     for (let i = 0; i < 5; i++) { await pin.fill('0000'); await submit.click(); }
+        at C:\Users\salma\Vs code\safety-women\tests\e2e\sos.spec.ts:158:67
+
+    Error Context: test-results\sos-Safety-PIN-wrong-PINs--ecf06-and-keeps-the-alert-running\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\sos-Safety-PIN-wrong-PINs--ecf06-and-keeps-the-alert-running\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\sos-Safety-PIN-wrong-PINs--ecf06-and-keeps-the-alert-running\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) tests\e2e\sos.spec.ts:179:3 › sign-out during an alert › contacts are told live location stopped 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/SOS sent|Delivered to Raksha/).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/SOS sent|Delivered to Raksha/).first() with timeout 15000ms
+      - waiting for getByText(/SOS sent|Delivered to Raksha/).first()
+
+
+      183 |     await asha.page.goto('/');
+      184 |     await asha.page.getByRole('button', { name: /Share location/ }).click();
+    > 185 |     await expect(asha.page.getByText(/SOS sent|Delivered to Raksha/).first()).toBeVisible();
+          |                                                                               ^
+      186 |     await asha.page.goto('/profile');
+      187 |     asha.page.once('dialog', d => d.accept());
+      188 |     await asha.page.getByRole('button', { name: 'Log out' }).click();
+        at C:\Users\salma\Vs code\safety-women\tests\e2e\sos.spec.ts:185:79
+
+    Error Context: test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\sos-sign-out-during-an-ale-56d4e--told-live-location-stopped\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted 
+    tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it 
+    tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running 
+    tests\e2e\sos.spec.ts:179:3 › sign-out during an alert › contacts are told live location stopped 
+  5 passed (3.5m)
+[33m[1m! [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnpx playwright test tests/e2e/sos.spec.ts[22m" exited with code 1

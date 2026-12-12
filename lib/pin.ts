@@ -16,6 +16,7 @@ export async function hashPin(uid: string, pin: string): Promise<string> {
 }
 
 export function loadPins(uid: string): PinHashes | null {
+  if (!uid) return null;
   try {
     const v = JSON.parse(localStorage.getItem(key(uid)) || 'null');
     return v && typeof v.safe === 'string' ? v : null;
@@ -25,6 +26,8 @@ export function loadPins(uid: string): PinHashes | null {
 }
 
 export function storePins(uid: string, pins: PinHashes | null) {
+  // Never save under an empty account: the PIN would silently never be asked for.
+  if (!uid) throw new Error('Not signed in yet.');
   if (pins) localStorage.setItem(key(uid), JSON.stringify(pins));
   else localStorage.removeItem(key(uid));
 }

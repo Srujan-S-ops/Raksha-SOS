@@ -7,6 +7,7 @@ import CalculatorMode from '@/components/CalculatorMode';
 import HoldSOSButton from '@/components/HoldSOSButton';
 import SetupChecklist from '@/components/SetupChecklist';
 import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
+import { deliveryText } from '@/components/EmergencyOverlay';
 import { Card, SectionTitle, Button, IconTile } from '@/components/ui';
 import { translations, AppLanguage } from '@/lib/i18n';
 
@@ -19,7 +20,7 @@ const HELPLINES = [
 export default function Home() {
   const {
     triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady,
-    setDisguiseActive, enterDuress,
+    setDisguiseActive, enterDuress, alertDelivery,
   } = useAppStore();
   const [showCalculator, setShowCalculator] = useState(false);
   const [confirmingSafe, setConfirmingSafe] = useState(false);
@@ -110,7 +111,7 @@ export default function Home() {
             <p className="text-[19px] font-semibold tracking-[-0.01em]">
               {activeAlert.level === 'red' ? 'SOS is active' : activeAlert.level === 'orange' ? 'Sharing your live location' : 'Contacts know you feel unsafe'}
             </p>
-            <p className="text-[15px] text-secondary mt-1 mb-5">Your trusted contacts are receiving your live location.</p>
+            <p role="status" className="text-[15px] text-secondary mt-1 mb-5">{deliveryText(alertDelivery).detail}</p>
             <Button variant="safe" onClick={confirmStop}>I&apos;m safe now</Button>
           </Card>
         ) : (
