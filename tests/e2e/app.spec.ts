@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ref, set, serverTimestamp, get } from 'firebase/database';
-import { closeRaw, holdSOS, link, PASSWORD, rawClient, signUp } from './helpers';
+import { closeRaw, holdSOS, link, mobile, PASSWORD, rawClient, signUp, startSignUp, verifyEmail, verifyPhone } from './helpers';
 
 test.describe('public pages', () => {
   for (const path of ['/terms', '/privacy', '/delete-account']) {
@@ -37,10 +37,49 @@ test.describe('signup', () => {
     await page.goto('/signup');
     await page.locator('#name').fill('Weak');
     await page.locator('#email').fill(`weak.${Date.now()}@example.test`);
+    await page.locator('#phone').fill(mobile());
     await page.locator('#password').fill('123');
     await page.locator('#agree').check();
     await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL(/\/signup/);
+  });
+
+  test('rejects a phone number that is not an Indian mobile', async ({ page }) => {
+    await page.goto('/signup');
+    await page.locator('#name').fill('Phone');
+    await page.locator('#email').fill(`phone.${Date.now()}@example.test`);
+    await page.locator('#phone').fill('12345');
+    await page.locator('#password').fill(PASSWORD);
+    await page.locator('#agree').check();
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
+    await expect(page).toHaveURL(/\/signup/);
+  });
+
+  test('a new account must verify its phone and email before using the app', async ({ browser }) => {
+    const a = await startSignUp(browser, 'Dia');
+    await a.page.goto('/contacts');
+    await expect(a.page).toHaveURL(/\/verify/); // kept here until verified
+    await verifyPhone(a.page, a.phone);
+    await a.page.goto('/');
+    await expect(a.page).toHaveURL(/\/verify/); // email still missing
+    await verifyEmail(a.page, a.email);
+    await a.page.waitForURL(u => u.pathname === '/');
+    await a.context.close();
+  });
+
+  test('one phone number cannot verify two accounts', async ({ browser }) => {
+    const first = await signUp(browser, 'Esha');
+    const second = await startSignUp(browser, 'Fara', first.phone);
+    await second.page.getByRole('button', { name: 'Send code by SMS' }).click();
+    // The number is only rejected once the code is confirmed.
+    await expect(second.page.locator('#code')).toBeVisible();
+    const { verificationCodes = [] } = await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-raksha/verificationCodes')).json();
+    await second.page.locator('#code').fill(verificationCodes.filter((c: { phoneNumber: string }) => c.phoneNumber === `+91${first.phone}`).pop().code);
+    await second.page.getByRole('button', { name: 'Verify number' }).click();
+    await expect(second.page.getByText('This number is already linked to another Raksha account.')).toBeVisible();
+    await first.context.close();
+    await second.context.close();
   });
 });
 

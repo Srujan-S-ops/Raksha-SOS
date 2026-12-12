@@ -69,6 +69,12 @@ export type AlertEvent = {
 
 interface AppContextType {
   authReady: boolean;
+  /** Signed in but email or phone not yet verified: the app stays on /verify until both are. */
+  needsVerification: boolean;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  /** Re-read the signed-in user (after opening the email link or confirming the SMS code). */
+  refreshAuthUser: () => Promise<void>;
   userId: string;
   userName: string;
   contacts: Contact[];
@@ -123,6 +129,8 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | null>(null);
 
 const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account', '/about'];
+/** Pages an unverified account may still open. */
+const VERIFY_PATHS = ['/verify', ...PUBLIC_PATHS];
 
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
@@ -141,6 +149,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [authReady, setAuthReady] = useState(false);
   const [userId, setUserId] = useState('');
   const [userName, setUserName] = useState('');
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
   const [contactEntries, setContactEntries] = useState<Omit<Contact, 'status'>[]>([]);
   const [acceptedBy, setAcceptedBy] = useState<Record<string, boolean>>({});
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
@@ -186,6 +196,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUserId(user?.uid ?? '');
       setUserName(user ? clip(user.displayName || 'User', 60) : '');
+      setEmailVerified(!!user?.emailVerified);
+      setPhoneVerified(!!user?.phoneNumber);
       setAuthReady(true);
       if (!user) {
         setContactEntries([]);
@@ -225,12 +237,26 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('language', lang);
   }, []);
 
+  const refreshAuthUser = useCallback(async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    await user.reload();
+    // New ID token so the server also sees the verified email and phone.
+    await user.getIdToken(true).catch(() => {});
+    setEmailVerified(!!auth.currentUser?.emailVerified);
+    setPhoneVerified(!!auth.currentUser?.phoneNumber);
+  }, []);
+  const needsVerification = !!userId && !(emailVerified && phoneVerified);
+
   // --- Route guard. ---
   useEffect(() => {
-    if (authReady && !userId && !PUBLIC_PATHS.includes(pathname)) {
+    if (!authReady) return;
+    if (!userId && !PUBLIC_PATHS.includes(pathname)) {
       router.replace('/login');
+    } else if (needsVerification && !VERIFY_PATHS.includes(pathname)) {
+      router.replace('/verify');
     }
-  }, [authReady, userId, pathname, router]);
+  }, [authReady, userId, needsVerification, pathname, router]);
 
   // --- Per-user data listeners (cleaned up on logout / user change). ---
   useEffect(() => {
@@ -598,6 +624,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <AppContext.Provider value={{
       authReady, userId, userName,
+      needsVerification, emailVerified, phoneVerified, refreshAuthUser,
       contacts, addContact, removeContact,
       contactRequests, acceptContactRequest, declineContactRequest,
       protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,

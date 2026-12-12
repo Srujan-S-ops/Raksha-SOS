@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { holdSOS, link, signUp } from './helpers';
+import { holdSOS, link, signUp, startSignUp, verifyPhone } from './helpers';
 
 // Screenshot tour of the main screens, for design review. Off unless SHOTS_DIR is set:
 //   SHOTS_DIR=/some/folder npm run test:e2e -- tour
@@ -16,6 +16,14 @@ test('screen tour', async ({ browser }) => {
     await p.goto(path); await p.waitForTimeout(600); await shot(p, name);
   }
   await anon.close();
+
+  const dia = await startSignUp(browser, 'Dia');
+  await dia.page.waitForTimeout(600); await shot(dia.page, '19-verify-phone');
+  await dia.page.getByRole('button', { name: 'Send code by SMS' }).click();
+  await dia.page.locator('#code').waitFor(); await shot(dia.page, '20-verify-code');
+  await verifyPhone(dia.page, dia.phone);
+  await shot(dia.page, '21-verify-email');
+  await dia.context.close();
 
   const asha = await signUp(browser, 'Asha');
   const bina = await signUp(browser, 'Bina');

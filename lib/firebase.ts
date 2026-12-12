@@ -29,6 +29,8 @@ export const auth = getAuth(app);
 if (useEmulators && !(globalThis as { __rakshaEmu?: boolean }).__rakshaEmu) {
   (globalThis as { __rakshaEmu?: boolean }).__rakshaEmu = true;
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  // The emulator never sends real SMS; skip reCAPTCHA so tests can confirm phone numbers.
+  auth.settings.appVerificationDisabledForTesting = true;
   connectDatabaseEmulator(db, '127.0.0.1', 9000);
 }
 export const storage = getStorage(app);

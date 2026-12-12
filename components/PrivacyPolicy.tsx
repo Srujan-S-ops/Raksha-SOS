@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
 
       <Section title="What we collect and why">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li><b>Account:</b> your name, email address and password (the password is handled by Google Firebase Authentication; we never see it). Used to sign you in and show your name to your contacts.</li>
+          <li><b>Account:</b> your name, email address, mobile number and password (the password is handled by Google Firebase Authentication; we never see it). Used to sign you in and show your name to your contacts. Your email and mobile number are verified when you sign up (a link by email, a code by SMS) so alerts can be trusted to come from a real person; your mobile number is stored in Firebase Authentication and is not shown to other users.</li>
           <li><b>Trusted contacts:</b> the names and phone numbers you enter for your contacts, and which accounts have accepted you. Used to deliver your alerts and let you call them.</li>
           <li><b>Location:</b> your precise location, only while an alert or safe walk is active, or when you open the safe-places map. Sent only to your accepted contacts. We do not track you in the background.</li>
           <li><b>Evidence clips:</b> during a red SOS, a short camera and microphone recording, stored in your private folder and shared only with your accepted contacts.</li>
@@ -43,7 +43,7 @@ export default function PrivacyPolicy() {
 
       <Section title="Who else handles your data">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li><b>Google Firebase</b> (Authentication, Realtime Database, Storage, Cloud Functions and Cloud Messaging) stores and transmits your data for us, and delivers alert notifications to your contacts&apos; phones. A notification shows the contact&apos;s name as you saved it, never your location. Data is stored on Google servers, including in Singapore.</li>
+          <li><b>Google Firebase</b> (Authentication, including sending the sign-up SMS code, Realtime Database, Storage, Cloud Functions and Cloud Messaging) stores and transmits your data for us, and delivers alert notifications to your contacts&apos; phones. A notification shows the contact&apos;s name as you saved it, never your location. Data is stored on Google servers, including in Singapore.</li>
           <li><b>OpenStreetMap</b> and <b>Overpass API</b> receive the map area you view (and so your approximate location and IP address) to draw maps and find nearby police stations and hospitals.</li>
           <li><b>Google Maps</b> opens only when you tap a navigation or place link.</li>
           <li><b>Google speech recognition</b> may process microphone audio, only if you turn on voice detection and your browser supports it.</li>

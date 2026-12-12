@@ -13,13 +13,13 @@ const TABS = [
 ];
 
 // Full-screen experiences where a tab bar would get in the way.
-const HIDDEN_ON = ['/login', '/signup', '/fake-call'];
+const HIDDEN_ON = ['/login', '/signup', '/verify', '/fake-call'];
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { userId, contactRequests } = useAppStore();
+  const { userId, contactRequests, needsVerification } = useAppStore();
 
-  if (!userId || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
+  if (!userId || needsVerification || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
   const active = TABS.findIndex(t => t.match(pathname));
 
   return (

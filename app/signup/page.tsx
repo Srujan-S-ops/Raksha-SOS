@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { ref, set, serverTimestamp } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
-import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
+import { friendlyAuthError, passwordProblem, indianMobile, PENDING_PHONE_KEY } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import Link from 'next/link';
 import { LEGAL } from '@/lib/legal';
@@ -13,6 +13,7 @@ import { LEGAL } from '@/lib/legal';
 export default function SignUp() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,6 +35,12 @@ export default function SignUp() {
       setLoading(false);
       return;
     }
+    const mobile = indianMobile(phone);
+    if (!mobile) {
+      setError('Enter a valid 10-digit Indian mobile number.');
+      setLoading(false);
+      return;
+    }
     const pwIssue = passwordProblem(password);
     if (pwIssue) {
       setError(pwIssue);
@@ -48,8 +55,10 @@ export default function SignUp() {
       await set(ref(db, `users/${user.uid}/profile`), { name: cleanName });
       // Record of consent (age + terms version + server time), required by the DPDP Act.
       await set(ref(db, `users/${user.uid}/consent`), { terms: LEGAL.termsVersion, adult: true, acceptedAt: serverTimestamp() });
-      sendEmailVerification(user).catch(() => { /* non-blocking */ });
-      router.replace('/');
+      sendEmailVerification(user).catch(() => { /* can be resent from /verify */ });
+      // The number is confirmed by SMS on the next screen.
+      try { sessionStorage.setItem(PENDING_PHONE_KEY, mobile); } catch { /* storage blocked: typed again there */ }
+      router.replace('/verify');
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -100,6 +109,26 @@ export default function SignUp() {
               className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
               placeholder="you@example.com"
             />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="phone" className="text-sm font-medium text-secondary">Mobile number</label>
+            <div className="flex items-center gap-2">
+              <span className="field rounded-2xl px-3.5 py-3.5 text-[16px] text-secondary">+91</span>
+              <input
+                id="phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={14}
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+                placeholder="98765 43210"
+              />
+            </div>
+            <p className="text-xs text-tertiary">We&apos;ll send a code by SMS to confirm it.</p>
           </div>
 
           <div className="space-y-2">

@@ -39,7 +39,7 @@ export default function DeleteAccountPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">What is deleted</h2>
           <ul className="list-disc pl-5 space-y-1 text-secondary">
-            <li>Your login (email address and password)</li>
+            <li>Your login (email address, verified mobile number and password)</li>
             <li>Your profile: name and phone number</li>
             <li>Your trusted contacts, contact requests and the permissions between you and other users</li>
             <li>Alerts, live locations and messages in your inbox</li>
