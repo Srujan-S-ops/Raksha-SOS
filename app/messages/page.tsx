@@ -1,7 +1,7 @@
 "use client";
 import { PageHeader } from '@/components/ui';
 import React from 'react';
-import { useAppStore } from '@/lib/Store';
+import { useAppStore, INBOX_LIMIT } from '@/lib/Store';
 import { Inbox, MessageSquareWarning, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
 export default function MessagesPage() {
@@ -61,6 +61,9 @@ export default function MessagesPage() {
               </div>
             </div>
           ))}
+          {inbox.length >= INBOX_LIMIT && (
+            <p className="text-xs text-slate-500 text-center">Showing your latest {INBOX_LIMIT} messages.</p>
+          )}
         </div>
       )}
       </div>

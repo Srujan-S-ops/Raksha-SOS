@@ -8,7 +8,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 
 ## Must do before a public (commercial) launch
 - [ ] **Push notifications.** Today an alert reaches a contact only while their app is open. Add Firebase Cloud Messaging: Blaze plan, a Cloud Function on new alerts, and `@capacitor/push-notifications`. This is the core promise of a safety app.
-- [ ] **Hosting plan.** Vercel's free Hobby plan is for non-commercial use only. Move the website to Firebase Hosting (free, allows commercial use) or pay for Vercel Pro.
+- [x] **Hosting.** The website now runs on Firebase Hosting at https://safety-for-women-762c5.web.app (free, commercial use allowed). Deploy with `firebase deploy --only hosting`. Remove the Vercel project when you're ready; Vercel's free plan is non-commercial.
 - [ ] **Firebase console:**
   - Restrict the web API key to the Firebase APIs (Google Cloud → APIs & Services → Credentials).
   - Turn on App Check with Play Integrity.
@@ -29,8 +29,8 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
   - 1024×500 feature graphic.
   - At least 2 phone screenshots.
 - [ ] App content:
-  - Privacy policy URL: `https://<your-site>/privacy`.
-  - Account deletion URL: `https://<your-site>/privacy#policy`, which covers in-app deletion and deletion by email.
+  - Privacy policy URL: `https://safety-for-women-762c5.web.app/privacy`.
+  - Account deletion URL: `https://safety-for-women-762c5.web.app/privacy#policy`, which covers in-app deletion and deletion by email.
   - Data safety form. Data collected: name, email, contacts' names and phone numbers, precise location, audio and video, messages. Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
   - Content rating questionnaire.
   - Target audience: 18+.
@@ -48,3 +48,4 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - Signing keys git-ignored.
 - AI function capped at 2 instances.
 - 21 database-rules tests (`npm run test:rules`).
+- Cost guards: the inbox downloads only the latest 50 messages, and incoming alerts only the last 12 hours (indexed queries).

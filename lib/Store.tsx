@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
-import { ref, onValue, set, update, remove, serverTimestamp } from 'firebase/database';
+import { ref, onValue, set, update, remove, serverTimestamp, query, orderByChild, limitToLast, startAt } from 'firebase/database';
 import { LEGAL } from '@/lib/legal';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { checkPin, loadPins, PinResult } from '@/lib/pin';
@@ -128,6 +128,8 @@ export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
 
 /** Alerts older than this are treated as over (e.g. the sender's phone died before they could stop it). */
 export const ALERT_TTL_MS = 12 * 60 * 60 * 1000;
+/** Newest inbox messages kept in sync; older ones stay stored but are not downloaded. */
+export const INBOX_LIMIT = 50;
 const DISMISSED_KEY = 'dismissedAlerts';
 const activeAlertKey = (uid: string) => `activeAlert:${uid}`;
 
@@ -242,7 +244,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setContactEntries(list);
     }));
 
-    unsubs.push(onValue(ref(db, `users/${userId}/messages`), (snap) => {
+    // Only the newest messages are downloaded, so the inbox can't grow the database bill without limit.
+    unsubs.push(onValue(query(ref(db, `users/${userId}/messages`), orderByChild('timestamp'), limitToLast(INBOX_LIMIT)), (snap) => {
       setInbox(snap.exists() ? (Object.values(snap.val()) as AppMessage[]) : []);
     }));
 
@@ -265,7 +268,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setBlockedPeople(Object.entries(val).map(([uid, b]) => ({ uid, name: b.name })));
     }));
 
-    unsubs.push(onValue(ref(db, `users/${userId}/incomingAlerts`), (snap) => {
+    // Only alerts from the last ALERT_TTL_MS are downloaded; older ones are ignored anyway.
+    const alertCutoff = Date.now() - ALERT_TTL_MS;
+    unsubs.push(onValue(query(ref(db, `users/${userId}/incomingAlerts`), orderByChild('timestamp'), startAt(alertCutoff)), (snap) => {
       const all = snap.exists() ? (Object.values(snap.val()) as AlertEvent[]) : [];
       const cutoff = Date.now() - ALERT_TTL_MS;
       const active = all

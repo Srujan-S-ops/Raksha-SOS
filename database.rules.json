@@ -51,6 +51,9 @@
           }
         },
         "incomingAlerts": {
+          ".indexOn": [
+            "timestamp"
+          ],
           "$alertId": {
             ".write": "auth != null && (auth.uid === $uid ? !newData.exists() || (data.exists() && newData.child('fromUser').val() === data.child('fromUser').val()) : (root.child('links').child($uid).child(auth.uid).exists() && (!data.exists() || data.child('fromUser').val() === auth.uid) && (!newData.exists() || newData.child('fromUser').val() === auth.uid)))",
             ".validate": "newData.hasChildren(['alertId', 'fromUser', 'senderName', 'timestamp', 'status', 'level']) && newData.child('alertId').val() === $alertId",
@@ -96,6 +99,9 @@
           }
         },
         "messages": {
+          ".indexOn": [
+            "timestamp"
+          ],
           "$msgId": {
             ".write": "auth != null && (auth.uid === $uid ? !newData.exists() : (root.child('links').child($uid).child(auth.uid).exists() && !data.exists() && newData.child('senderId').val() === auth.uid))",
             ".validate": "newData.hasChildren(['id', 'senderId', 'senderName', 'text', 'timestamp', 'type']) && newData.child('id').val() === $msgId",
