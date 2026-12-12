@@ -66,7 +66,7 @@ export default function FakeCallPage() {
         </p>
         <button 
           onClick={triggerCall}
-          className="bg-cyan-500 hover:bg-cyan-400 text-black font-black py-5 px-12 rounded-full text-lg shadow-[0_0_30px_rgba(6,182,212,0.4)] active:scale-95 transition-all w-full max-w-xs"
+          className="bg-cyan-500 hover:bg-cyan-400 text-black font-black py-5 px-12 rounded-full text-lg shadow-[0_0_30px_rgba(6,182,212,0.4)] active:scale-95 transition w-full max-w-xs"
         >
           TRIGGER FAKE CALL
         </button>

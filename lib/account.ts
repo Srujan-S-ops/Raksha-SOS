@@ -9,6 +9,8 @@ import { auth, db, storage } from '@/lib/firebase';
  * evidence clips, and device-local data. Requires the current password.
  */
 export async function deleteAccount(password: string): Promise<void> {
+  // Right after the app opens, Firebase may still be restoring the sign-in.
+  await auth.authStateReady();
   const user = auth.currentUser;
   if (!user?.email) throw new Error('Not signed in.');
 

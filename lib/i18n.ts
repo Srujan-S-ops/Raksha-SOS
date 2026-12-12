@@ -3,7 +3,7 @@ export type AppLanguage = 'en' | 'hi' | 'bn' | 'te' | 'mr' | 'ta' | 'kn';
 export const translations = {
   en: {
     appTitle: 'Raksha',
-    staySafe: 'Stay Safe',
+    staySafe: 'Stay safe',
     logout: 'Logout',
     cautionAlert: 'Caution Alert',
     logUneasyFeeling: 'Log Uneasy Feeling',

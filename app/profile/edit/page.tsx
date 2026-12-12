@@ -18,6 +18,13 @@ export default function EditProfilePage() {
 
   // Name
   const [name, setName] = useState(userName);
+  // The saved name can arrive after this screen opens (sign-in still loading): fill it in
+  // unless the person has already started typing.
+  const [seenName, setSeenName] = useState(userName);
+  if (userName !== seenName) {
+    setSeenName(userName);
+    if (name === seenName) setName(userName);
+  }
   const [nameMsg, setNameMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [savingName, setSavingName] = useState(false);
 
@@ -45,6 +52,7 @@ export default function EditProfilePage() {
       router.replace('/login');
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
+      console.warn('Account deletion failed:', code || err);
       setDeleteMsg(code === 'auth/invalid-credential' || code === 'auth/wrong-password'
         ? 'Your password is incorrect.'
         : 'Could not delete your account. Check your connection and try again.');

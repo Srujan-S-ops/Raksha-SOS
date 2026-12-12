@@ -121,7 +121,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
-const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms'];
+const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account'];
 
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
@@ -257,6 +257,13 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     unsubs.push(onValue(ref(db, `links/${userId}`), (snap) => {
       const val = (snap.val() || {}) as Record<string, { name: string; acceptedAt: number }>;
       setProtectedPeople(Object.entries(val).map(([uid, l]) => ({ uid, name: l.name, acceptedAt: l.acceptedAt })));
+    }));
+
+    // The saved profile name is the source of truth: right after sign-up, Firebase Auth's
+    // displayName can still be empty, which would label this user "User" to their contacts.
+    unsubs.push(onValue(ref(db, `users/${userId}/profile/name`), (snap) => {
+      const saved = snap.val();
+      if (typeof saved === 'string' && saved.trim()) setUserName(clip(saved, 60));
     }));
 
     unsubs.push(onValue(ref(db, `users/${userId}/consent`), (snap) => {
@@ -576,7 +583,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     signOut(auth);
   }, []);
 
-  const visibleIncomingAlert = incomingAlert && !dismissedAlertIds.has(incomingAlert.alertId) ? incomingAlert : null;
+  // Show senders by the name *this* user saved when accepting them (links/{me}/{sender}/name, which only
+  // this user can write), never the name inside the payload: a contact could otherwise put any name,
+  // e.g. "Mom", on an SOS alert or message.
+  const trustedName = (uid: string | undefined, claimed: string | undefined) =>
+    protectedPeople.find(p => p.uid === uid)?.name || claimed || 'Unknown contact';
+  const shownAlert = incomingAlert && !dismissedAlertIds.has(incomingAlert.alertId) ? incomingAlert : null;
+  const visibleIncomingAlert = shownAlert ? { ...shownAlert, senderName: trustedName(shownAlert.fromUser, shownAlert.senderName) } : null;
+  const shownInbox = inbox.map(m => (m.senderId && m.senderId !== userId ? { ...m, senderName: trustedName(m.senderId, m.senderName) } : m));
 
   return (
     <AppContext.Provider value={{
@@ -589,7 +603,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       needsConsent, acceptConsent,
       pinConfigured, refreshPinState, verifyPin, enterDuress,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
-      updateLocation, logout, updateName, inbox, sendAppMessage,
+      updateLocation, logout, updateName, inbox: shownInbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,
       settings, updateSettings, disguiseActive, setDisguiseActive,
     }}>

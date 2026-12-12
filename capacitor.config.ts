@@ -10,6 +10,11 @@ const config: CapacitorConfig = {
     // webContentsDebuggingEnabled is left at Capacitor's default: on for debug
     // builds, off for release builds, so a released APK cannot be inspected.
   },
+  plugins: {
+    // Edge-to-edge: Capacitor passes the status/navigation bar sizes to CSS as --safe-area-inset-*.
+    // DARK = light icons, for the app's dark background.
+    SystemBars: { insetsHandling: 'css', style: 'DARK' },
+  },
 };
 
 export default config;

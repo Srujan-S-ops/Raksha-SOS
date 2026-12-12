@@ -1,21 +1,42 @@
 "use client";
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/Store';
 import { useSensors } from '@/hooks/useSensors';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
 import ConsentGate from '@/components/ConsentGate';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 
 /** Alerts and hands-free triggers that must work on every screen, not just Home. */
 export default function GlobalAlerts() {
   const { userId } = useAppStore();
+  const router = useRouter();
+  // In the Android app, Capacitor answers every address without a file extension with
+  // index.html. If the WebView ever reloads on another screen (e.g. after Android restarts it),
+  // the home page would show under that address; fetch the real screen for the address instead.
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() && window.location.pathname !== '/') router.refresh();
+  }, [router]);
   useSensors();
   // iOS Safari only applies :active (our press feedback) once a touch listener exists.
   useEffect(() => {
     const noop = () => {};
     document.addEventListener('touchstart', noop, { passive: true });
     return () => document.removeEventListener('touchstart', noop);
+  }, []);
+  // Android back button: go back a screen; on the first screen, send the app to the background
+  // instead of closing it, so an alert in progress (and its location sharing) keeps running.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const handle = App.addListener('backButton', ({ canGoBack }) => {
+      const root = ['/', '/login'].includes(window.location.pathname.replace(/\.html$|\/$/, '') || '/');
+      if (canGoBack && !root) window.history.back();
+      else App.minimizeApp();
+    });
+    return () => { handle.then(h => h.remove()); };
   }, []);
   if (!userId) return null;
   return (

@@ -53,3 +53,7 @@ database-debug.log
 *.jks
 *.keystore
 android/keystore.properties
+
+# Playwright
+/test-results/
+/playwright-report/

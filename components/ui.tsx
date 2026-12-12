@@ -44,7 +44,7 @@ export function Card({ children, className = '' }: { children: React.ReactNode; 
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2 px-1">{children}</h2>;
+  return <h2 className="text-sm font-semibold text-slate-400 mb-2 px-1">{children}</h2>;
 }
 
 /** Tappable list row with icon, label, optional description and chevron. */

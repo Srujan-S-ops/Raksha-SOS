@@ -67,7 +67,7 @@ export default function ContactsPage() {
       {/* Incoming requests */}
       {contactRequests.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3">Requests for you</h2>
+          <h2 className="text-slate-300 text-sm font-semibold mb-3">Requests for you</h2>
           <div className="flex flex-col gap-3">
             {contactRequests.map(r => (
               <div key={r.fromUid} className="bg-slate-900 border border-amber-500/40 p-4 rounded-2xl">
@@ -105,7 +105,7 @@ export default function ContactsPage() {
       <section className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8 text-center">
         <p className="text-slate-400 text-sm font-medium mb-2">Your Safety ID</p>
         <code className="block bg-slate-950 px-4 py-3 rounded-xl border border-slate-800 text-rose-400 font-mono text-sm break-all select-all mb-3">
-          {userId || 'Loading...'}
+          {userId || 'Loading…'}
         </code>
         <button
           onClick={handleCopyId}
@@ -167,17 +167,17 @@ export default function ContactsPage() {
           />
           <button
             type="submit"
-            disabled={busy || !name.trim() || !friendId.trim()}
+            disabled={busy || !userId || !name.trim() || !friendId.trim()}
             className="bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3 mt-1 rounded-xl transition"
           >
-            {busy ? 'Sending...' : 'Send request'}
+            {busy ? 'Sending…' : 'Send request'}
           </button>
         </div>
       </form>
 
       {/* My contacts */}
       <section className="mb-8">
-        <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3">
+        <h2 className="text-slate-300 text-sm font-semibold mb-3">
           Who gets my alerts ({contacts.length})
         </h2>
         {contacts.length === 0 ? (
@@ -212,7 +212,7 @@ export default function ContactsPage() {
 
       {/* People I protect */}
       <section>
-        <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3 flex items-center gap-2">
+        <h2 className="text-slate-300 text-sm font-semibold mb-3 flex items-center gap-2">
           <HeartHandshake className="w-4 h-4" /> People I watch over ({protectedPeople.length})
         </h2>
         {protectedPeople.length === 0 ? (
@@ -245,7 +245,7 @@ export default function ContactsPage() {
 
       {blockedPeople.length > 0 && (
         <section>
-          <h2 className="text-slate-400 uppercase text-xs font-bold tracking-wider mb-3 flex items-center gap-2">
+          <h2 className="text-slate-300 text-sm font-semibold mb-3 flex items-center gap-2">
             <Ban className="w-4 h-4" /> Blocked ({blockedPeople.length})
           </h2>
           <div className="flex flex-col gap-3">

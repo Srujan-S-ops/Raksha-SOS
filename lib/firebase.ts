@@ -1,7 +1,7 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getDatabase } from 'firebase/database';
-import { getAuth } from 'firebase/auth';
-import { getStorage } from 'firebase/storage';
+import { getDatabase, connectDatabaseEmulator } from 'firebase/database';
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import { getStorage, connectStorageEmulator } from 'firebase/storage';
 import { getFunctions } from 'firebase/functions';
 
 // This web config is public by design: it only identifies the Firebase project.
@@ -21,8 +21,21 @@ const firebaseConfig = {
 // Must match the region the Cloud Functions are deployed to (functions/index.js).
 export const FUNCTIONS_REGION = 'asia-south1';
 
-export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+// End-to-end tests only (npm run test:e2e): talk to the local Firebase emulators with a fake
+// "demo-" project, so tests never touch real users. Release builds never set this flag.
+const useEmulators = process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === '1';
+const config = useEmulators
+  ? { ...firebaseConfig, projectId: 'demo-raksha', storageBucket: 'demo-raksha.appspot.com', databaseURL: 'https://demo-raksha-default-rtdb.firebaseio.com' }
+  : firebaseConfig;
+
+export const app = getApps().length === 0 ? initializeApp(config) : getApps()[0];
 export const db = getDatabase(app);
 export const auth = getAuth(app);
+if (useEmulators && !(globalThis as { __rakshaEmu?: boolean }).__rakshaEmu) {
+  (globalThis as { __rakshaEmu?: boolean }).__rakshaEmu = true;
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectDatabaseEmulator(db, '127.0.0.1', 9000);
+}
 export const storage = getStorage(app);
 export const functions = getFunctions(app, FUNCTIONS_REGION);
+if (useEmulators) connectStorageEmulator(storage, '127.0.0.1', 9199);

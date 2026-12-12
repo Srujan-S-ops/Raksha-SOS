@@ -43,11 +43,12 @@
 }
 
 /* Phone notch / gesture-bar spacing */
+/* In the Android app, Capacitor injects --safe-area-inset-* (env() is wrong in some WebViews). */
 @utility pb-safe {
-  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  padding-bottom: max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem);
 }
 @utility pt-safe {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top));
 }
 
 @keyframes siren {

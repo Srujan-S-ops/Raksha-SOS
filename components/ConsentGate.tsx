@@ -20,7 +20,7 @@ export default function ConsentGate() {
   const [error, setError] = useState('');
 
   // Signup writes consent itself; the legal pages must stay readable.
-  if (!needsConsent || ['/signup', '/terms', '/privacy'].includes(pathname)) return null;
+  if (!needsConsent || ['/signup', '/terms', '/privacy', '/delete-account'].includes(pathname)) return null;
 
   const accept = async () => {
     setSaving(true);

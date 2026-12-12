@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the app's slate-950 background so the system bars blend in. -->
+    <color name="colorPrimary">#020617</color>
+    <color name="colorPrimaryDark">#020617</color>
+    <color name="colorAccent">#E11D48</color>
+    <color name="appBackground">#020617</color>
+</resources>

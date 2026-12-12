@@ -102,7 +102,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
         <div className="absolute inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center text-white">
           <div className="animate-pulse flex flex-col items-center">
             <Shield className="w-12 h-12 mb-4 text-indigo-400" />
-            <p className="font-bold tracking-widest uppercase text-center px-4">Radar Scanning 2km Radius...</p>
+            <p className="font-semibold text-center px-4">Finding safe places within 2&nbsp;km…</p>
           </div>
         </div>
       )}
@@ -139,7 +139,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
           >
             <Popup className="text-black">
               <div className="font-bold text-sm mb-1">{place.name}</div>
-              <div className="text-[10px] uppercase text-slate-500 font-bold tracking-widest">
+              <div className="text-xs text-slate-500 font-medium">
                 {place.friendlyName}
               </div>
             </Popup>

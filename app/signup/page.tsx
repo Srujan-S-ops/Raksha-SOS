@@ -74,7 +74,7 @@ export default function SignUp() {
 
         <form onSubmit={handleSignUp} className="space-y-5">
           <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-slate-300">Full Name</label>
+            <label htmlFor="name" className="text-sm font-medium text-slate-300">Full name</label>
             <input
               id="name"
               type="text"
@@ -83,13 +83,13 @@ export default function SignUp() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
               placeholder="Jane Doe"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
+            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
             <input
               id="email"
               type="email"
@@ -97,7 +97,7 @@ export default function SignUp() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -111,7 +111,7 @@ export default function SignUp() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
               placeholder="••••••••"
               minLength={8}
             />
@@ -136,9 +136,9 @@ export default function SignUp() {
           <button
             type="submit"
             disabled={loading || !agreed}
-            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-all"
+            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition"
           >
-            {loading ? 'Creating...' : 'Create Account'}
+            {loading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
@@ -150,7 +150,7 @@ export default function SignUp() {
         <p className="text-center text-slate-400">
           Already have an account?{' '}
           <Link href="/login" className="text-rose-400 font-semibold hover:underline">
-            Sign In
+            Sign in
           </Link>
         </p>
       </div>

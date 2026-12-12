@@ -49,7 +49,7 @@ export default function DefenseVideosPage() {
             <div className="p-4 flex justify-between items-start">
               <div>
                 <h3 className="text-white font-bold text-base leading-tight mb-1">{vid.title}</h3>
-                <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">{vid.creator}</p>
+                <p className="text-slate-500 text-xs font-medium">{vid.creator}</p>
               </div>
             </div>
           </div>

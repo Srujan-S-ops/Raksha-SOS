@@ -70,7 +70,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
+            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
             <input
               id="email"
               type="email"
@@ -78,7 +78,7 @@ export default function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -92,7 +92,7 @@ export default function Login() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
               placeholder="••••••••"
             />
           </div>
@@ -104,12 +104,12 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+            className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition flex items-center justify-center gap-2"
           >
-            {loading ? 'Signing In...' : (
+            {loading ? 'Signing in…' : (
               <>
                 <LogIn className="w-5 h-5" />
-                Sign In
+                Sign in
               </>
             )}
           </button>
@@ -118,7 +118,7 @@ export default function Login() {
         <p className="text-center text-slate-400">
           Don&apos;t have an account?{' '}
           <Link href="/signup" className="text-rose-400 font-semibold hover:underline">
-            Sign Up
+            Sign up
           </Link>
         </p>
       </div>
