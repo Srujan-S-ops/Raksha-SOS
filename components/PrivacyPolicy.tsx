@@ -43,7 +43,7 @@ export default function PrivacyPolicy() {
 
       <Section title="Who else handles your data">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li><b>Google Firebase</b> (Authentication, including sending the sign-up SMS code, Realtime Database, Storage, Cloud Functions and Cloud Messaging) stores and transmits your data for us, and delivers alert notifications to your contacts&apos; phones. A notification shows the contact&apos;s name as you saved it, never your location. Data is stored on Google servers, including in Singapore.</li>
+          <li><b>Google Firebase</b> (Authentication, including sending the sign-up SMS code, Realtime Database, Storage, Cloud Functions and Cloud Messaging) stores and transmits your data for us, and delivers alert notifications to your contacts&apos; phones. A notification shows the contact&apos;s name as you saved it, never your location. Data is stored on Google servers, including in Singapore. Before sending the SMS code, Google checks that the request comes from the genuine Raksha app (Google Play Integrity) or a real browser (reCAPTCHA); this check may use information about your device or browser.</li>
           <li><b>OpenStreetMap</b> and <b>Overpass API</b> receive the map area you view (and so your approximate location and IP address) to draw maps and find nearby police stations and hospitals.</li>
           <li><b>Google Maps</b> opens only when you tap a navigation or place link.</li>
           <li><b>Google speech recognition</b> may process microphone audio, only if you turn on voice detection and your browser supports it.</li>

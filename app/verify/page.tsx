@@ -9,6 +9,7 @@ import { friendlyAuthError, indianMobile, PENDING_PHONE_KEY } from '@/lib/authEr
 import { startPhoneVerification, type PhoneVerification } from '@/lib/phoneVerify';
 import { Button, Card, Notice, inputCls } from '@/components/ui';
 import RakshaLogo from '@/components/RakshaLogo';
+import DeleteAccountForm from '@/components/DeleteAccountForm';
 
 const RESEND_SECONDS = 30;
 
@@ -207,7 +208,7 @@ export default function VerifyPage() {
                   <label htmlFor="phone" className="sr-only">Mobile number</label>
                   <div className="flex items-center gap-2">
                     <span className="field rounded-xl px-3 py-3 text-[16px] text-secondary">+91</span>
-                    <input id="phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14}
+                    <input id="phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={16}
                       placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value)}
                       className={inputCls} required />
                   </div>
@@ -261,10 +262,13 @@ export default function VerifyPage() {
           )}
         </Card>
 
-        <p className="text-center text-[14px] text-tertiary">
-          Wrong account?{' '}
-          <button type="button" onClick={() => logout()} className="underline underline-offset-2 text-secondary">Sign out</button>
-        </p>
+        <div className="text-center text-[14px] text-tertiary space-y-3">
+          <p>
+            Wrong account?{' '}
+            <button type="button" onClick={() => logout()} className="underline underline-offset-2 text-secondary">Sign out</button>
+          </p>
+          <DeleteAccountForm compact />
+        </div>
       </div>
     </div>
   );

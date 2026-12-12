@@ -120,7 +120,7 @@ export default function SignUp() {
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
-                maxLength={14}
+                maxLength={16}
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -128,7 +128,7 @@ export default function SignUp() {
                 placeholder="98765 43210"
               />
             </div>
-            <p className="text-xs text-tertiary">We&apos;ll send a code by SMS to confirm it.</p>
+            <p className="text-xs text-tertiary">We&apos;ll send a code by SMS to confirm it. Your number is never shown to other users.</p>
           </div>
 
           <div className="space-y-2">

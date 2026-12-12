@@ -32,7 +32,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - [ ] App content:
   - Privacy policy URL: `https://safety-for-women-762c5.web.app/privacy`.
   - Account deletion URL: `https://safety-for-women-762c5.web.app/delete-account`, which covers in-app deletion and deletion by email.
-  - Data safety form. Data collected: name, email, contacts' names and phone numbers, precise location, audio and video, messages, and device or other IDs (the push notification token). Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
+  - Data safety form. Data collected: name, email, **your own mobile number** (Personal info → Phone number; purposes: account management, fraud prevention and security; required), contacts' names and phone numbers, precise location, audio and video, messages, and device or other IDs (the push notification token). Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
   - Content rating questionnaire.
   - Target audience: 18+.
   - Ads: none.

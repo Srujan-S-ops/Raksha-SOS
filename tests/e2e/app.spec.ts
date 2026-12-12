@@ -83,6 +83,131 @@ test.describe('signup', () => {
   });
 });
 
+test.describe('phone and email verification', () => {
+  test('accepts the number written with +91, spaces or a leading 0', async ({ browser }) => {
+    const p = mobile();
+    const a = await startSignUp(browser, 'Gita', `+91 ${p.slice(0, 5)} ${p.slice(5)}`);
+    await verifyPhone(a.page, p); // the code goes to +91 and the same 10 digits
+    await a.context.close();
+    const q = mobile();
+    const b = await startSignUp(browser, 'Hema', `0${q}`);
+    await verifyPhone(b.page, q);
+    await b.context.close();
+  });
+
+  for (const bad of ['5123456789', '98765', '98765432101', 'abcdefghij']) {
+    test(`sign-up rejects "${bad}"`, async ({ page }) => {
+      await page.goto('/signup');
+      await page.locator('#name').fill('Bad');
+      await page.locator('#email').fill(`bad.${Date.now()}@example.test`);
+      await page.locator('#phone').fill(bad);
+      await page.locator('#password').fill(PASSWORD);
+      await page.locator('#agree').check();
+      await page.locator('button[type="submit"]').click();
+      await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
+      await expect(page).toHaveURL(/\/signup/);
+    });
+  }
+
+  test('a wrong SMS code is refused, the right one works', async ({ browser }) => {
+    const a = await startSignUp(browser, 'Isha');
+    await a.page.getByRole('button', { name: 'Send code by SMS' }).click();
+    await a.page.locator('#code').fill('000000');
+    await a.page.getByRole('button', { name: 'Verify number' }).click();
+    await expect(a.page.getByText('That code is not right. Check the SMS and try again.')).toBeVisible();
+    await a.page.locator('#code').fill('12');
+    await expect(a.page.getByRole('button', { name: 'Verify number' })).toBeDisabled(); // needs all 6 digits
+    await verifyPhone(a.page, a.phone);
+    await a.context.close();
+  });
+
+  test('"Change" goes back to the number, which can then be corrected', async ({ browser }) => {
+    const a = await startSignUp(browser, 'Jaya');
+    await a.page.getByRole('button', { name: 'Send code by SMS' }).click();
+    await a.page.getByRole('button', { name: 'Change' }).click();
+    const other = mobile();
+    await a.page.locator('#phone').fill(other);
+    await verifyPhone(a.page, other);
+    await a.context.close();
+  });
+
+  test('an unverified account that signs in again is sent back to /verify', async ({ browser, page }) => {
+    const a = await startSignUp(browser, 'Kavya');
+    await a.context.close();
+    await page.goto('/login');
+    await page.locator('#email').fill(a.email);
+    await page.locator('#password').fill(PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await page.waitForURL(/\/verify/);
+    await page.goto('/messages');
+    await expect(page).toHaveURL(/\/verify/);
+  });
+
+  test('/verify sends signed-out users to login and verified users home', async ({ browser, page }) => {
+    await page.goto('/verify');
+    await page.waitForURL(/\/login/);
+    const a = await signUp(browser, 'Lata');
+    await a.page.goto('/verify');
+    await a.page.waitForURL(u => u.pathname === '/');
+    await a.context.close();
+  });
+
+  test('signing out from /verify works', async ({ browser }) => {
+    const a = await startSignUp(browser, 'Mira');
+    await a.page.getByRole('button', { name: 'Sign out' }).click();
+    await a.page.waitForURL(/\/login/);
+    await a.context.close();
+  });
+
+  test('an account that never verified can still delete itself in the app', async ({ browser, page }) => {
+    const a = await startSignUp(browser, 'Neha');
+    await a.page.getByRole('button', { name: 'Delete this account' }).click();
+    await a.page.locator('#del-pw').fill(PASSWORD);
+    await a.page.locator('#del-word').fill('DELETE');
+    await a.page.getByRole('button', { name: 'Permanently delete account' }).click();
+    await a.page.waitForURL(/\/login/);
+    await page.goto('/login');
+    await page.locator('#email').fill(a.email);
+    await page.locator('#password').fill(PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/login/);
+    await a.context.close();
+  });
+
+  test('a deleted account frees its number for a new account', async ({ browser }) => {
+    const a = await signUp(browser, 'Oviya');
+    await a.page.goto('/profile/edit');
+    await a.page.getByRole('button', { name: 'Delete my account' }).click();
+    await a.page.locator('#del-pw').fill(PASSWORD);
+    await a.page.locator('#del-word').fill('DELETE');
+    await a.page.getByRole('button', { name: 'Permanently delete account' }).click();
+    await a.page.waitForURL(/\/login/);
+    const b = await startSignUp(browser, 'Pooja', a.phone);
+    await verifyPhone(b.page, a.phone);
+    await a.context.close();
+    await b.context.close();
+  });
+});
+
+test.describe('legal pages describe the phone number', () => {
+  test('privacy policy says why the number is collected and who sends the SMS', async ({ page }) => {
+    await page.goto('/privacy');
+    await expect(page.getByText(/mobile number is stored in Firebase Authentication and is not shown to other users/)).toBeVisible();
+    await expect(page.getByText(/sending the sign-up SMS code/)).toBeVisible();
+    await expect(page.getByText(/Data Protection Board of India/)).toBeVisible();
+  });
+
+  test('delete-account page lists the verified number', async ({ page }) => {
+    await page.goto('/delete-account');
+    await expect(page.getByText('Your login (email address, verified mobile number and password)')).toBeVisible();
+  });
+
+  test('sign-up tells people their number stays private', async ({ page }) => {
+    await page.goto('/signup');
+    await expect(page.getByText(/never shown to other users/)).toBeVisible();
+  });
+});
+
 test.describe('alerts between two people', () => {
   test('SOS reaches an accepted contact, with the name they saved', async ({ browser }) => {
     const asha = await signUp(browser, 'Asha');
