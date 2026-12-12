@@ -30,6 +30,8 @@ export function friendlyAuthError(err: unknown): string {
       return 'That code has expired. Send a new one.';
     case 'auth/quota-exceeded':
     case 'auth/captcha-check-failed':
+    case 'auth/invalid-app-credential':
+    case 'auth/missing-app-credential':
       return 'We could not send the code right now. Please try again in a little while.';
     case 'auth/operation-not-allowed':
       return 'Phone verification is not available right now. Please try again later.';

@@ -14,6 +14,9 @@ const config: CapacitorConfig = {
     // Edge-to-edge: Capacitor passes the status/navigation bar sizes to CSS as --safe-area-inset-*.
     // DEFAULT follows the phone until the app sets the style for the chosen theme (lib/theme.ts).
     SystemBars: { insetsHandling: 'css', style: 'DEFAULT' },
+    // Native phone check (lib/phoneVerify.ts): Android sends the SMS code, but the web SDK
+    // keeps the session, so the native side never signs in.
+    FirebaseAuthentication: { skipNativeAuth: true, providers: ['phone'] },
   },
 };
 

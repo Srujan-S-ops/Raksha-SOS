@@ -1,11 +1,12 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { RecaptchaVerifier, linkWithPhoneNumber, sendEmailVerification, type ConfirmationResult } from 'firebase/auth';
+import { sendEmailVerification } from 'firebase/auth';
 import { Check, Mail, Smartphone } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { friendlyAuthError, indianMobile, PENDING_PHONE_KEY } from '@/lib/authErrors';
+import { startPhoneVerification, type PhoneVerification } from '@/lib/phoneVerify';
 import { Button, Card, Notice, inputCls } from '@/components/ui';
 import RakshaLogo from '@/components/RakshaLogo';
 
@@ -39,12 +40,12 @@ export default function VerifyPage() {
   // --- Phone ---
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+  const [confirmation, setConfirmation] = useState<PhoneVerification | null>(null);
   const [phoneBusy, setPhoneBusy] = useState(false);
   const [phoneError, setPhoneError] = useState('');
   const [smsCooldown, setSmsCooldown] = useCooldown();
-  const verifier = useRef<RecaptchaVerifier | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
+  const verification = useRef<PhoneVerification | null>(null);
 
   // --- Email ---
   const [emailBusy, setEmailBusy] = useState(false);
@@ -76,13 +77,31 @@ export default function VerifyPage() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [emailVerified, refreshAuthUser]);
 
-  useEffect(() => () => { verifier.current?.clear(); }, []);
+  useEffect(() => () => { verification.current?.dispose(); }, []);
 
-  const resetCaptcha = useCallback(() => {
-    verifier.current?.clear();
-    verifier.current = null;
-    setCaptchaKey(k => k + 1); // fresh container for the next attempt
+  const phoneFailed = useCallback((err: unknown) => {
+    const code = (err as { code?: string })?.code;
+    console.warn('Phone verification failed:', code, (err as { message?: string })?.message);
+    setPhoneError(code === 'auth/instant-verification'
+      ? 'Your phone confirmed the number without an SMS, which Raksha can\u2019t use. Tap "Send code by SMS" again.'
+      : friendlyAuthError(err));
   }, []);
+
+  const confirmWith = useCallback(async (value: string) => {
+    if (!verification.current) return;
+    setPhoneError('');
+    if (!/^\d{6}$/.test(value)) { setPhoneError('Enter the 6-digit code from the SMS.'); return; }
+    setPhoneBusy(true);
+    try {
+      await verification.current.confirm(value);
+      verification.current.dispose();
+      await refreshAuthUser();
+    } catch (err) {
+      phoneFailed(err);
+    } finally {
+      setPhoneBusy(false);
+    }
+  }, [refreshAuthUser, phoneFailed]);
 
   const sendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -93,34 +112,43 @@ export default function VerifyPage() {
     if (!digits) { setPhoneError('Enter a valid 10-digit Indian mobile number.'); return; }
     setPhoneBusy(true);
     try {
-      verifier.current ??= new RecaptchaVerifier(auth, `recaptcha-${captchaKey}`, { size: 'invisible' });
-      const result = await linkWithPhoneNumber(user, `+91${digits}`, verifier.current);
-      setConfirmation(result);
+      verification.current?.dispose();
+      verification.current = null;
+      const started = await startPhoneVerification(user, `+91${digits}`, `recaptcha-${captchaKey}`, {
+        // Android read the SMS: fill the code in and check it straight away.
+        onAutoCode: (auto) => { setCode(auto); confirmWith(auto); },
+        onError: phoneFailed,
+      });
+      verification.current = started;
+      setConfirmation(started);
       setCode('');
       setSmsCooldown(RESEND_SECONDS);
     } catch (err) {
       if ((err as { code?: string })?.code === 'auth/provider-already-linked') { await refreshAuthUser(); return; }
-      setPhoneError(friendlyAuthError(err));
-      resetCaptcha();
+      phoneFailed(err);
+      setCaptchaKey(k => k + 1); // fresh reCAPTCHA container for the next attempt (website)
     } finally {
       setPhoneBusy(false);
     }
   };
 
-  const confirmCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!confirmation) return;
+  const resendCode = async () => {
+    if (!verification.current) return;
     setPhoneError('');
-    if (!/^\d{6}$/.test(code)) { setPhoneError('Enter the 6-digit code from the SMS.'); return; }
     setPhoneBusy(true);
     try {
-      await confirmation.confirm(code);
-      await refreshAuthUser();
+      await verification.current.resend();
+      setSmsCooldown(RESEND_SECONDS);
     } catch (err) {
-      setPhoneError(friendlyAuthError(err));
+      phoneFailed(err);
     } finally {
       setPhoneBusy(false);
     }
+  };
+
+  const confirmCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    confirmWith(code);
   };
 
   const checkEmail = async () => {
@@ -189,14 +217,14 @@ export default function VerifyPage() {
                 <form onSubmit={confirmCode} className="space-y-3">
                   <p className="text-[14px] text-secondary">
                     We sent a 6-digit code to <span className="text-fg font-medium">+91 {indianMobile(phone)}</span>.{' '}
-                    <button type="button" onClick={() => { setConfirmation(null); setPhoneError(''); }} className="underline underline-offset-2 text-fg">Change</button>
+                    <button type="button" onClick={() => { verification.current?.dispose(); verification.current = null; setConfirmation(null); setPhoneError(''); }} className="underline underline-offset-2 text-fg">Change</button>
                   </p>
                   <label htmlFor="code" className="sr-only">Code from SMS</label>
                   <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                     placeholder="••••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                     className={`${inputCls} text-center text-[22px] tracking-[0.5em]`} required />
                   <Button type="submit" disabled={phoneBusy || code.length !== 6}>{phoneBusy ? 'Checking…' : 'Verify number'}</Button>
-                  <button type="button" onClick={() => sendCode()} disabled={smsCooldown > 0 || phoneBusy}
+                  <button type="button" onClick={resendCode} disabled={smsCooldown > 0 || phoneBusy}
                     className="w-full text-[14px] text-secondary disabled:opacity-50 py-1">
                     {smsCooldown > 0 ? `Resend code in ${smsCooldown}s` : 'Resend code'}
                   </button>

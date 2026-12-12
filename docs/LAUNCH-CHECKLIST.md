@@ -22,6 +22,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - [ ] Check that the name "Raksha" doesn't clash with existing Play apps or trademarks.
 - [ ] Create a Play Console developer account (US$25 one time) and complete identity verification.
 - [ ] Build: `npm run build` (never with `NEXT_PUBLIC_FIREBASE_EMULATORS`), then `npx cap sync android`. Android Studio and the Android SDK are installed. In Android Studio choose **Build → Generate Signed App Bundle** (.aab). Create an upload keystore and **back it up** (it's git-ignored). Use Play App Signing.
+- [ ] **SMS verification on release builds.** After the first upload, copy the **App signing key** SHA-1 and SHA-256 from Play Console → Test and release → App integrity, and add both in Firebase → Project settings → Raksha Android → Add fingerprint. Add your upload key's fingerprints too. Without them, the phone-number step fails on phones that installed from Play. (The debug fingerprints are already added.)
 - [ ] New personal accounts must run a **closed test with at least 12 testers for 14 days** before production.
 - [ ] Store listing:
   - Short and full description: don't claim it replaces emergency services.

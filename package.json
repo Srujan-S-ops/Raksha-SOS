@@ -11,6 +11,7 @@
     "test:e2e": "firebase emulators:exec --only auth,database,storage --project demo-raksha \"playwright test\""
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
