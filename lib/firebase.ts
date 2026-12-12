@@ -2,12 +2,10 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getDatabase, connectDatabaseEmulator } from 'firebase/database';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
-import { getFunctions } from 'firebase/functions';
 
 // This web config is public by design: it only identifies the Firebase project.
 // What actually protects user data is database.rules.json and storage.rules,
-// so never loosen those rules. Secrets (like the Gemini key) live only in
-// Cloud Functions, never in this file or in NEXT_PUBLIC_* variables.
+// so never loosen those rules. Secrets live only in Cloud Functions, never in this file or in NEXT_PUBLIC_* variables.
 const firebaseConfig = {
   apiKey: "AIzaSyC1gg7v1GxmPPc5ZECTF-Kp7oKlwQ26uUg",
   authDomain: "safety-for-women-762c5.firebaseapp.com",
@@ -17,9 +15,6 @@ const firebaseConfig = {
   appId: "1:1062576007462:web:4bae11b6b6f7c9a0b479e7",
   databaseURL: "https://safety-for-women-762c5-default-rtdb.asia-southeast1.firebasedatabase.app",
 };
-
-// Must match the region the Cloud Functions are deployed to (functions/index.js).
-export const FUNCTIONS_REGION = 'asia-south1';
 
 // End-to-end tests only (npm run test:e2e): talk to the local Firebase emulators with a fake
 // "demo-" project, so tests never touch real users. Release builds never set this flag.
@@ -37,5 +32,4 @@ if (useEmulators && !(globalThis as { __rakshaEmu?: boolean }).__rakshaEmu) {
   connectDatabaseEmulator(db, '127.0.0.1', 9000);
 }
 export const storage = getStorage(app);
-export const functions = getFunctions(app, FUNCTIONS_REGION);
 if (useEmulators) connectStorageEmulator(storage, '127.0.0.1', 9199);

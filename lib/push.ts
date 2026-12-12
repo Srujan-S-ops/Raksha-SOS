@@ -8,11 +8,11 @@ import { db } from '@/lib/firebase';
  * Raksha is closed. The phone's token is saved at users/{uid}/pushTokens/{id}; the
  * notifyIncomingAlert Cloud Function sends to it.
  */
-export const pushSupported = () => Capacitor.isNativePlatform();
+const pushSupported = () => Capacitor.isNativePlatform();
 
-export type PushState = 'granted' | 'denied' | 'prompt' | 'unsupported';
+type PushState = 'granted' | 'denied' | 'prompt' | 'unsupported';
 
-export async function pushPermission(): Promise<PushState> {
+async function pushPermission(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   const { receive } = await PushNotifications.checkPermissions();
   return receive === 'granted' ? 'granted' : receive === 'denied' ? 'denied' : 'prompt';

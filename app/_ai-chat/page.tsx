@@ -2,8 +2,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Send, ArrowLeft, Bot, User, Sparkles, Loader2, AlertTriangle } from 'lucide-react';
-import { httpsCallable } from 'firebase/functions';
-import { functions } from '@/lib/firebase';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { app } from '@/lib/firebase';
+
+// Not built (folders starting with _ are private). Region must match functions/ai-chat.js.
+const functions = getFunctions(app, 'asia-south1');
 
 const rakshaChat = httpsCallable<
   { message: string; history: { role: 'user' | 'model'; content: string }[] },
