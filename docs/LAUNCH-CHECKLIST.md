@@ -18,7 +18,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - [ ] Have a lawyer review the Terms and Privacy Policy before you charge money or advertise.
 
 ## Google Play
-- [ ] Choose the permanent app ID now. It is `com.herguard.app` today and can never change after the first upload.
+- [x] App ID set to `com.raksha.sos`. It can never change after the first upload.
 - [ ] Check that the name "Raksha" doesn't clash with existing Play apps or trademarks.
 - [ ] Create a Play Console developer account (US$25 one time) and complete identity verification.
 - [ ] Build: `npm run build`, then `npx cap sync android`. In Android Studio choose **Build → Generate Signed App Bundle** (.aab). Create an upload keystore and **back it up** (it's git-ignored). Use Play App Signing.

@@ -1,4 +1,4 @@
-package com.herguard.app;
+package com.raksha.sos;
 
 import com.getcapacitor.BridgeActivity;
 
