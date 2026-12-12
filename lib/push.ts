@@ -31,7 +31,7 @@ let listening = false;
  * Asks for the notification permission if `ask` is true (Android 13+ shows a popup),
  * then registers this phone for alerts. Safe to call on every app start.
  */
-export async function enablePush(uid: string, ask: boolean): Promise<PushState> {
+export async function enablePush(uid: string, ask: boolean, goHome: () => void): Promise<PushState> {
   if (!pushSupported() || !uid) return 'unsupported';
   let state = await pushPermission();
   if (state === 'prompt' && ask) {
@@ -54,9 +54,7 @@ export async function enablePush(uid: string, ask: boolean): Promise<PushState> 
     });
     await PushNotifications.addListener('registrationError', e => console.warn('Push registration failed:', e.error));
     // Tapping a notification opens the app; the alert screen shows itself from live data.
-    await PushNotifications.addListener('pushNotificationActionPerformed', () => {
-      if (window.location.pathname !== '/') window.location.assign('/');
-    });
+    await PushNotifications.addListener('pushNotificationActionPerformed', goHome);
   }
   await PushNotifications.register();
   return 'granted';

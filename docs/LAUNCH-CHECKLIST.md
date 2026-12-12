@@ -3,7 +3,7 @@
 From the pre-launch audit of 12 December 2026. Tick items off as you go.
 
 ## Before you push this version
-- [ ] Fill in `operatorName` and `contactEmail` in `lib/legal.ts`. These are your legal name (or company) and a support email. They appear in the Terms and Privacy Policy and are required by Google Play and India's DPDP Act.
+- [x] Fill in `operatorName` and `contactEmail` in `lib/legal.ts`. These are your legal name (or company) and a support email. They appear in the Terms and Privacy Policy and are required by Google Play and India's DPDP Act.
 
 ## Must do before a public (commercial) launch
 - [x] **Push notifications.** `notifyIncomingAlert` (functions/index.js) sends an FCM notification when an alert lands in a contact's inbox, so it arrives even with Raksha closed. Capped at 3 instances, 256 MiB, 30 s.
@@ -13,7 +13,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
   - Restrict the web API key to the Firebase APIs (Google Cloud → APIs & Services → Credentials).
   - Turn on App Check with Play Integrity.
   - On Blaze, set a budget alert *and* keep `maxInstances` caps. Alerts do not stop spending.
-- [ ] **Evidence clips** need Cloud Storage, which needs the Blaze plan.
+- [ ] **Evidence clips:** Blaze is on, but Storage is not set up yet. In the Firebase console open Storage → Get started (location asia-southeast1, production mode), then deploy `storage.rules`.
 - [ ] Test on at least 3 real Android phones with the screen locked, in battery saver, and offline. Check what is and isn't delivered.
 - [ ] Have a lawyer review the Terms and Privacy Policy before you charge money or advertise.
 

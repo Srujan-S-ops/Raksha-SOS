@@ -41,8 +41,8 @@ export default function GlobalAlerts() {
   }, []);
   // Android app: register this phone for alert notifications once signed in.
   useEffect(() => {
-    if (userId) enablePush(userId, true).catch(e => console.warn('Push setup failed:', e));
-  }, [userId]);
+    if (userId) enablePush(userId, true, () => router.push('/')).catch(e => console.warn('Push setup failed:', e));
+  }, [userId, router]);
   if (!userId) return null;
   return (
     <>

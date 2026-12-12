@@ -3,8 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { useRingtone } from '@/hooks/useRingtone';
 import { Phone, PhoneOff, MicOff, Grid, Volume2, Plus, Video, User } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function FakeCallPage() {
+  const router = useRouter();
   const [caller] = useState('Mom');
   const [status, setStatus] = useState<'idle' | 'incoming' | 'active' | 'ended'>('idle');
   const [time, setTime] = useState(0);
@@ -35,7 +37,7 @@ export default function FakeCallPage() {
   const handleDecline = () => {
     setStatus('ended');
     setTimeout(() => {
-      window.location.href = '/';
+      router.push('/');
     }, 1500);
   };
 
