@@ -3,22 +3,26 @@ import React, { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { translations, AppLanguage } from '@/lib/i18n';
 import { ShieldAlert } from 'lucide-react';
+import { usePresence } from '@/hooks/usePresence';
 
 const COUNTDOWN_S = 10;
 
 /** "Are you okay?" prompt after a shake or voice trigger. Sends SOS if not cancelled in time. */
 export default function ShakeAlertOverlay() {
   const { shakeAlertActive } = useAppStore();
+  const { mounted, closing } = usePresence(shakeAlertActive);
   // Remount per activation so the countdown always starts fresh.
-  return shakeAlertActive ? <Countdown /> : null;
+  return mounted ? <Countdown closing={closing} /> : null;
 }
 
-function Countdown() {
+function Countdown({ closing }: { closing: boolean }) {
   const { setShakeAlertActive, triggerSOS, language } = useAppStore();
   const [timeLeft, setTimeLeft] = useState(COUNTDOWN_S);
   const t = translations[(translations[language as AppLanguage] ? language : 'en') as AppLanguage];
 
   useEffect(() => {
+    // Once dismissed, the countdown must stop at once, even while the exit animation plays.
+    if (closing) return;
     navigator.vibrate?.([300, 200, 300]);
     const deadline = performance.now() + COUNTDOWN_S * 1000;
     const id = setInterval(() => {
@@ -32,10 +36,11 @@ function Countdown() {
       }
     }, 250);
     return () => clearInterval(id);
-  }, [setShakeAlertActive, triggerSOS]);
+  }, [closing, setShakeAlertActive, triggerSOS]);
 
   return (
-    <div role="alertdialog" aria-labelledby="okay-title" className="fixed inset-0 z-[900] bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center p-6">
+    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+      <div className={`w-full flex flex-col items-center ${closing ? 'anim-pop-out' : 'anim-pop-in'}`}>
       <div className="w-24 h-24 rounded-full bg-orange-500/15 flex items-center justify-center mb-6">
         <ShieldAlert className="w-12 h-12 text-orange-400" />
       </div>
@@ -56,6 +61,7 @@ function Countdown() {
         >
           Send SOS now
         </button>
+      </div>
       </div>
     </div>
   );

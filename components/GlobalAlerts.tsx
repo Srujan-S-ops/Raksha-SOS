@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { useSensors } from '@/hooks/useSensors';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
@@ -9,6 +10,12 @@ import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
 export default function GlobalAlerts() {
   const { userId } = useAppStore();
   useSensors();
+  // iOS Safari only applies :active (our press feedback) once a touch listener exists.
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener('touchstart', noop, { passive: true });
+    return () => document.removeEventListener('touchstart', noop);
+  }, []);
   if (!userId) return null;
   return (
     <>

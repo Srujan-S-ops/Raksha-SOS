@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import { useAppStore } from '@/lib/Store';
+import { usePresence } from '@/hooks/usePresence';
 
 /**
  * "I'm safe" confirmation. With a Safety PIN set, the PIN is required.
@@ -15,12 +16,13 @@ export default function ConfirmSafeDialog({ open, title, description, onSafe, on
   onDuress: () => void;
   onCancel: () => void;
 }) {
-  if (!open) return null;
-  return <DialogBody title={title} description={description} onSafe={onSafe} onDuress={onDuress} onCancel={onCancel} />;
+  const { mounted, closing } = usePresence(open);
+  if (!mounted) return null;
+  return <DialogBody closing={closing} title={title} description={description} onSafe={onSafe} onDuress={onDuress} onCancel={onCancel} />;
 }
 
-function DialogBody({ title, description, onSafe, onDuress, onCancel }: {
-  title: string; description: string; onSafe: () => void; onDuress: () => void; onCancel: () => void;
+function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }: {
+  closing: boolean; title: string; description: string; onSafe: () => void; onDuress: () => void; onCancel: () => void;
 }) {
   const { pinConfigured, verifyPin } = useAppStore();
   const [pin, setPin] = useState('');
@@ -29,6 +31,7 @@ function DialogBody({ title, description, onSafe, onDuress, onCancel }: {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (closing) return; // already leaving; ignore a second submit
     if (!pinConfigured) return onSafe();
     setChecking(true);
     const result = await verifyPin(pin);
@@ -42,8 +45,8 @@ function DialogBody({ title, description, onSafe, onDuress, onCancel }: {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className="fixed inset-0 z-[950] bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 pb-safe">
+    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className={`fixed inset-0 z-[950] bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+      <form onSubmit={submit} className={`w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 pb-safe shadow-2xl ${closing ? 'anim-sheet-out' : 'anim-sheet-in'}`}>
         <h2 id="safe-title" className="text-xl font-bold">{title}</h2>
         <p className="text-slate-400 text-sm mt-1">{description}</p>
 

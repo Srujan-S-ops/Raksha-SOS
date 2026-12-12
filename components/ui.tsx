@@ -63,7 +63,7 @@ export function ListRow({ href, onClick, icon, iconBg = 'bg-slate-800', label, d
       <ChevronRight className="w-4 h-4 text-slate-600 shrink-0" />
     </>
   );
-  const cls = 'flex items-center gap-3 px-4 py-3.5 w-full text-left hover:bg-slate-800/50 active:bg-slate-800 transition-colors';
+  const cls = 'flex items-center gap-3 px-4 py-3.5 w-full text-left hover:bg-slate-800/50 active:bg-slate-800 active:scale-100 transition-colors';
   if (href && external) return <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>;
   if (href) return <Link href={href} className={cls}>{inner}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{inner}</button>;
