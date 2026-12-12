@@ -48,3 +48,8 @@ database-debug.log
 
 # launch video output (generated, large)
 /brag-output/
+
+# Android release signing (never commit: losing or leaking it locks you out of Play updates)
+*.jks
+*.keystore
+android/keystore.properties

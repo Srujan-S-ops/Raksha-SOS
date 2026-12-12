@@ -1,0 +1,50 @@
+# Raksha launch checklist
+
+From the pre-launch audit of 12 December 2026. Tick items off as you go.
+
+## Before you push this version
+- [ ] Deploy the database rules: `firebase deploy --only database`. Signup and the new consent screen write `users/{uid}/consent`, and the live rules reject that until this is deployed.
+- [ ] Fill in `operatorName` and `contactEmail` in `lib/legal.ts`. These are your legal name (or company) and a support email. They appear in the Terms and Privacy Policy and are required by Google Play and India's DPDP Act.
+
+## Must do before a public (commercial) launch
+- [ ] **Push notifications.** Today an alert reaches a contact only while their app is open. Add Firebase Cloud Messaging: Blaze plan, a Cloud Function on new alerts, and `@capacitor/push-notifications`. This is the core promise of a safety app.
+- [ ] **Hosting plan.** Vercel's free Hobby plan is for non-commercial use only. Move the website to Firebase Hosting (free, allows commercial use) or pay for Vercel Pro.
+- [ ] **Firebase console:**
+  - Restrict the web API key to the Firebase APIs (Google Cloud → APIs & Services → Credentials).
+  - Turn on App Check with Play Integrity.
+  - On Blaze, set a budget alert *and* keep `maxInstances` caps. Alerts do not stop spending.
+- [ ] **Evidence clips** need Cloud Storage, which needs the Blaze plan.
+- [ ] Test on at least 3 real Android phones with the screen locked, in battery saver, and offline. Check what is and isn't delivered.
+- [ ] Have a lawyer review the Terms and Privacy Policy before you charge money or advertise.
+
+## Google Play
+- [ ] Choose the permanent app ID now. It is `com.herguard.app` today and can never change after the first upload.
+- [ ] Check that the name "Raksha" doesn't clash with existing Play apps or trademarks.
+- [ ] Create a Play Console developer account (US$25 one time) and complete identity verification.
+- [ ] Build: `npm run build`, then `npx cap sync android`. In Android Studio choose **Build → Generate Signed App Bundle** (.aab). Create an upload keystore and **back it up** (it's git-ignored). Use Play App Signing.
+- [ ] New personal accounts must run a **closed test with at least 12 testers for 14 days** before production.
+- [ ] Store listing:
+  - Short and full description: don't claim it replaces emergency services.
+  - 512×512 icon: `store/play-icon-512.png`.
+  - 1024×500 feature graphic.
+  - At least 2 phone screenshots.
+- [ ] App content:
+  - Privacy policy URL: `https://<your-site>/privacy`.
+  - Account deletion URL: `https://<your-site>/privacy#policy`, which covers in-app deletion and deletion by email.
+  - Data safety form. Data collected: name, email, contacts' names and phone numbers, precise location, audio and video, messages. Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
+  - Content rating questionnaire.
+  - Target audience: 18+.
+  - Ads: none.
+- [ ] Permissions are foreground only (location, camera, microphone). No background-location declaration is needed. If you add background location later, Play requires a review and a video.
+
+## Done in code (12 Dec 2026)
+- Age confirmation (18+) and Terms/Privacy consent at signup, recorded in the database. Existing users are asked once.
+- Terms of Use page with an emergency disclaimer and liability limits.
+- Full privacy policy covering processors, retention, rights, grievances, deletion without the app, and children.
+- No third-party CDN for map icons. YouTube uses privacy-enhanced mode.
+- Security headers via `vercel.json`.
+- Form labels linked to their inputs.
+- Real app icon, adaptive icon and splash screen.
+- Signing keys git-ignored.
+- AI function capped at 2 instances.
+- 21 database-rules tests (`npm run test:rules`).

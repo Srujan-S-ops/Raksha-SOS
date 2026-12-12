@@ -5,6 +5,7 @@ import { useSensors } from '@/hooks/useSensors';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
+import ConsentGate from '@/components/ConsentGate';
 
 /** Alerts and hands-free triggers that must work on every screen, not just Home. */
 export default function GlobalAlerts() {
@@ -19,6 +20,7 @@ export default function GlobalAlerts() {
   if (!userId) return null;
   return (
     <>
+      <ConsentGate />
       <EmergencyOverlay />
       <IncomingAlert />
       <ShakeAlertOverlay />

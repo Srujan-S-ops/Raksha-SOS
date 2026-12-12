@@ -53,7 +53,7 @@ exports.rakshaChat = onCall(
   {
     region: 'asia-south1',
     secrets: [GEMINI_API_KEY],
-    maxInstances: 10,
+    maxInstances: 2, // hard ceiling on parallel instances (cost cap)
     timeoutSeconds: 60,
     // Turn this on after registering the Android app with Play Integrity in App Check.
     enforceAppCheck: false,

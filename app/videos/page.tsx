@@ -37,7 +37,9 @@ export default function DefenseVideosPage() {
           <div key={vid.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
             <div className="w-full relative pt-[56.25%] bg-slate-950">
               <iframe 
-                src={`https://www.youtube.com/embed/${vid.id}`} 
+                src={`https://www.youtube-nocookie.com/embed/${vid.id}`}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin" 
                 title={vid.title}
                 className="absolute top-0 left-0 w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 

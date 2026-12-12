@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
-import { ref, set } from 'firebase/database';
+import { ref, set, serverTimestamp } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import Link from 'next/link';
+import { LEGAL } from '@/lib/legal';
 
 export default function SignUp() {
   const [name, setName] = useState('');
@@ -15,12 +16,17 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const router = useRouter();
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    if (!agreed) {
+      setError(`Please confirm you are ${LEGAL.minAge} or older and agree to the Terms and Privacy Policy.`);
+      return;
+    }
+    setLoading(true);
 
     const cleanName = name.trim().slice(0, 60);
     if (!cleanName) {
@@ -40,6 +46,8 @@ export default function SignUp() {
       await updateProfile(user, { displayName: cleanName });
       // Only the name is stored in the database; email stays in Firebase Auth.
       await set(ref(db, `users/${user.uid}/profile`), { name: cleanName });
+      // Record of consent (age + terms version + server time), required by the DPDP Act.
+      await set(ref(db, `users/${user.uid}/consent`), { terms: LEGAL.termsVersion, adult: true, acceptedAt: serverTimestamp() });
       sendEmailVerification(user).catch(() => { /* non-blocking */ });
       router.replace('/');
     } catch (err) {
@@ -66,8 +74,9 @@ export default function SignUp() {
 
         <form onSubmit={handleSignUp} className="space-y-5">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Full Name</label>
+            <label htmlFor="name" className="text-sm font-medium text-slate-300">Full Name</label>
             <input
+              id="name"
               type="text"
               autoComplete="name"
               maxLength={60}
@@ -80,8 +89,9 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Email Address</label>
+            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
             <input
+              id="email"
               type="email"
               autoComplete="email"
               required
@@ -93,8 +103,9 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-slate-300">Password</label>
             <input
+              id="password"
               type="password"
               autoComplete="new-password"
               required
@@ -107,9 +118,24 @@ export default function SignUp() {
             <p className="text-xs text-slate-500">At least 8 characters, with letters and numbers.</p>
           </div>
 
+          <label htmlFor="agree" className="flex items-start gap-3 text-sm text-slate-300 cursor-pointer">
+            <input
+              id="agree"
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 w-5 h-5 shrink-0 accent-rose-600"
+            />
+            <span>
+              I am {LEGAL.minAge} or older and agree to the{' '}
+              <Link href="/terms" className="underline underline-offset-2 text-slate-100">Terms of Use</Link> and{' '}
+              <Link href="/privacy#policy" className="underline underline-offset-2 text-slate-100">Privacy Policy</Link>.
+            </span>
+          </label>
+
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !agreed}
             className="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-bold text-lg disabled:opacity-50 transition-all"
           >
             {loading ? 'Creating...' : 'Create Account'}
@@ -117,7 +143,7 @@ export default function SignUp() {
         </form>
 
         <p className="text-xs text-slate-500 text-center leading-relaxed">
-          We store only your name. Your location is shared only during an alert, and only with contacts you approve.{' '}
+          Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
           <Link href="/privacy" className="underline underline-offset-2">How we protect you</Link>
         </p>
 

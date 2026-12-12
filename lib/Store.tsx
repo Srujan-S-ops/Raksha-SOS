@@ -4,6 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { ref, onValue, set, update, remove, serverTimestamp } from 'firebase/database';
+import { LEGAL } from '@/lib/legal';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { checkPin, loadPins, PinResult } from '@/lib/pin';
 
@@ -87,6 +88,9 @@ interface AppContextType {
    * hidden: the alert runs but the UI acts as if nothing is happening (duress).
    */
   triggerSOS: (level?: ThreatLevel, opts?: { silent?: boolean; hidden?: boolean; evidenceMs?: number }) => void;
+  /** Signed in but hasn't accepted the current Terms/Privacy version (or confirmed their age). */
+  needsConsent: boolean;
+  acceptConsent: () => Promise<void>;
   /** True when a Safety PIN is set on this device. */
   pinConfigured: boolean;
   /** Re-read PIN state after the PIN settings change. */
@@ -117,7 +121,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
-const PUBLIC_PATHS = ['/login', '/signup', '/privacy'];
+const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms'];
 
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
@@ -139,6 +143,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
   const [protectedPeople, setProtectedPeople] = useState<ProtectedPerson[]>([]);
   const [blockedPeople, setBlockedPeople] = useState<BlockedPerson[]>([]);
+  const [consentVersion, setConsentVersion] = useState<string | null | undefined>(undefined);
   const [activeAlert, setActiveAlert] = useState<AlertEvent | null>(null);
   const [incomingAlert, setIncomingAlert] = useState<AlertEvent | null>(null);
   const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(new Set());
@@ -251,6 +256,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setProtectedPeople(Object.entries(val).map(([uid, l]) => ({ uid, name: l.name, acceptedAt: l.acceptedAt })));
     }));
 
+    unsubs.push(onValue(ref(db, `users/${userId}/consent`), (snap) => {
+      setConsentVersion((snap.val() as { terms?: string } | null)?.terms ?? null);
+    }));
+
     unsubs.push(onValue(ref(db, `users/${userId}/blocked`), (snap) => {
       const val = (snap.val() || {}) as Record<string, { name: string }>;
       setBlockedPeople(Object.entries(val).map(([uid, b]) => ({ uid, name: b.name })));
@@ -265,7 +274,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setIncomingAlert(active[0] ?? null);
     }));
 
-    return () => unsubs.forEach(u => u());
+    return () => {
+      unsubs.forEach(u => u());
+      setConsentVersion(undefined);
+    };
   }, [userId]);
 
   const refreshPinState = useCallback(() => {
@@ -547,6 +559,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setUserName(clean);
   }, []);
 
+  const acceptConsent = useCallback(async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    await set(ref(db, `users/${user.uid}/consent`), { terms: LEGAL.termsVersion, adult: true, acceptedAt: serverTimestamp() });
+  }, []);
+  // undefined while loading, so the consent screen never flashes before we know.
+  const needsConsent = !!userId && consentVersion !== undefined && consentVersion !== LEGAL.termsVersion;
+
   const logout = useCallback(() => {
     signOut(auth);
   }, []);
@@ -561,6 +581,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
       // While under duress the alert keeps running but the UI is told nothing is happening.
       activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError,
+      needsConsent, acceptConsent,
       pinConfigured, refreshPinState, verifyPin, enterDuress,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
       updateLocation, logout, updateName, inbox, sendAppMessage,

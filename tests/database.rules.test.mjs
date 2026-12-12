@@ -121,6 +121,13 @@ describe('profile, contacts and account deletion', () => {
     await assertFails(as(A).ref(`users/${A}`).set({ profile: { name: 'x' } }));
     await assertSucceeds(as(A).ref(`users/${A}`).remove());
   });
+  it('consent record: owner only, adult must be true, server time only', async () => {
+    await assertSucceeds(as(A).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: false, acceptedAt: TS }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: 123 }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS, extra: 1 }));
+    await assertFails(as(C).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS }));
+  });
   it('rate limit data is never readable or writable by clients', async () => {
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).get());
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).set([1]));

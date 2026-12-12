@@ -2,6 +2,7 @@
 import React from 'react';
 import { UserCheck, MapPin, Video, Database, Trash2, Lock } from 'lucide-react';
 import { PageHeader, Card } from '@/components/ui';
+import PrivacyPolicy from '@/components/PrivacyPolicy';
 
 const POINTS = [
   {
@@ -22,7 +23,7 @@ const POINTS = [
   {
     icon: Database,
     title: 'What we store',
-    body: 'Your name, your email (for sign-in), your trusted contacts, and the alerts and messages sent between you and them. Nothing else.',
+    body: 'Your name and email (for sign-in), the names and phone numbers of the trusted contacts you add, and the alerts, locations, messages and evidence clips sent between you and them. Nothing else, and never for ads.',
   },
   {
     icon: Lock,
@@ -56,6 +57,7 @@ export default function PrivacyPage() {
         <p className="text-xs text-slate-500 px-1 pt-2">
           Raksha helps you reach people you trust. It does not replace emergency services. In danger, call 112.
         </p>
+        <PrivacyPolicy />
       </div>
     </div>
   );

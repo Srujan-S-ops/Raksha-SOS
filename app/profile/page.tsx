@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound,
+  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound, FileText,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
@@ -89,6 +89,8 @@ export default function ProfilePage() {
               label="Language" detail={languageName} />
             <ListRow href="/privacy" icon={<Lock className="w-5 h-5 text-slate-300" />}
               label="Privacy & security" />
+            <ListRow href="/terms" icon={<FileText className="w-5 h-5 text-slate-300" />}
+              label="Terms of use" />
           </ListGroup>
         </section>
 

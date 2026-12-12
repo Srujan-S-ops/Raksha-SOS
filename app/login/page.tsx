@@ -70,8 +70,9 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Email Address</label>
+            <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
             <input
+              id="email"
               type="email"
               autoComplete="email"
               required
@@ -83,8 +84,9 @@ export default function Login() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-slate-300">Password</label>
             <input
+              id="password"
               type="password"
               autoComplete="current-password"
               required
