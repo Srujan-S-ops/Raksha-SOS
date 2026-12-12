@@ -112,3 +112,27 @@ export async function rawClient(mail: string): Promise<{ db: Database; app: Fire
   return { db, app };
 }
 export const closeRaw = (c: { app: FirebaseApp }) => deleteApp(c.app);
+
+/** The same account signed in on a second phone (its own browser context). */
+export async function signIn(browser: Browser, mail: string) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/login');
+  await page.locator('#email').fill(mail);
+  await page.locator('#password').fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL(u => u.pathname === '/');
+  return { context, page };
+}
+
+/** Admin access to the database emulator ("owner" bypasses the rules), to play the server's part. */
+const DB_REST = 'http://127.0.0.1:9000';
+const NS = 'ns=demo-raksha-default-rtdb';
+export async function adminSet(path: string, value: unknown) {
+  const r = await fetch(`${DB_REST}/${path}.json?${NS}`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(value) });
+  if (!r.ok) throw new Error(`adminSet ${path}: ${r.status}`);
+}
+export async function adminGet<T = unknown>(path: string): Promise<T | null> {
+  const r = await fetch(`${DB_REST}/${path}.json?${NS}`, { headers: { Authorization: 'Bearer owner' } });
+  return (await r.json()) as T | null;
+}

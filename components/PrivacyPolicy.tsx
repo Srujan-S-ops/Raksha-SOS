@@ -27,7 +27,8 @@ export default function PrivacyPolicy() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li><b>Account:</b> your name, email address, mobile number and password (the password is handled by Google Firebase Authentication; we never see it). Used to sign you in and show your name to your contacts. Your email and mobile number are verified when you sign up (a link by email, a code by SMS) so alerts can be trusted to come from a real person; your mobile number is stored in Firebase Authentication and is not shown to other users.</li>
           <li><b>Trusted contacts:</b> the names and phone numbers you enter for your contacts, and which accounts have accepted you. Used to deliver your alerts and let you call them.</li>
-          <li><b>Location:</b> your precise location, only while an alert or safe walk is active, or when you open the safe-places map. Sent only to your accepted contacts. We do not track you in the background.</li>
+          <li><b>Location:</b> your precise location, only while an alert or safe walk is active, or when you open the safe-places map. Sent only to your accepted contacts. Only the latest point is kept, never a history, and it is removed when you stop the alert. <b>During an SOS on Android, Raksha keeps sharing your location while your screen is locked or the app is in the background</b>, and shows a notification the whole time; it stops when you end the alert. Raksha never collects your location in the background at any other time.</li>
+          <li><b>Safe walk:</b> while a safe walk is running we store its end time, the destination you typed and your location when it started, so our server can alert your contacts if your phone is off or offline when time runs out. It is deleted when you check in, or 24 hours after an alert was sent.</li>
           <li><b>Evidence clips:</b> during a red SOS, a short camera and microphone recording, stored in your private folder and shared only with your accepted contacts.</li>
           <li><b>Alerts and messages</b> you send or receive, so your contacts can see them.</li>
           <li><b>Notification token</b> (Android app): an ID Google gives your phone so we can send you a notification when one of your contacts raises an alert. Removed when you sign out or delete your account.</li>
@@ -53,7 +54,7 @@ export default function PrivacyPolicy() {
       </Section>
 
       <Section title="How long we keep it">
-        <p>We keep your data until you delete it or delete your account. Alerts and messages you sent stay in your contacts&apos; inboxes until they delete them. Google may keep backup copies for a limited time after deletion.</p>
+        <p>We keep your profile and contacts until you delete them or delete your account. Alerts are deleted from inboxes after 30 days and messages after 90 days (when the app is next opened), and an alert&apos;s location is removed as soon as it is stopped. Safe-walk records are deleted as described above. Google may keep backup copies for a limited time after deletion.</p>
       </Section>
 
       <Section title="Your rights">

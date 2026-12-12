@@ -25,9 +25,11 @@ export function deliveryText(d: DeliverySummary): { title: string; detail: strin
     };
     case 'sent': return {
       title: 'SOS sent',
+      // "Opened" is reported by the contact's own app when the alert was on its screen (the rules let only
+      // them set it). It shows the alert was displayed, not that the person read it.
       detail: d.seen === d.total
-        ? `Seen by ${d.total === 1 ? 'your contact' : `all ${d.total} contacts`}.`
-        : `Delivered to Raksha for ${plural(d.total)}${d.seen ? `, seen by ${d.seen}` : ''}. Their phones are notified, but we can't confirm they've seen it yet.`,
+        ? `Opened on ${d.total === 1 ? 'your contact\u2019s phone' : `all ${d.total} contacts\u2019 phones`}.`
+        : `Delivered to Raksha for ${plural(d.total)}${d.seen ? `, opened on ${d.seen}` : ''}. Their phones are notified, but we can't confirm anyone has opened it yet.`,
       tone: 'ok',
     };
   }
@@ -35,7 +37,7 @@ export function deliveryText(d: DeliverySummary): { title: string; detail: strin
 
 /** What the person who raised the alert sees. Location tracking itself lives in the store. */
 export default function EmergencyOverlay() {
-  const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error, enterDuress, alertDelivery, retryAlertDelivery } = useAppStore();
+  const { activeAlert, stopSOS, contacts, sendAppMessage, locationError: error, enterDuress, alertDelivery, retryAlertDelivery, backgroundSharing } = useAppStore();
   const pathname = usePathname();
   const [confirmingSafe, setConfirmingSafe] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -112,7 +114,7 @@ export default function EmergencyOverlay() {
             </button>
           )}
           {alertDelivery.seen > 0 && alertDelivery.seen < alertDelivery.total && (
-            <p className="mt-2 text-[13px] text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> Seen by {alertDelivery.seen}</p>
+            <p className="mt-2 text-[13px] text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> Opened on {alertDelivery.seen} phone{alertDelivery.seen === 1 ? '' : 's'}</p>
           )}
         </div>
 
@@ -143,7 +145,9 @@ export default function EmergencyOverlay() {
             <MessageSquare className="w-5 h-5" /> {smsUrgent ? 'Send SMS to contacts now' : 'Also send SMS to contacts'}
           </button>
           <p className="text-[13px] text-tertiary text-center leading-snug px-2">
-            Keep Raksha open on screen. If you lock the phone or switch apps, Android may pause live location.
+            {backgroundSharing
+              ? 'Live location keeps updating with the screen locked or Raksha in the background. It stops if the phone is switched off, Raksha is force-stopped, or location permission is turned off.'
+              : 'Keep Raksha open on screen. If you lock the phone or switch apps, live location may pause.'}
           </p>
         </div>
 

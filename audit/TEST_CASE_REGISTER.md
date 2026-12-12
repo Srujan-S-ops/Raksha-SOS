@@ -180,3 +180,101 @@ Severity is the impact if this behaviour broke in production.
 | M26 | Device | Dark mode, large text, TalkBack | Real Android phone(s), signed release or internal-testing build | System settings | SOS button usable; status read aloud (`role=status`) | Not run: no device in this environment | Manual | Not Executed | High | - | - | - |
 | M27 | Device | Low-end device performance | Real Android phone(s), signed release or internal-testing build | Cold start, time to SOS ready | Note cold-start seconds and any jank on the hold ring | Not run: no device in this environment | Manual | Not Executed | High | - | - | - |
 | M28 | Device | Siren | Real Android phone(s), signed release or internal-testing build | Contact receives a red alert with the app open | Siren plays steadily (no stutter as location updates arrive); Mute works | Not run: no device in this environment | Manual | Not Executed | High | - | - | - |
+
+
+---
+
+## Phase 2 additions (12 Dec 2026)
+
+Totals in the final Phase 2 run:
+
+| Suite | Result | Log |
+|---|---|---|
+| Unit | 29/29 pass | final-unit.log |
+| Database rules | 59/59 pass | final-rules.log |
+| Storage rules | 7/7 pass | final-storage.log |
+| Functions | 27/27 pass | final-functions.log |
+| Browser e2e | 46 pass, 1 skipped (opt-in screen tour) | final-e2e.log |
+| **Web/JS total** | **168 pass, 0 fail, 1 skipped** (Phase 1: 136 pass) | |
+| Native JVM unit | 32/32 pass | gradle-native-2.log |
+| Android **emulator** checks | 30/30 pass on final runs (2 failed first and led to fixes F-36, F-37) | android-0*.log |
+| Physical device | **0 executed** (M1–M38) | — |
+
+Rows below list the Phase 2 new or changed cases (Phase 1 rows above are unchanged and were re-run).
+
+| ID | Module | Scenario | Method | Status | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| DB2-001 | Database rules | only the receiver can mark an alert seen; the sender can read it back | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-002 | Database rules | sender cannot set seen when creating the alert | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-003 | Database rules | sender's later updates keep the receipt | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-004 | Database rules | an alert ID must be alert_{sender}_{time}, never another user's or free text | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-005 | Database rules | the receiver can only mark seen or delete: no rewriting level, status, location or evidence | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-006 | Database rules | a receipt cannot be planted on an alert that does not exist | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-007 | Database rules | a verified owner can start, extend and end a walk; strangers cannot read or touch it | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-008 | Database rules | nobody can list everyone's walks (only the server queries by deadline) | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-009 | Database rules | an unverified account cannot start a walk the server would act on | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| DB2-010 | Database rules | a walk the server already fired can only be deleted, not re-armed by the client | Automated (emulator) | Pass | High | audit/logs/final-rules.log |
+| FN2-001 | Functions (push limit / safe walk) | allows 6 orange/yellow pushes per window from one sender, then stops | Automated (unit, fakes) | Pass | High | audit/logs/final-functions.log |
+| FN2-002 | Functions (push limit / safe walk) | red SOS has its own budget of 12 per window | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-003 | Functions (push limit / safe walk) | a burst of orange alerts cannot suppress the push for a real red SOS | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-004 | Functions (push limit / safe walk) | another sender's spam does not touch this sender's budget | Automated (unit, fakes) | Pass | High | audit/logs/final-functions.log |
+| FN2-005 | Functions (push limit / safe walk) | does nothing before deadline + grace + the delay that lets the phone go first | Automated (unit, fakes) | Pass | High | audit/logs/final-functions.log |
+| FN2-006 | Functions (push limit / safe walk) | sends one red SOS and one message to every contact who accepted, with the last location | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-007 | Functions (push limit / safe walk) | if the phone already sent it, the server keeps the phone’s alert (no duplicate, no overwrite) | Automated (unit, fakes) | Pass | High | audit/logs/final-functions.log |
+| FN2-008 | Functions (push limit / safe walk) | a checked-in walk (deleted by the phone) is never fired | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-009 | Functions (push limit / safe walk) | an extended walk is not fired at the old deadline | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-010 | Functions (push limit / safe walk) | does not send for an account that is no longer verified, disabled or deleted | Automated (unit, fakes) | Pass | High | audit/logs/final-functions.log |
+| FN2-011 | Functions (push limit / safe walk) | a walk missed long ago is reported as missed (orange message), not as a live SOS | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-012 | Functions (push limit / safe walk) | ignores a bad stored location and clamps an absurd grace period | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| FN2-013 | Functions (push limit / safe walk) | cleans up fired walks after a day and removes malformed entries | Automated (unit, fakes) | Pass | Critical | audit/logs/final-functions.log |
+| E2E2-001 | Browser e2e | stopping an SOS › stopping removes the location from the contact's copy | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-002 | Browser e2e | stopping an SOS › cancelled while offline: after reconnecting the contact sees "stopped" and no location | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-003 | Browser e2e | the same account on two phones › an SOS started on one phone shows on the other, and stopping there ends it everywhere | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-004 | Browser e2e | safe walk: server-side backstop › starting a walk records it for the server; checking in removes it | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-005 | Browser e2e | safe walk: server-side backstop › an SOS the server sent for a missed check-in shows on the user's phone and can be stopped | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-006 | Browser e2e | safe walk: server-side backstop › a missed check-in sent by the app and by the server is still one alert | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| E2E2-007 | Browser e2e | data minimisation › a contact's app deletes its own alerts older than 30 days | Automated (Playwright + emulators) | Pass | Critical | audit/logs/final-e2e.log |
+| JVM-001 | Native (JVM unit) | ValidationTest: 8 + 1 new (wholeNumber regression for F-37) tests | Automated (JUnit) | Pass | High | audit/logs/gradle-native-2.log; android/app/build/test-results |
+| JVM-002 | Native (JVM unit) | LocationThrottleTest: 7 tests | Automated (JUnit) | Pass | High | audit/logs/gradle-native-2.log; android/app/build/test-results |
+| JVM-003 | Native (JVM unit) | PayloadsAndStateTest: 7 tests | Automated (JUnit) | Pass | High | audit/logs/gradle-native-2.log; android/app/build/test-results |
+| JVM-004 | Native (JVM unit) | FirebaseRestTest: 9 tests | Automated (JUnit) | Pass | High | audit/logs/gradle-native-2.log; android/app/build/test-results |
+| AND-A1 | Native (Android emulator) | Holding SOS starts the native foreground service | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A2 | Native (Android emulator) | Contact receives the alert with a location | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A3 | Native (Android emulator) | SOS screen shows the locked-screen note | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A4 | Native (Android emulator) | Notification has no names or location | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A5 | Native (Android emulator) | Screen off + background: positions keep arriving | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A6 | Native (Android emulator) | Stationary heartbeat (failed first; fixed F-36) | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A7 | Native (Android emulator) | Stop: stopped, no location, service gone | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-A8 | Native (Android emulator) | No location written after stop | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B1 | Native (Android emulator) | Locked + offline, reconnect: newest position only | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B2 | Native (Android emulator) | Doze + battery saver | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B3 | Native (Android emulator) | Contact removes access mid-SOS | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B4 | Native (Android emulator) | kill -9: sticky restart resumes | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B5 | Native (Android emulator) | Reopen after kill: no duplicate | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B6 | Native (Android emulator) | Stop offline with queued update | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B7 | Native (Android emulator) | Location permission revoked | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B8 | Native (Android emulator) | Account disabled: native halts and tells user | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B9 | Native (Android emulator) | Walk alarm with app closed | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-B10 | Native (Android emulator) | Force-stop: stops (Android limit) | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-C1 | Native (Android emulator) | Walk alarm exact: on time (after F-37 fix) | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-C2 | Native (Android emulator) | Walk alarm inexact: 14-42 s late | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-C3 | Native (Android emulator) | Reboot during SOS: notices sent | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-C4 | Native (Android emulator) | Walk re-armed after reboot | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-C5 | Native (Android emulator) | Reopen after reboot resumes sharing | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D1 | Native (Android emulator) | FGS type location reported by Android | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D2 | Native (Android emulator) | Second SOS refused | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D3 | Native (Android emulator) | Same SOS restarted = update | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D4 | Native (Android emulator) | 5 parallel starts = 1 service, 1 alert | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D5 | Native (Android emulator) | Lock screen: private + public version | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D6 | Native (Android emulator) | Token encrypted at rest | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| AND-D7 | Native (Android emulator) | Token removed after stop | Automated on **emulator** (not a physical device) | Pass | Critical | audit/logs/android-0*.log; BACKGROUND_SERVICE_TEST_REPORT.md |
+| M29 | Device | 30-minute SOS with screen locked while walking outdoors; measure battery drain | Manual (physical device) | Not Executed | Critical | - |
+| M30 | Device | SOS on an aggressive-OEM phone (Xiaomi/Oppo/Vivo) with default battery settings | Manual (physical device) | Not Executed | Critical | - |
+| M31 | Device | Same with "background restricted" on: check the setup checklist flags it | Manual (physical device) | Not Executed | Critical | - |
+| M32 | Device | Walk alarm with app swiped away, exact alarms off (default) and on | Manual (physical device) | Not Executed | Critical | - |
+| M33 | Device | Reboot mid-SOS: resume notification, contact notice, reopen resumes | Manual (physical device) | Not Executed | Critical | - |
+| M34 | Device | Airplane mode during SOS for 5 min, then off: newest location only, no duplicate | Manual (physical device) | Not Executed | Critical | - |
+| M35 | Device | Revoke location in Settings mid-SOS | Manual (physical device) | Not Executed | Critical | - |
+| M36 | Device | Two phones, same account: SOS on one, stop on the other | Manual (physical device) | Not Executed | Critical | - |
+| M37 | Device | Walk missed with phone switched off: server alert arrives (needs deployed function) | Manual (physical device) | Not Executed | Critical | - |
+| M38 | Device | Play-signed build: FGS notification, lock-screen content, exact-alarm prompt | Manual (physical device) | Not Executed | Critical | - |

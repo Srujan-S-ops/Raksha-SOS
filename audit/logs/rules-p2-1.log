@@ -1,0 +1,217 @@
+
+> safety-women@0.1.0 test:rules
+> firebase emulators:exec --only database --project demo-raksha "node --test tests/database.rules.test.mjs"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: database
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mnode --test tests/database.rules.test.mjs[22m
+▶ privacy
+  ✔ signed-out users cannot read anything (639.9342ms)
+[2026-12-12T16:29:27.429Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:27.475Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:27.520Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/profile failed: permission_denied 
+  ✔ signed-out users cannot write anything (233.2915ms)
+  ✔ users cannot read each other (230.2069ms)
+  ✔ nobody can list all users, links, requests or the root (bulk extraction) (319.1151ms)
+  ✔ strangers cannot read someone's links or requests (205.1989ms)
+  ✔ a trusted contact cannot read the sender's contacts, phone numbers or inbox (290.3692ms)
+✔ privacy (2011.8086ms)
+▶ alerts
+  ✔ accepted sender can alert the contact (125.1742ms)
+[2026-12-12T16:29:28.814Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_carolCCCCCCCCCCCCCCCCCCCCCCC_1797000000001 failed: permission_denied 
+  ✔ stranger cannot alert anyone (123.2153ms)
+[2026-12-12T16:29:28.942Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.003Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+  ✔ sender cannot impersonate someone else (188.3152ms)
+[2026-12-12T16:29:29.146Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+  ✔ alertId in the body must match its key (143.986ms)
+[2026-12-12T16:29:29.267Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.313Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.342Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.393Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.440Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.484Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.532Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.575Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:29.607Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+  ✔ rejects bad levels, statuses, unknown fields, scripts and oversized names (460.034ms)
+  ✔ accepts unicode names within the length limit (143.7355ms)
+  ✔ sender can update location (with accuracy and server time) and stop their own alert (292.1406ms)
+[2026-12-12T16:29:30.210Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.258Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.305Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.352Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.399Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.447Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.478Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:30.526Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+  ✔ rejects invalid locations (483.6066ms)
+[2026-12-12T16:29:30.648Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000077/location failed: permission_denied 
+  ✔ a location write cannot create an alert from nothing (121.3409ms)
+[2026-12-12T16:29:30.854Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000002 failed: permission_denied 
+[2026-12-12T16:29:30.914Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+  ✔ after B removes access, A can no longer alert B or update a running alert (314.084ms)
+[2026-12-12T16:29:31.176Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000003 failed: permission_denied 
+[2026-12-12T16:29:31.224Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ after B blocks A (link removed), A is cut off (262.0173ms)
+[2026-12-12T16:29:31.395Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/fromUser failed: permission_denied 
+  ✔ receiver can delete an alert but not rewrite who sent it (218.4318ms)
+[2026-12-12T16:29:31.569Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000099 failed: permission_denied 
+  ✔ receiver cannot fabricate an alert from someone else into their own inbox (126.9863ms)
+[2026-12-12T16:29:31.769Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/status failed: permission_denied 
+[2026-12-12T16:29:31.799Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:31.893Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+  ✔ another linked sender cannot touch A's alert (323.2282ms)
+✔ alerts (3327.5384ms)
+[2026-12-12T16:29:32.064Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/seen failed: permission_denied 
+▶ read receipts ("seen")
+  ✔ only the receiver can mark an alert seen; the sender can read it back (282.9827ms)
+[2026-12-12T16:29:32.288Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+  ✔ sender cannot set seen when creating the alert (111.5499ms)
+  ✔ sender's later updates keep the receipt (299.9959ms)
+  ✔ the sender can read only their own alerts, never the whole inbox (236.1492ms)
+✔ read receipts ("seen") (931.2157ms)
+[2026-12-12T16:29:32.926Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:32.975Z]  @firebase/database: FIREBASE WARNING: set at /links/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:33.017Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:33.065Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m1 failed: permission_denied 
+▶ verified accounts only (email and phone)
+  ✔ an unverified account cannot send requests, accept, alert or message (239.7391ms)
+[2026-12-12T16:29:33.207Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:33.236Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+  ✔ email verified but no phone is not enough, and neither is phone without email (170.9552ms)
+  ✔ an unverified account can still set up and delete its own data (218.6903ms)
+  ✔ an unverified account can still remove links and requests it is part of (170.1469ms)
+✔ verified accounts only (email and phone) (800.0241ms)
+[2026-12-12T16:29:33.736Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/a1 failed: permission_denied 
+[2026-12-12T16:29:33.785Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_carolCCCCCCCCCCCCCCCCCCCCCCC_1797000000005 failed: permission_denied 
+[2026-12-12T16:29:33.830Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_12345678901234567890 failed: permission_denied 
+▶ phase 2: alert IDs, receipts and stopped alerts
+  ✔ an alert ID must be alert_{sender}_{time}, never another user's or free text (204.8887ms)
+[2026-12-12T16:29:34.018Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/level failed: permission_denied 
+[2026-12-12T16:29:34.065Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/status failed: permission_denied 
+[2026-12-12T16:29:34.113Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+[2026-12-12T16:29:34.144Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:34.193Z]  @firebase/database: FIREBASE WARNING: update at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001 failed: permission_denied 
+[2026-12-12T16:29:34.238Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/seen failed: permission_denied 
+  ✔ the receiver can only mark seen or delete: no rewriting level, status, location or evidence (407.8589ms)
+[2026-12-12T16:29:34.330Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000050/seen failed: permission_denied 
+  ✔ a receipt cannot be planted on an alert that does not exist (92.1994ms)
+[2026-12-12T16:29:34.586Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/incomingAlerts/alert_aliceAAAAAAAAAAAAAAAAAAAAAAA_1797000000001/location failed: permission_denied 
+  ✔ stopping removes the location in the same write, and no location can be written after a stop (256.3158ms)
+✔ phase 2: alert IDs, receipts and stopped alerts (961.6289ms)
+[2026-12-12T16:29:34.787Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/activeSos failed: permission_denied 
+▶ phase 2: active SOS pointer (all of a user's phones)
+  ✔ the owner can set and clear it; nobody else can read or write it (248.4207ms)
+[2026-12-12T16:29:34.942Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/activeSos failed: permission_denied 
+[2026-12-12T16:29:34.989Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/activeSos failed: permission_denied 
+[2026-12-12T16:29:35.033Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/activeSos failed: permission_denied 
+[2026-12-12T16:29:35.084Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/activeSos failed: permission_denied 
+  ✔ must point at one of the owner's own alerts, with valid fields only (249.3761ms)
+✔ phase 2: active SOS pointer (all of a user's phones) (498.1326ms)
+[2026-12-12T16:29:35.342Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:35.395Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+▶ phase 2: safe walks recorded for the server-side check
+  ✔ a verified owner can start, extend and end a walk; strangers cannot read or touch it (354.7733ms)
+  ✔ nobody can list everyone's walks (only the server queries by deadline) (171.7001ms)
+[2026-12-12T16:29:35.717Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ an unverified account cannot start a walk the server would act on (106.0897ms)
+[2026-12-12T16:29:35.827Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:35.874Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:35.924Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:35.970Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:36.021Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:36.066Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:36.115Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ rejects bad deadlines, grace periods, statuses and extra fields (397.5311ms)
+[2026-12-12T16:29:36.285Z]  @firebase/database: FIREBASE WARNING: set at /safeWalks/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ a walk the server already fired can only be deleted, not re-armed by the client (222.6656ms)
+✔ phase 2: safe walks recorded for the server-side check (1253.2697ms)
+[2026-12-12T16:29:36.487Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m1 failed: permission_denied 
+▶ messages
+  ✔ accepted sender can create but not overwrite (148.7924ms)
+[2026-12-12T16:29:36.627Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m2 failed: permission_denied 
+  ✔ stranger cannot message, receiver can delete (217.2851ms)
+[2026-12-12T16:29:36.828Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m3 failed: permission_denied 
+[2026-12-12T16:29:36.861Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m4 failed: permission_denied 
+[2026-12-12T16:29:36.909Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m5 failed: permission_denied 
+[2026-12-12T16:29:36.954Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m6 failed: permission_denied 
+  ✔ rejects oversized text, impersonation and unknown fields (249.8682ms)
+[2026-12-12T16:29:37.083Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/messages/m7 failed: permission_denied 
+  ✔ receiver cannot plant messages "from" a contact (129.4968ms)
+✔ messages (745.8267ms)
+[2026-12-12T16:29:37.191Z]  @firebase/database: FIREBASE WARNING: set at /links/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+▶ consent and blocking
+  ✔ only the receiver can grant access (152.3082ms)
+[2026-12-12T16:29:37.345Z]  @firebase/database: FIREBASE WARNING: set at /links/bobBBBBBBBBBBBBBBBBBBBBBBBBB/aliceAAAAAAAAAAAAAAAAAAAAAAA/name failed: permission_denied 
+[2026-12-12T16:29:37.439Z]  @firebase/database: FIREBASE WARNING: set at /links/bobBBBBBBBBBBBBBBBBBBBBBBBBB/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ the sender can remove their own link but not rename or re-grant it (203.0783ms)
+[2026-12-12T16:29:37.567Z]  @firebase/database: FIREBASE WARNING: set at /links/bobBBBBBBBBBBBBBBBBBBBBBBBBB/bobBBBBBBBBBBBBBBBBBBBBBBBBB failed: permission_denied 
+[2026-12-12T16:29:37.597Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/bobBBBBBBBBBBBBBBBBBBBBBBBBB failed: permission_denied 
+  ✔ nobody can link themselves to themselves (158.1935ms)
+[2026-12-12T16:29:37.785Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ anyone verified can request, but not as someone else (187.0295ms)
+[2026-12-12T16:29:37.926Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:37.971Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:38.015Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+  ✔ requests are validated (230.6098ms)
+[2026-12-12T16:29:38.155Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+  ✔ blocked users cannot send requests (140.1568ms)
+[2026-12-12T16:29:38.284Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/blocked/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:38.375Z]  @firebase/database: FIREBASE WARNING: set at /users/bobBBBBBBBBBBBBBBBBBBBBBBBBB/blocked/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+  ✔ users cannot block on behalf of someone else, or unblock themselves (219.2993ms)
+[2026-12-12T16:29:38.514Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/bobBBBBBBBBBBBBBBBBBBBBBBBBB/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+  ✔ the receiver can decline (delete) a request; strangers cannot (186.7322ms)
+✔ consent and blocking (1478.0685ms)
+[2026-12-12T16:29:38.716Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/contacts/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:38.764Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/contacts/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+[2026-12-12T16:29:38.810Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/contacts/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:38.858Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/contacts/carolCCCCCCCCCCCCCCCCCCCCCCC failed: permission_denied 
+▶ profile, contacts, roles and account deletion
+  ✔ validates contacts (295.9897ms)
+[2026-12-12T16:29:38.984Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/role failed: permission_denied 
+[2026-12-12T16:29:39.031Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/isAdmin failed: permission_denied 
+[2026-12-12T16:29:39.077Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/profile failed: permission_denied 
+[2026-12-12T16:29:39.123Z]  @firebase/database: FIREBASE WARNING: set at /admins/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:39.167Z]  @firebase/database: FIREBASE WARNING: set at /rateLimits/push/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ users cannot give themselves roles or any field the app does not define (309.3074ms)
+[2026-12-12T16:29:39.276Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/profile failed: permission_denied 
+[2026-12-12T16:29:39.325Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/profile failed: permission_denied 
+[2026-12-12T16:29:39.371Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/profile failed: permission_denied 
+  ✔ profile name is required and bounded (251.3744ms)
+[2026-12-12T16:29:39.592Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+[2026-12-12T16:29:39.624Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ a user can delete their whole account data, nobody else can (248.4448ms)
+[2026-12-12T16:29:39.792Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/consent failed: permission_denied 
+[2026-12-12T16:29:39.823Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/consent failed: permission_denied 
+[2026-12-12T16:29:39.871Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/consent failed: permission_denied 
+[2026-12-12T16:29:39.918Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/consent failed: permission_denied 
+  ✔ consent record: owner only, adult must be true, server time only (250.3273ms)
+[2026-12-12T16:29:40.074Z]  @firebase/database: FIREBASE WARNING: set at /rateLimits/aiChat/aliceAAAAAAAAAAAAAAAAAAAAAAA failed: permission_denied 
+  ✔ rate limit data is never readable or writable by clients (186.6642ms)
+✔ profile, contacts, roles and account deletion (1542.6046ms)
+[2026-12-12T16:29:40.289Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/t1 failed: permission_denied 
+▶ push tokens
+  ✔ only the owner can save or remove their phone's token (219.6091ms)
+[2026-12-12T16:29:40.434Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/t1 failed: permission_denied 
+[2026-12-12T16:29:40.480Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/t1 failed: permission_denied 
+[2026-12-12T16:29:40.529Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/t1 failed: permission_denied 
+[2026-12-12T16:29:40.558Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/t1 failed: permission_denied 
+[2026-12-12T16:29:40.605Z]  @firebase/database: FIREBASE WARNING: set at /users/aliceAAAAAAAAAAAAAAAAAAAAAAA/pushTokens/kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk failed: permission_denied 
+  ✔ rejects malformed tokens (280.7247ms)
+✔ push tokens (500.5256ms)
+ℹ tests 59
+ℹ suites 11
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14537.8064
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

@@ -1,0 +1,178 @@
+
+> safety-women@0.1.0 test:e2e
+> firebase emulators:exec --only auth,database,storage --project demo-raksha "playwright test"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, database, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mplaywright test[22m
+
+Running 47 tests using 1 worker
+
+  ok  1 tests\e2e\app.spec.ts:7:5 › public pages › /terms opens without an account (919ms)
+  ok  2 tests\e2e\app.spec.ts:7:5 › public pages › /privacy opens without an account (698ms)
+  ok  3 tests\e2e\app.spec.ts:7:5 › public pages › /delete-account opens without an account (630ms)
+  ok  4 tests\e2e\app.spec.ts:14:3 › public pages › private screens send signed-out users to login (2.2s)
+  ok  5 tests\e2e\app.spec.ts:21:3 › public pages › delete-account page names the app and both ways to delete (572ms)
+[36m[1mi [22m[39m To verify the email address asha.1797096033244.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Mev5di05bkczmyf97XSiiZWLO52_MwaWdfsQfQQIh0a9gBDj9W3UTJ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919603308800, use the code 815612.
+  ok  6 tests\e2e\app.spec.ts:30:3 › signup › needs the 18+ and terms checkbox, then signs in (3.6s)
+  ok  7 tests\e2e\app.spec.ts:36:3 › signup › rejects a weak password (766ms)
+  ok  8 tests\e2e\app.spec.ts:47:3 › signup › rejects a phone number that is not an Indian mobile (797ms)
+[36m[1mi [22m[39m To verify the email address dia.1797096038464.4@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=x7aJxIP3PEnR3E6-mTTzoKllWLYBRWYbA3hSWI5VuILf2iVvkpkYXw&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919603831303, use the code 488434.
+  ok  9 tests\e2e\app.spec.ts:59:3 › signup › a new account must verify its phone and email before using the app (3.1s)
+[36m[1mi [22m[39m To verify the email address esha.1797096041613.6@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Y0LeEfgXcJvBllT3PZ1T0TzL_F6Ys-PgasiwUshZqWR5nBXnvTwxct&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919604145505, use the code 030875.
+[36m[1mi [22m[39m To verify the email address fara.1797096044202.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=5pGUAeC_RdrWPAvbGfuMboLtws_PQq-TLGqpsQZ0it9PgXfbeHoU7h&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919604145505, use the code 063854.
+[WebServer] [browser] Phone verification failed: auth/account-exists-with-different-credential Firebase: Error (auth/account-exists-with-different-credential). (app/verify/page.tsx:85:13)
+  ok 10 tests\e2e\app.spec.ts:71:3 › signup › one phone number cannot verify two accounts (5.4s)
+[36m[1mi [22m[39m To verify the email address gita.1797096047034.9@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=md2oDP6wS0ax0FHXqPa0aJqUN-GsLaNDOkHYVeLHHWGYkF3QyOK1qX&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919604683708, use the code 530864.
+[36m[1mi [22m[39m To verify the email address hema.1797096049239.11@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=jHyNYWHx4149h40O5eU2rF0eRBPC49z7zExljpRtoKzbWrpkH7A9d8&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919604911010, use the code 984514.
+  ok 11 tests\e2e\app.spec.ts:87:3 › phone and email verification › accepts the number written with +91, spaces or a leading 0 (4.2s)
+  ok 12 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "5123456789" (588ms)
+  ok 13 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "98765" (589ms)
+  ok 14 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "98765432101" (588ms)
+  ok 15 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "abcdefghij" (569ms)
+[36m[1mi [22m[39m To verify the email address isha.1797096053483.13@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=YNM126vgI-3p0f1CYTSxPImBUfRlEWR0neS8k9RqO_t3A42jyGeJyV&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919605335912, use the code 001677.
+[WebServer] [browser] Phone verification failed: auth/invalid-verification-code Firebase: Error (auth/invalid-verification-code). (app/verify/page.tsx:85:13)
+  ok 16 tests\e2e\app.spec.ts:112:3 › phone and email verification › a wrong SMS code is refused, the right one works (1.9s)
+[36m[1mi [22m[39m To verify the email address jaya.1797096055418.15@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=PI9NnGtPg9_-y4v55-BjDU6wAzQhtrLAXMOAzNrVRkFtrIV9nWgreX&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919605527914, use the code 188010.
+[36m[1mi [22m[39m To verify the phone number +919605700316, use the code 500352.
+  ok 17 tests\e2e\app.spec.ts:124:3 › phone and email verification › "Change" goes back to the number, which can then be corrected (2.9s)
+[36m[1mi [22m[39m To verify the email address kavya.1797096058439.18@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=FT98ikOomG08BBQV9Uauy03Zz58rELhg7NUVmjavSSnBellbTPUkmN&apiKey=fake-api-key
+  ok 18 tests\e2e\app.spec.ts:134:3 › phone and email verification › an unverified account that signs in again is sent back to /verify (2.3s)
+[36m[1mi [22m[39m To verify the email address lata.1797096061304.20@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=AhRUzK5723DGQ61QNkJCcDvYiybKe77xBimosZ_JwmkWsaY0WjAb1i&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919606119119, use the code 833489.
+  ok 19 tests\e2e\app.spec.ts:146:3 › phone and email verification › /verify sends signed-out users to login and verified users home (3.6s)
+[36m[1mi [22m[39m To verify the email address mira.1797096064145.22@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=iyYddmcd2qt05SnM0cZRUNM2yuRq4dGhhlYHJGqMbIu7-U8pi075UZ&apiKey=fake-api-key
+  ok 20 tests\e2e\app.spec.ts:155:3 › phone and email verification › signing out from /verify works (919ms)
+[36m[1mi [22m[39m To verify the email address neha.1797096065158.24@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=qltU3yiSWqbBrj_mOUhUTDHIqH5CEneO9oqQuvxD6h718QzwPfMs-i&apiKey=fake-api-key
+  ok 21 tests\e2e\app.spec.ts:162:3 › phone and email verification › an account that never verified can still delete itself in the app (1.8s)
+[36m[1mi [22m[39m To verify the email address oviya.1797096066860.26@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=b-rmYFskutyEULke1B8vhKp4sNlVE4O0EungNKe7oYz2hEYMMdQmxh&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919606673625, use the code 611819.
+[36m[1mi [22m[39m To verify the email address pooja.1797096069734.27@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=sxzPZ7iIQdCjQ96zsTS0sU-JVskRN3XQV03NXQvQLysd9VFUMTTtFK&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919606673625, use the code 199873.
+  ok 22 tests\e2e\app.spec.ts:177:3 › phone and email verification › a deleted account frees its number for a new account (4.9s)
+  ok 23 tests\e2e\app.spec.ts:193:3 › legal pages describe the phone number › privacy policy says why the number is collected and who sends the SMS (451ms)
+  ok 24 tests\e2e\app.spec.ts:200:3 › legal pages describe the phone number › delete-account page lists the verified number (427ms)
+  ok 25 tests\e2e\app.spec.ts:205:3 › legal pages describe the phone number › sign-up tells people their number stays private (437ms)
+[36m[1mi [22m[39m To verify the email address asha.1797096073085.29@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=yUuqsKu5JMGf7xFz39mMHvDmKjXvdiVZUqfXVUv_k2QOYjipGoIaJC&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919607295628, use the code 549674.
+[36m[1mi [22m[39m To verify the email address bina.1797096075345.31@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=nvAW-6WskE8XwEUiAWmXsbHRgyUDXJ_S9sHZ8hlkYdqiiN9bgiDsUa&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919607523730, use the code 854067.
+  ok 26 tests\e2e\app.spec.ts:212:3 › alerts between two people › SOS reaches an accepted contact, with the name they saved (8.9s)
+[36m[1mi [22m[39m To verify the email address asha.1797096082039.33@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=5plIEhRsi7t8TAVJmIspg8DMsk_gGzR8ZgwWyGmIzCeibLQg4j7SHj&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919608188932, use the code 803848.
+[36m[1mi [22m[39m To verify the email address bina.1797096084407.35@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=r-SrXa2c8DasGhq9SAPTjqqW738CCB6KfIB_UJdr2Lzk7nzRE_WIf6&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919608428834, use the code 409525.
+  ok 27 tests\e2e\app.spec.ts:227:3 › alerts between two people › a contact cannot pose as someone else ("Mom") in an alert (6.1s)
+[36m[1mi [22m[39m To verify the email address bina.1797096088161.37@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=XtJclM2Fv1iqoUxTnSQ_nj0PCpAbzSHyC7wftX_tNDgOGwlM76-Zb2&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919608802836, use the code 066562.
+[36m[1mi [22m[39m To verify the email address cara.1797096090425.39@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=4N0pAsshFYwdW8zuyWZZrpvsEsDeJaNUGcBU85OMjYDDQ9y3HJpmJd&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919609031538, use the code 566133.
+[2026-12-12T17:21:32.592Z]  @firebase/database: FIREBASE WARNING: set at /users/t8PkDY9oPI7XGK7G9xet0euLncHD/incomingAlerts/alert_sWC5LKCNUHBUujXasSBep3WzySbv_1797096092565 failed: permission_denied 
+[2026-12-12T17:21:32.641Z]  @firebase/database: FIREBASE WARNING: set at /users/t8PkDY9oPI7XGK7G9xet0euLncHD/messages/m failed: permission_denied 
+[2026-12-12T17:21:32.646Z]  @firebase/database: FIREBASE WARNING: set at /links/t8PkDY9oPI7XGK7G9xet0euLncHD/sWC5LKCNUHBUujXasSBep3WzySbv failed: permission_denied 
+  ok 28 tests\e2e\app.spec.ts:247:3 › alerts between two people › strangers cannot alert, message or read anyone (4.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797096092950.41@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=CiAJOZC3UKbHmY2OnH-JKC6JVy9QS3_MPrC6a3Vei6V8ue0BrmngJa&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919609282840, use the code 609810.
+[36m[1mi [22m[39m To verify the email address bina.1797096095219.43@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=P6KVnUZkCjNKm3OZ5O9tmVAQS0xQgbA4vtSSFms6O4OQGWmAhmm1uc&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919609511242, use the code 288230.
+[2026-12-12T17:21:38.446Z]  @firebase/database: FIREBASE WARNING: set at /users/RX4epqnj89sxaJkuJ3xxnm9gnuoJ/incomingAlerts/alert_s2DIbabqQ7sloRjSxQ9H6zFG0HYe_1797096098071 failed: permission_denied 
+[2026-12-12T17:21:38.449Z]  @firebase/database: FIREBASE WARNING: set at /contactRequests/RX4epqnj89sxaJkuJ3xxnm9gnuoJ/s2DIbabqQ7sloRjSxQ9H6zFG0HYe failed: permission_denied 
+  ok 29 tests\e2e\app.spec.ts:265:3 › alerts between two people › blocking stops a contact's alerts and new requests (5.9s)
+[36m[1mi [22m[39m To verify the email address asha.1797096098924.45@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=dxnIcZ9uHYkbyX9N-RK-plYPFWil_3pTbbpHOog2mVb8Bki4mMmerE&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919609881144, use the code 330697.
+  ok 30 tests\e2e\app.spec.ts:291:3 › account › deleting the account removes the login (3.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797096102314.47@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=LEvXis_sqyw8g0FBI2yliuQxQjZD6cFuHduJtZRhLX0TGSZsrMYLTS&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919610220046, use the code 423326.
+[36m[1mi [22m[39m To verify the email address bina.1797096104541.49@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=_oZDC3U_8XyjrArH_PoqaRz-BAHdG-SomghBI3j2FKkKGxQPlheRqT&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919610443848, use the code 153285.
+  ok 31 tests\e2e\phase2.spec.ts:16:3 › stopping an SOS › stopping removes the location from the contact’s copy (9.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797096111811.51@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=bQKQz6rzKjeKMVIKxnz-MDUYK5rwRE0B6Thkzjevm3eOKlKTjXHqsF&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919611169150, use the code 665515.
+[36m[1mi [22m[39m To verify the email address bina.1797096113959.53@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=qJMMor53moZWnTuPkQ_d2iknb8cZDyQ5zm_rdBvl5Z9fjnYUGbxijU&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919611385352, use the code 984468.
+  ok 32 tests\e2e\phase2.spec.ts:34:3 › stopping an SOS › cancelled while offline: after reconnecting the contact sees "stopped" and no location (18.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797096130676.55@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=MWbCQ1jPigNQGLl66SbE4yFdNkb0qxez413KfZBIC6T_FUyomW_45R&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919613055054, use the code 494469.
+[36m[1mi [22m[39m To verify the email address bina.1797096132956.57@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=bs5st1UA07sy0WT3usKAGcu5qRNAOzMd93BqEWqoGnVAgNfVHw1LEy&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919613285256, use the code 486760.
+  ok 33 tests\e2e\phase2.spec.ts:59:3 › the same account on two phones › an SOS started on one phone shows on the other, and stopping there ends it everywhere (10.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797096141216.59@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=btlRuO9kyxhA-pDuvOhfCbpcJ6yS1JdqVftVr9tZoAwRvKZew0zr0s&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919614108658, use the code 997934.
+  ok 34 tests\e2e\phase2.spec.ts:81:3 › safe walk: server-side backstop › starting a walk records it for the server; checking in removes it (3.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797096145055.61@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=p4myCwCy8IFdidgQoZjG9pWuU-3kXViDlAitzv8OIkdHLpIDga3Elk&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919614493560, use the code 692730.
+[36m[1mi [22m[39m To verify the email address bina.1797096147267.63@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ZSPe5-2PGU-kTRqsLzuzADaD-7_OV9qzmxBV-qLgo3diVrm-SVaS__&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919614716462, use the code 572632.
+  ok 35 tests\e2e\phase2.spec.ts:97:3 › safe walk: server-side backstop › an SOS the server sent for a missed check-in shows on the user’s phone and can be stopped (6.9s)
+[36m[1mi [22m[39m To verify the email address asha.1797096151972.65@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=elF5O-nhEYtvQeep6J-xzkxjUDfICA5NvTvli4R4CX9RN7IUfJkzvH&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919615184164, use the code 726882.
+[36m[1mi [22m[39m To verify the email address bina.1797096154098.67@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=m4NRYcS0Stz7Ye6ZCsbLvPu_hSV719CJtVtupOxQ4qBioJDUPGsSke&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919615397766, use the code 148978.
+  ok 36 tests\e2e\phase2.spec.ts:116:3 › safe walk: server-side backstop › a missed check-in sent by the app and by the server is still one alert (10.4s)
+[36m[1mi [22m[39m To verify the email address asha.1797096162362.69@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=s_DLd0JTSmJ-wjuSHtZVAK4lu-s08Tjzsc0qwxBxSjCtLekcnCzNFQ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919616223768, use the code 016855.
+[36m[1mi [22m[39m To verify the email address bina.1797096164641.71@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Lr05lh2FVvS6j-PUk70yRskh2UqaI8Xb4X51sePO9BAZU0Tir7ZIQ3&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919616453570, use the code 844290.
+  ok 37 tests\e2e\phase2.spec.ts:139:3 › data minimisation › a contact’s app deletes its own alerts older than 30 days (6.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797096169184.73@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=hfoQizduP09OpyGz9PZp99l4lCLL519_HwU460bX9qXc4t9fN0XDke&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919616905372, use the code 219913.
+  ok 38 tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted (5.7s)
+[36m[1mi [22m[39m To verify the email address asha.1797096174931.75@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=qBo7Eob5Oot7HXyM8utVA2ySPALVCyhDYVFk3X03ySPnRqd5TNpECZ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919617478774, use the code 908536.
+[36m[1mi [22m[39m To verify the email address bina.1797096177457.77@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=eZMBIN_z7EW_I7hVY5GNG2PpLiy-r9Toz3HfUT6Z0gP6gW66IEVUbp&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919617733276, use the code 767565.
+  ok 39 tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it (10.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797096185255.79@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=HAAe2Xune63hCxUOecIXpc3aXKzDR8WI_HN7rsApftxTLCETe8KUbR&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919618509978, use the code 122119.
+[36m[1mi [22m[39m To verify the email address bina.1797096187826.81@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=cHMseGE_XKiaXaxuKwHfS5yTETSqLofe04tKmjdnt6YWkmcIq7TOjP&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919618769880, use the code 061798.
+  ok 40 tests\e2e\sos.spec.ts:61:3 › SOS delivery status (never claims more than the server confirmed) › offline: the screen says "Sending", not "sent", and catches up when the connection returns (17.5s)
+[36m[1mi [22m[39m To verify the email address asha.1797096202709.83@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=tnOSJZoBUQ_MRTrc-Eu_MkNIBJKG--RPrDkb-gp6-ALjrFB5N-ieO_&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919620256282, use the code 990742.
+[36m[1mi [22m[39m To verify the email address bina.1797096205243.85@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=pzk6cQ1fjNhk_uVh1WV-rTFbxuP2RdbzQsQOXhBDJ80DjMzhC9Dhe5&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919620511184, use the code 574704.
+  ok 41 tests\e2e\sos.spec.ts:81:3 › SOS delivery status (never claims more than the server confirmed) › two triggers in the same moment start only one alert (8.6s)
+[36m[1mi [22m[39m To verify the email address asha.1797096211311.87@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=9tKKXPZL2qIqNFB83Yalfkl_r8hDcjNzf--AMBQAipQ64eZq_syk9O&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919621116986, use the code 612538.
+[36m[1mi [22m[39m To verify the email address bina.1797096213871.89@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=QQz7mOVmOkFCCJMMJvSR-ErJcLW9pTZUy7E4pDWkT5_Sgm2xYcSCZE&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919621373388, use the code 075665.
+  ok 42 tests\e2e\sos.spec.ts:101:3 › SOS delivery status (never claims more than the server confirmed) › contacts see how fresh and how precise the location is (9.7s)
+[36m[1mi [22m[39m To verify the email address asha.1797096221015.91@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=N5c6oOInGKDZ2t5cNDDlHckPoXikyi0ZaZe4we6oNIjbhyXZehT9_T&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919622087190, use the code 005363.
+  ok 43 tests\e2e\sos.spec.ts:119:3 › safe walk works from any screen › time up while on another screen: the check-in prompt opens (3.1s)
+[36m[1mi [22m[39m To verify the email address asha.1797096224104.93@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=cIL8nQtaXAP9zvbIU__bbwPyk5CfnOOov5nsXG9d0HJCHfS2BNo3D_&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919622395292, use the code 950871.
+[36m[1mi [22m[39m To verify the email address bina.1797096226633.95@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=rrCpiDHETLd3tPtf-WPTE4q9Ho6erzjcW4eOYeb0wmwulM2Z7WX3kW&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919622649994, use the code 206563.
+  ok 44 tests\e2e\sos.spec.ts:128:3 › safe walk works from any screen › no check-in: SOS goes out even though the Safe walk screen was never open (8.6s)
+[36m[1mi [22m[39m To verify the email address asha.1797096232736.97@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Bktc1hTys9TNwucRyYCqzSiJ0JKIfAe47qHyx8EZ9tVhEt20-4bWYr&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919623258896, use the code 188119.
+[36m[1mi [22m[39m To verify the email address bina.1797096235230.99@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=69sGWfKNz9oKpwmR3Fw_iTafXKc7k5JY19r-f-kYLobHxx6IzTH4Tc&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919623509898, use the code 652724.
+  ok 45 tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running (8.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797096241587.101@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=fIY2NsvHF7UNAHQcW8yBjDs50SdFT9TdfQ6RMhOOglH_NDFgfSjlDh&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919624144700, use the code 204039.
+[36m[1mi [22m[39m To verify the email address bina.1797096244138.103@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=zyrLr8tTgaUOMiHOydXhc6q2k2_bGpyu1g5akiCo6JFRPHafn0uPjF&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919624400602, use the code 215037.
+  ok 46 tests\e2e\sos.spec.ts:182:3 › sign-out during an alert › contacts are told live location stopped (7.4s)
+  -  47 tests\e2e\tour.spec.ts:11:1 › screen tour
+
+  1 skipped
+  46 passed (3.8m)
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

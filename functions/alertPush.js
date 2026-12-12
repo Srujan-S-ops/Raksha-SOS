@@ -12,8 +12,14 @@ const TITLES = {
   yellow: (name) => `${name} feels unsafe`,
 };
 
-/** At most this many pushes from one sender to one receiver per window. A real emergency needs one. */
+/**
+ * At most this many pushes from one sender to one receiver per window. Red (SOS) alerts have their own,
+ * larger budget, so a burst of orange/yellow alerts (accidental shakes, repeated location shares) can
+ * never use up the budget a real SOS needs. Only the sender's own alerts count against a pair: the
+ * rules stop anyone else writing alerts "from" them.
+ */
 const PUSH_LIMIT = 6;
+const RED_PUSH_LIMIT = 12;
 const PUSH_WINDOW_MS = 10 * 60 * 1000;
 /** Ignore alerts whose timestamp is older than this (a replayed or very late write). */
 const MAX_ALERT_AGE_MS = 60 * 60 * 1000;
@@ -29,11 +35,14 @@ const STALE_TOKEN_CODES = new Set([
  * rules). Returns false when over the limit. Fails open if the limiter itself errors: missing a
  * genuine SOS push is worse than an extra notification.
  */
-async function withinPushLimit(db, uid, fromUser, now, log) {
+async function withinPushLimit(db, uid, fromUser, level, now, log) {
+  const bucket = level === 'red' ? 'red' : 'other';
+  const limit = level === 'red' ? RED_PUSH_LIMIT : PUSH_LIMIT;
   try {
-    const result = await db.ref(`rateLimits/push/${uid}/${fromUser}`).transaction((current) => {
-      const recent = Array.isArray(current) ? current.filter((t) => typeof t === 'number' && now - t < PUSH_WINDOW_MS) : [];
-      if (recent.length >= PUSH_LIMIT) return; // abort: over the limit
+    const result = await db.ref(`rateLimits/push/${uid}/${fromUser}/${bucket}`).transaction((current) => {
+      const list = Array.isArray(current) ? current : (current && typeof current === 'object' ? Object.values(current) : []);
+      const recent = list.filter((t) => typeof t === 'number' && now - t < PUSH_WINDOW_MS);
+      if (recent.length >= limit) return; // abort: over the limit
       recent.push(now);
       return recent;
     });
@@ -64,11 +73,11 @@ async function sendAlertPush({ db, messaging, uid, alertId, alert, now = Date.no
   const tokens = Object.values(allTokens).map((t) => t && t.token).filter((t) => typeof t === 'string').slice(0, MAX_TOKENS);
   if (tokens.length === 0) return 'no-tokens';
 
-  if (!(await withinPushLimit(db, uid, alert.fromUser, now, log))) return 'rate-limited';
-
   // Show the name the receiver accepted, never the name inside the alert (it could be faked).
   const name = String(linkSnap.child('name').val() || 'A trusted contact').slice(0, 60);
   const level = TITLES[alert.level] ? alert.level : 'red';
+
+  if (!(await withinPushLimit(db, uid, alert.fromUser, level, now, log))) return 'rate-limited';
 
   const response = await messaging.sendEachForMulticast({
     tokens,
@@ -104,4 +113,4 @@ async function sendAlertPush({ db, messaging, uid, alertId, alert, now = Date.no
   return response.successCount > 0 ? 'sent' : 'failed';
 }
 
-module.exports = { sendAlertPush, PUSH_LIMIT, PUSH_WINDOW_MS, MAX_ALERT_AGE_MS };
+module.exports = { sendAlertPush, PUSH_LIMIT, RED_PUSH_LIMIT, PUSH_WINDOW_MS, MAX_ALERT_AGE_MS };

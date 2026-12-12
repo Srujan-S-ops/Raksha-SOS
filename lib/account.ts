@@ -1,12 +1,15 @@
 import { EmailAuthProvider, deleteUser, reauthenticateWithCredential } from 'firebase/auth';
-import { get, ref, remove } from 'firebase/database';
+import { get, ref, remove, update } from 'firebase/database';
 import { deleteObject, listAll, ref as storageRef } from 'firebase/storage';
 import { auth, db, storage } from '@/lib/firebase';
+import { haltNative } from '@/lib/nativeEmergency';
 
 /**
  * Permanently deletes the signed-in account and everything it owns:
- * profile, contacts, inbox, alerts, requests, links in both directions,
- * evidence clips, and device-local data. Requires the current password.
+ * profile, contacts, inbox, alerts, requests, links in both directions, a safe walk in progress,
+ * evidence clips, the native emergency session, and device-local data. Requires the current password.
+ * Copies of my past alerts in contacts' inboxes have no location once stopped, and contacts' apps
+ * delete them after 30 days.
  */
 export async function deleteAccount(password: string): Promise<void> {
   // Right after the app opens, Firebase may still be restoring the sign-in.
@@ -28,7 +31,19 @@ export async function deleteAccount(password: string): Promise<void> {
     keys(`contactRequests/${me}`),
   ]);
 
+  // A running alert of mine: end it and remove my location from contacts' copies while I still have access.
+  try {
+    const saved = JSON.parse(localStorage.getItem(`activeAlert:${me}`) || 'null') as { alertId?: string } | null;
+    if (saved?.alertId) {
+      await Promise.allSettled(myContacts.map(c =>
+        update(ref(db, `users/${c}/incomingAlerts/${saved.alertId}`), { status: 'stopped', location: null })));
+    }
+  } catch { /* nothing saved */ }
+  await haltNative();
+
   await Promise.allSettled([
+    // A safe walk the server is watching.
+    remove(ref(db, `safeWalks/${me}`)),
     // Links and requests I created on other people.
     ...myContacts.flatMap(c => [remove(ref(db, `links/${c}/${me}`)), remove(ref(db, `contactRequests/${c}/${me}`))]),
     // Permissions and requests other people have on me.

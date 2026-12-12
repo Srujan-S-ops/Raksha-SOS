@@ -1,52 +1,59 @@
-# Final release readiness: Raksha
+# Final release readiness: Raksha (after Phase 2)
 
-Date: 12 Dec 2026 · Branch `audit/production-readiness` (from `main` @ 762d6cb) · **Nothing committed, deployed, published or declared.**
+Date: 12 Dec 2026 · Branch `audit/production-readiness`.
+- Phase 1 is committed as 018397a.
+- **Phase 2 is not committed.**
+- **Nothing was deployed, published, signed or declared.**
 
-## Verdict: **NO GO** for a public production release
-**CONDITIONAL GO for a closed or internal testing track** once the conditions below are met.
+## Verdict
+**NO GO for a public production release yet.**
+**GO for an internal or closed testing track**, once the conditions below are met.
 
-Your rule was that any unresolved critical or high issue, critical SOS failure, or unverified essential emergency workflow blocks release. Two things block it now:
-1. **F-12 (High, unresolved):** there is no native foreground or background service. When the phone is locked, Raksha is in the background for long, or the app is killed, the sender's live location and delivery retries pause or stop, and so do safe-walk timers. The app tells users this, but the gap remains. Fixing it is an architectural change that needs your approval (a native Android foreground service of type `location`, plus the Play declaration and video).
-2. **The essential emergency workflows are unverified on a real device:** push on a locked phone (M1), location with the screen locked or in the background (M2/M3), force-stop or reboot mid-alert (M4/M5), airplane mode with the SMS fallback (M6), and SMS verification on a Play-signed build (M24). These were tested only in a browser against emulators. Passing automated tests does not make Raksha secure or reliable on phones.
+What changed since Phase 1:
+- **F-12 is fixed** in code: a native foreground location service, safe-walk alarms, and a server-side walk check.
+- It was verified on the **Android emulator**: 30 of 30 checks passed on the final runs, covering screen off, Doze plus battery saver, offline, kill -9, revoked permission, revoked session, reboot and force-stop.
+- Emulator testing found 2 real bugs, both fixed (F-36, F-37).
 
-All Critical findings, and three of the four High ones, are fixed and covered by tests that pass.
+What still blocks public release:
+1. **No physical-device test has been run.** M1–M38 are all not executed. OEM battery managers, real GPS, FCM on a locked phone and real SMS can't be shown on an emulator. Your rule: unverified essential emergency workflows block release.
+2. **The server rules, the new function and the push limiter are not deployed.** Until they are, the live backend doesn't have the Phase 2 protections (F-30 to F-35) or the server walk check.
+3. **Play foreground-service declaration and video** aren't done. Without them the native build can't be released.
 
-## Summary counts
+No Critical or High finding is open. The High push-suppression issue found in Phase 2 (F-31) is fixed.
+
+## Summary
 | | Count |
 |---|---|
-| Files reviewed | 159 (148 tracked + 11 new); see FILE_REVIEW_CHECKLIST.md |
-| Findings | 28 (F-01…F-29; F-28 was not used) |
-| Critical | 1 (1 fixed) |
-| High | 4 (3 fixed, **1 open: F-12**) |
-| Medium | 9 (7 fixed; 2 need your console action: F-20 App Check, F-26 budget / Blaze trial end) |
-| Low | 9 (5 fixed; F-18 revoke the Gemini key; F-23 and F-27 product decisions; F-29 residual) |
-| Informational | 5 (F-19, F-21, F-22, F-24, F-25) |
-| Automated tests executed | 137 cases: **136 passed, 0 failed, 1 skipped** (opt-in screen tour) |
-| Manual device tests | 28 written, **0 executed** (no device) |
+| Findings total | 42 (F-01…F-43; F-28 unused) |
+| Critical | 1 (fixed) |
+| High | 5 (all fixed: F-02, F-03, F-04, **F-12** (emulator-verified), **F-31**) |
+| Medium | 15 (13 fixed; F-20 App Check and F-26 Blaze/budget need your console action; F-35 is partly fixed) |
+| Low | 14 (fixed: F-13 to F-17, F-33, F-38; open: F-18 key revocation, F-23, F-27, F-41, F-43 (decisions); residual: F-29, F-39) |
+| Info | 7 |
+| Web/JS automated tests | **168 passed, 0 failed, 1 skipped** (unit 29, DB rules 59, storage 7, functions 27, e2e 46 + 1 opt-in skip) |
+| Native JVM tests | 32 passed |
+| Android emulator checks | 30 passed on final runs (A1–A8, B1–B10, C1–C5, D1–D7) |
+| Physical-device tests | **0 executed** (M1–M38) |
+| Lint / types / Android lint | 0 errors / 0 / lintRelease passes (2 errors fixed: one pre-existing NewApi, one local.properties) |
+| npm audit (root / functions) | 0 / 0 |
+| Production web build / cap sync / release AAB | OK / OK / OK, **unsigned**. Inspected: not debuggable, cleartext off, no emulator endpoints, no secrets except the public web API key |
 | Code coverage | Not measured |
-| npm audit (root / functions) | 0 / 0 vulnerabilities (was 6 high in the root) |
 
-## Conditions before a closed or internal testing track
-1. Approve and deploy the hardened `database.rules.json` and `storage.rules`, and the updated function, using the steps in FIREBASE_SECURITY_REPORT.md → "Deployment instructions". First check that every existing user has a verified email **and** a phone number.
-2. Revoke the Gemini API key in `.env.local` and delete the line (F-18).
-3. Sign the AAB with your upload key and turn on Play App Signing. Add the Play signing SHA-1/SHA-256 to Firebase so SMS verification works (M24).
-4. Set up Firebase Storage in the console if evidence clips are wanted (M22).
+## Before a closed testing track
+1. Approve and deploy rules and functions: follow the migration plan in FIREBASE_SECURITY_REPORT.md → "Phase 2 update" (measure unverified users first; app update before rules).
+2. Revoke the Gemini key (F-18).
+3. Sign the AAB; enable Play App Signing; add the Play SHA-1/SHA-256 to Firebase.
+4. Submit the foreground-service declaration (location, "user-initiated location sharing") with the video (PLAY_STORE_READINESS_REPORT.md).
+5. Console: SMS region policy to India only; remove phone test numbers; Blaze before 13 Mar 2027; budget alerts.
 
-## Conditions before a public production release
-1. Resolve F-12: either build the foreground location service (needs your approval; Play declaration and video), or show with M2/M3 on 3 or more phones exactly how long sharing lasts with the screen locked. Then make sure the store listing, Terms and in-app text promise no more than that.
-2. Run MANUAL_TESTING_CHECKLIST.md M1–M28 on at least 3 phones (one low-end, one with aggressive battery saving), using the 12-tester, 14-day closed test. Fix anything that fails.
-3. Turn on App Check (Play Integrity) and enforce it for Database, Storage and Functions after monitoring (F-20). Restrict the web API key to the Firebase APIs and the Android app (F-19). Turn on Email Enumeration Protection (F-24).
-4. Budgets and alerts in Google Cloud (they don't cap spending). Plan for the Blaze trial ending 13 Mar 2027, when push stops without billing (F-26).
-5. Submit the Data safety form with location (including accuracy and time), audio/video, contacts' names and numbers, messages and the FCM token. You submit it; nothing was submitted for you.
-6. Decide on F-23 (show the requester's Safety ID on contact requests) and F-27 (volume-up ×5 with no countdown).
+## Before public production
+1. Run M1–M38 on at least 3 phones (one low-end, one aggressive OEM, one Pixel/Samsung) during the 12-tester, 14-day closed test. Fix failures.
+2. App Check: monitor, then enforce (F-20). Restrict the API key by API (F-19).
+3. Data safety form (background location during an SOS), privacy policy hosted (text updated in-app), listing claims within NATIVE_ANDROID_ARCHITECTURE.md → "What Android cannot guarantee".
+4. Decide: F-41 (receiver lock-screen text), F-43 (confirm contacts' SMS numbers), F-23, F-27. Add evidence-clip retention (Storage lifecycle).
+5. Raise `notifyIncomingAlert` maxInstances before about 10k users (BILLING_AND_COST_ESTIMATE.md).
 
-## What was fixed (details in FIXES_AND_CHANGES.md)
-- The SOS screen reports only what the server confirmed: sending, sent ("delivered to Raksha"), partial, failed with retry, and seen from the contact's own receipt. It no longer claims "sent" up front (F-01).
-- The database and storage rules require a verified email and phone for every action that reaches another person (F-02). Evidence uploads are locked down (F-11).
-- Safe walk fires from any screen (F-03). An SOS raised before contacts load, or across a restart, reaches everyone (F-04). Double triggers are blocked (F-05).
-- PIN fixes: PINs are saved under the right account (F-06), and wrong guesses lock out while the duress PIN still works (F-07).
-- Push is rate-limited and robust (F-08). Location writes are throttled (F-09) and carry their accuracy and age (F-10).
-- Signing out during an alert notifies contacts (F-13). The siren no longer stutters (F-14). Emulator code is gone from the release bundle (F-15). Device-transfer backup is excluded (F-16). The vulnerable grpc-js version is overridden (F-17).
-
-## Evidence
-Logs are in `audit/logs/`. The final ones are `*-final.log`, `e2e-full-final.log`, `gradle-bundleRelease.log`, `build-final.log` and `cap-sync-final.log`. The register is TEST_CASE_REGISTER.md. Other reports: SECURITY_AUDIT_REPORT, FIREBASE_SECURITY_REPORT, SOS_RELIABILITY_REPORT, FUNCTIONAL_TEST_REPORT, PERFORMANCE_REPORT, PLAY_STORE_READINESS_REPORT, MANUAL_TESTING_CHECKLIST, FILE_REVIEW_CHECKLIST and AUDIT_PROGRESS.
+## Reports
+- New: NATIVE_ANDROID_ARCHITECTURE, BACKGROUND_SERVICE_TEST_REPORT, PRIVACY_ABUSE_AND_REAUDIT, BILLING_AND_COST_ESTIMATE.
+- Updated with a "Phase 2" section: SECURITY_AUDIT_REPORT, FIREBASE_SECURITY_REPORT, SOS_RELIABILITY_REPORT, PLAY_STORE_READINESS_REPORT, FIXES_AND_CHANGES, TEST_CASE_REGISTER, MANUAL_TESTING_CHECKLIST, FUNCTIONAL_TEST_REPORT, PERFORMANCE_REPORT, FILE_REVIEW_CHECKLIST, AUDIT_PROGRESS.
+- Logs: `audit/logs/final-*.log`, `android-0*.log`, `gradle-native-2.log`.

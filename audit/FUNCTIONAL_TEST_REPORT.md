@@ -74,3 +74,6 @@ No test expectation was loosened to get a pass. Where an e2e test needed changes
 npm test            # unit + rules + storage + functions (starts emulators)
 npm run test:e2e    # Playwright against emulators
 ```
+
+## Phase 2 update (12 Dec 2026)
+New functional coverage (all passing): stopping clears the location; cancel offline then reconnect; two phones, one account; walk recorded for the server and removed on check-in; server-sent SOS adopted and stoppable; app + server missed walk = one alert; 30-day alert retention (`tests/e2e/phase2.spec.ts`). Native behaviour on the Android emulator: BACKGROUND_SERVICE_TEST_REPORT.md. Full e2e run: 46 passed, 1 skipped (`audit/logs/final-e2e.log`).

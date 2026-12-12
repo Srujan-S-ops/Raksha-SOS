@@ -4,7 +4,8 @@ import { Footprints, Plus, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 import { Screen, PageHeader, Content, Card, Button } from '@/components/ui';
 import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
-import { loadWalk, saveWalk, type Walk } from '@/lib/safeWalk';
+import { loadWalk, saveWalk, armWalk, disarmWalk, quickFix, type Walk } from '@/lib/safeWalk';
+import { nativeAvailable, openExactAlarmSettings } from '@/lib/nativeEmergency';
 import { SAFE_WALK_GRACE_MS } from '@/lib/sosLogic';
 
 const PRESETS = [10, 15, 20, 30, 45, 60];
@@ -23,6 +24,8 @@ export default function SafeWalkPage() {
   const [destination, setDestination] = useState('');
   const [walk, setWalk] = useState<Walk | null>(null);
   const [now, setNow] = useState(0);
+  /** Android: false when "Alarms & reminders" is off, so the timer may ring a few minutes late with the app closed. */
+  const [exactAlarms, setExactAlarms] = useState(true);
   const accepted = contacts.filter(c => c.status === 'accepted').length;
   const name = userName || 'Your contact';
 
@@ -49,10 +52,21 @@ export default function SafeWalkPage() {
   const inGrace = !!walk && now > 0 && remaining <= 0;
   const graceLeft = inGrace ? Math.max(0, SAFE_WALK_GRACE_MS + remaining) : 0;
 
+  const acceptedIds = contacts.filter(c => c.status === 'accepted').map(c => c.id);
+
+  /** Arms the native alarm and the server-side check; adds the current location once there is a fix. */
+  const arm = (w: Walk) => {
+    armWalk(userId, w, name, acceptedIds).then(r => setExactAlarms(!nativeAvailable() || r.exact));
+    quickFix().then(fix => {
+      if (fix && loadWalk(userId)?.deadline === w.deadline) armWalk(userId, w, name, acceptedIds, fix);
+    });
+  };
+
   const start = () => {
     const w: Walk = { deadline: Date.now() + minutes * 60_000, destination: destination.trim().slice(0, 60) };
     saveWalk(userId, w);
     setWalk(w);
+    arm(w);
     sendAppMessage(`${name} started a safe walk${w.destination ? ` to ${w.destination}` : ''}. Expected to arrive in ${minutes} min.`, 'system');
   };
 
@@ -61,10 +75,12 @@ export default function SafeWalkPage() {
     const w = { ...walk, deadline: Math.max(walk.deadline, Date.now()) + 5 * 60_000 };
     saveWalk(userId, w);
     setWalk(w);
+    arm(w);
   };
 
   const arrived = () => {
     saveWalk(userId, null);
+    disarmWalk(userId);
     setWalk(null);
     sendAppMessage(`${name} arrived safely${walk?.destination ? ` at ${walk.destination}` : ''}.`, 'system');
   };
@@ -72,6 +88,7 @@ export default function SafeWalkPage() {
   // Duress PIN: looks like a normal finish, but a hidden SOS starts.
   const arrivedUnderDuress = () => {
     saveWalk(userId, null);
+    disarmWalk(userId);
     setWalk(null);
     enterDuress('walk');
   };
@@ -117,7 +134,11 @@ export default function SafeWalkPage() {
               </p>
             )}
             <Button variant="safe" onClick={start} disabled={!userId}>Start {minutes}-minute walk</Button>
-            <p className="text-[13px] text-tertiary text-center leading-snug">Keep Raksha open. If the app is closed or the phone is off, the check-in can only happen when you open it again.</p>
+            <p className="text-[13px] text-tertiary text-center leading-snug">
+              {nativeAvailable()
+                ? 'The timer keeps running with Raksha closed. If your phone is off or offline when time is up, Raksha\u2019s server alerts your contacts a few minutes later.'
+                : 'Keep this page open. If your phone is offline or the page is closed when time is up, Raksha\u2019s server alerts your contacts a few minutes later.'}
+            </p>
           </>
         ) : inGrace ? (
           <div className="text-center pt-6">
@@ -134,6 +155,11 @@ export default function SafeWalkPage() {
           <div className="text-center pt-6">
             <p className="text-secondary">{walk.destination ? `Walking to ${walk.destination}` : 'Safe walk in progress'}</p>
             <p className={`text-6xl font-bold tabular-nums my-6 ${remaining < 120_000 ? 'text-warn' : 'text-safe'}`}>{fmt(remaining)}</p>
+            {!exactAlarms && (
+              <button onClick={() => openExactAlarmSettings()} className="text-[13px] text-warn bg-warn/12 rounded-xl p-3 mb-4 w-full text-left">
+                Android may ring this timer a few minutes late while Raksha is closed. Tap to allow &quot;Alarms &amp; reminders&quot; for Raksha.
+              </button>
+            )}
             <p className="text-sm text-tertiary mb-8">
               {accepted > 0 ? `${accepted} contact${accepted > 1 ? 's' : ''} will be alerted if you don't check in.` : 'No contacts will be alerted.'}
             </p>

@@ -1,0 +1,75 @@
+
+> safety-women@0.1.0 test:unit
+> node --test "tests/unit/*.test.ts"
+
+(node:21072) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/authErrors.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ indianMobile
+  ✔ normalises common formats (1.0158ms)
+  ✔ rejects invalid numbers (0.2885ms)
+✔ indianMobile (2.4116ms)
+▶ passwordProblem
+  ✔ requires 8+ chars with letters and digits (0.3903ms)
+✔ passwordProblem (0.6432ms)
+▶ friendlyAuthError does not leak account existence
+  ✔ maps wrong password and unknown user to the same text (0.2077ms)
+  ✔ never echoes raw error messages (0.1083ms)
+✔ friendlyAuthError does not leak account existence (0.4475ms)
+(node:2280) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/safeMath.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ evaluateExpression (disguise calculator, no eval)
+  ✔ does arithmetic with precedence and parentheses (1.6536ms)
+  ✔ rejects code, junk, division by zero and huge input (0.4508ms)
+✔ evaluateExpression (disguise calculator, no eval) (3.7416ms)
+(node:15544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/sosLogic.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ isValidSafetyId
+  ✔ accepts Firebase-style UIDs (2.0518ms)
+  ✔ rejects short, long, empty and exotic IDs (0.2811ms)
+✔ isValidSafetyId (3.4662ms)
+▶ summarizeDelivery: never claims more than the server confirmed
+  ✔ no accepted contacts after loading -> no-contacts (0.3686ms)
+  ✔ contacts still loading -> loading, not "no one" (0.132ms)
+  ✔ nothing confirmed yet -> sending (1.5111ms)
+  ✔ some confirmed -> partial with counts (0.2616ms)
+  ✔ all refused -> failed (0.3222ms)
+  ✔ all confirmed -> sent; seen counts as sent (0.1773ms)
+  ✔ a state for someone no longer accepted is ignored (0.1937ms)
+✔ summarizeDelivery: never claims more than the server confirmed (3.5117ms)
+▶ coordinates
+  ✔ validates ranges and finiteness (0.3119ms)
+  ✔ distance is roughly right (0.2412ms)
+✔ coordinates (0.691ms)
+▶ shouldSendLocation (throttling live location writes)
+  ✔ sends the first fix (0.3759ms)
+  ✔ drops invalid fixes (0.1227ms)
+  ✔ does not send twice within the minimum interval, even after moving (0.1318ms)
+  ✔ sends after the interval when the phone moved (0.1212ms)
+  ✔ does not send for GPS jitter of a few metres (0.1399ms)
+  ✔ sends when accuracy improves a lot (approximate -> precise) (0.12ms)
+  ✔ sends a heartbeat even when standing still (0.1058ms)
+  ✔ one fix per second for 10 minutes standing still -> about 10 writes, not 600 (0.7293ms)
+✔ shouldSendLocation (throttling live location writes) (2.1411ms)
+▶ locationAge
+  ✔ reports minutes and staleness (0.281ms)
+✔ locationAge (0.3987ms)
+▶ pinLockoutMs
+  ✔ free attempts, then doubling, capped (0.1926ms)
+✔ pinLockoutMs (0.2893ms)
+▶ safeWalkPhase
+  ✔ walking -> grace -> fire -> stale (0.1614ms)
+✔ safeWalkPhase (0.2469ms)
+ℹ tests 29
+ℹ suites 11
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.4207

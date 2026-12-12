@@ -27,3 +27,16 @@ Pick up from the first unticked item if work is interrupted.
 - Production web build OK; `cap sync` OK; `gradlew bundleRelease` OK (unsigned AAB).
 - Reports complete, including TEST_CASE_REGISTER.md. Verdict in FINAL_RELEASE_READINESS.md: **NO GO** for public release; conditional go for closed testing.
 - Not done (needs the owner): commit/push, rules and function deploy, console settings, Gemini key revocation, signing, device tests, the F-12 decision.
+
+## Phase 2 (12 Dec 2026)
+- [x] Survey and re-audit of Phase 1 fixes (PRIVACY_ABUSE_AND_REAUDIT.md)
+- [x] Native Android emergency layer (F-12) and server-side walk check
+- [x] Rules tightened (no weakening for native); migration plan (FIREBASE_SECURITY_REPORT.md)
+- [x] New tests: rules, functions, e2e, JVM, Android emulator harness
+- [x] Android emulator testing: 30 checks, 2 bugs found and fixed (F-36, F-37)
+- [x] Play policy and Firebase pricing research (PLAY_STORE_READINESS_REPORT.md, BILLING_AND_COST_ESTIMATE.md)
+- [x] Final regression: web/JS 168 pass / 1 skip; JVM 32; lint, tsc, npm audit 0/0; Android lintRelease OK; production web build; release AAB (unsigned) inspected
+- [x] Reports
+- [ ] Physical device tests (M1–M38): **not done**
+- [ ] Deploy rules and functions, console settings, signing, Play declarations: **owner, after approval**
+- [ ] Commit: not done (not requested)

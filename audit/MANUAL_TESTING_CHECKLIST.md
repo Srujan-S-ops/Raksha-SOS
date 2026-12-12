@@ -32,3 +32,27 @@ These need real phones and can't be automated here (no device or emulator was at
 | M26 | Dark mode, large text, TalkBack | System settings | SOS button usable; status read aloud (`role=status`) | |
 | M27 | Low-end device performance | Cold start, time to SOS ready | Note cold-start seconds and any jank on the hold ring | |
 | M28 | Siren | Contact receives a red alert with the app open | Siren plays steadily (no stutter as location updates arrive); Mute works | |
+
+---
+
+## Phase 2 (native service): updated expectations and new device tests
+The Android **emulator** now covers the automated versions of these (BACKGROUND_SERVICE_TEST_REPORT.md). Real phones are still required: emulator results don't count as device results.
+
+Updated expectations:
+- **M2/M3:** the contact's map keeps updating for the whole SOS with the screen locked or the app in the background. A "SOS active" notification is visible.
+- **M4 (force-stop):** sharing **stops** until the user reopens Raksha (Android rule). The contact keeps the last location and its time.
+- **M5 (reboot):** a "Your SOS is still active" notification appears after boot; the contact gets "…phone restarted…"; sharing resumes when Raksha is opened.
+- **M21 (walk, app closed):** the SOS fires at deadline + 30 s with "Alarms & reminders" allowed. Without it, it may be late. With the phone off, the server sends it about 2–3 min after grace, once the function is deployed.
+
+| # | Scenario | Steps | Expected | Result |
+|---|---|---|---|---|
+| M29 | 30-min locked SOS outdoors | Start SOS, lock, walk 30 min | Updates throughout, heartbeat ≤ about 70 s when still; note battery % used | |
+| M30 | Aggressive OEM | M29 on a Xiaomi/Oppo/Vivo with default battery settings | Note if and when updates stop; record the setting that fixes it | |
+| M31 | Background restricted | Settings → Battery → Restricted, open Home | Setup checklist shows "Allow Raksha to run in the background" | |
+| M32 | Walk alarm, app swiped away | 2-min walk; swipe the app away; exact alarms off, then on | Fires; note delay in each case | |
+| M33 | Reboot mid-SOS | As M5 | As above | |
+| M34 | Airplane mode 5 min during SOS | Toggle off and on | Newest position only after reconnect; one alert | |
+| M35 | Revoke location mid-SOS | Settings → Permissions → Location → Deny | Sharing stops, notification explains, no crash loop | |
+| M36 | Two phones, one account | SOS on A; stop on B | A's SOS screen closes; contact sees "stopped" once | |
+| M37 | Walk with phone off | Start a 2-min walk, power off | Contact gets the server's SOS (function deployed) | |
+| M38 | Play-signed build | Install from internal testing | FGS notification, lock-screen content private, "Alarms & reminders" prompt works | |

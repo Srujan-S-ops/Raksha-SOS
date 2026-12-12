@@ -232,8 +232,9 @@ test.describe('alerts between two people', () => {
 
     // Asha bypasses the app and writes an alert claiming to be "Mom".
     const raw = await rawClient(asha.email);
-    await set(ref(raw.db, `users/${bina.uid}/incomingAlerts/alert_fake`), {
-      alertId: 'alert_fake', fromUser: asha.uid, senderName: 'Mom', timestamp: serverTimestamp(), status: 'active', level: 'red',
+    const fakeId = `alert_${asha.uid}_${Date.now()}`;
+    await set(ref(raw.db, `users/${bina.uid}/incomingAlerts/${fakeId}`), {
+      alertId: fakeId, fromUser: asha.uid, senderName: 'Mom', timestamp: serverTimestamp(), status: 'active', level: 'red',
       location: { lat: 12.9, lng: 77.6 },
     });
     await expect(bina.page.getByText('Asha needs help')).toBeVisible();
@@ -247,8 +248,9 @@ test.describe('alerts between two people', () => {
     const bina = await signUp(browser, 'Bina');
     const cara = await signUp(browser, 'Cara');
     const raw = await rawClient(cara.email);
-    const alert = { alertId: 'x', fromUser: cara.uid, senderName: 'Cara', timestamp: serverTimestamp(), status: 'active', level: 'red' };
-    await expect(set(ref(raw.db, `users/${bina.uid}/incomingAlerts/x`), alert)).rejects.toThrow(/permission.denied/i);
+    const strangerId = `alert_${cara.uid}_${Date.now()}`;
+    const alert = { alertId: strangerId, fromUser: cara.uid, senderName: 'Cara', timestamp: serverTimestamp(), status: 'active', level: 'red' };
+    await expect(set(ref(raw.db, `users/${bina.uid}/incomingAlerts/${strangerId}`), alert)).rejects.toThrow(/permission.denied/i);
     await expect(set(ref(raw.db, `users/${bina.uid}/messages/m`), { id: 'm', senderId: cara.uid, senderName: 'Cara', text: 'hi', timestamp: serverTimestamp(), type: 'alert' })).rejects.toThrow(/permission.denied/i);
     await expect(get(ref(raw.db, `users/${bina.uid}`))).rejects.toThrow(/permission.denied/i);
     // Making yourself someone's contact without their acceptance is refused too.
@@ -267,15 +269,17 @@ test.describe('alerts between two people', () => {
 
     // Control: before the block, the same kind of write is allowed.
     const raw = await rawClient(asha.email);
-    const alert = { alertId: 'y', fromUser: asha.uid, senderName: 'Asha', timestamp: serverTimestamp(), status: 'active', level: 'red' };
-    await set(ref(raw.db, `users/${bina.uid}/incomingAlerts/pre`), { ...alert, alertId: 'pre', status: 'stopped' });
+    const preId = `alert_${asha.uid}_${Date.now()}`;
+    const postId = `alert_${asha.uid}_${Date.now() + 1}`;
+    const alert = { alertId: postId, fromUser: asha.uid, senderName: 'Asha', timestamp: serverTimestamp(), status: 'active', level: 'red' };
+    await set(ref(raw.db, `users/${bina.uid}/incomingAlerts/${preId}`), { ...alert, alertId: preId, status: 'stopped' });
 
     await bina.page.goto('/contacts');
     bina.page.once('dialog', d => d.accept());
     await bina.page.getByRole('button', { name: 'Block Asha' }).click();
     await expect(bina.page.getByText(/Blocked \(1\)/)).toBeVisible();
 
-    await expect(set(ref(raw.db, `users/${bina.uid}/incomingAlerts/y`), alert)).rejects.toThrow(/permission.denied/i);
+    await expect(set(ref(raw.db, `users/${bina.uid}/incomingAlerts/${postId}`), alert)).rejects.toThrow(/permission.denied/i);
     await expect(set(ref(raw.db, `contactRequests/${bina.uid}/${asha.uid}`), { fromName: 'Asha', timestamp: serverTimestamp() })).rejects.toThrow(/permission.denied/i);
     await closeRaw(raw);
     await asha.context.close();

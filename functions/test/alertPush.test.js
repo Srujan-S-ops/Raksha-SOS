@@ -3,7 +3,7 @@
 //   npm run test:functions
 const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { sendAlertPush, PUSH_LIMIT, PUSH_WINDOW_MS } = require('../alertPush');
+const { sendAlertPush, PUSH_LIMIT, RED_PUSH_LIMIT, PUSH_WINDOW_MS } = require('../alertPush');
 
 const A = 'aliceAAAAAAAAAAAAAAAAAAAAAAA';
 const B = 'bobBBBBBBBBBBBBBBBBBBBBBBBBB';
@@ -121,17 +121,38 @@ describe('sendAlertPush', () => {
 });
 
 describe('push rate limit (notification spam)', () => {
-  it(`allows ${PUSH_LIMIT} pushes per window from one sender, then stops`, async () => {
+  it(`allows ${PUSH_LIMIT} orange/yellow pushes per window from one sender, then stops`, async () => {
     const results = [];
-    for (let i = 0; i < PUSH_LIMIT + 3; i++) results.push(await run(alert({ alertId: `a${i}` }), 1_000_000 + i));
+    for (let i = 0; i < PUSH_LIMIT + 3; i++) results.push(await run(alert({ alertId: `a${i}`, level: 'orange' }), 1_000_000 + i));
     assert.equal(results.filter((r) => r === 'sent').length, PUSH_LIMIT);
     assert.equal(results.filter((r) => r === 'rate-limited').length, 3);
     assert.equal(messaging.sent.length, PUSH_LIMIT);
   });
+  it(`red SOS has its own budget of ${RED_PUSH_LIMIT} per window`, async () => {
+    const results = [];
+    for (let i = 0; i < RED_PUSH_LIMIT + 2; i++) results.push(await run(alert({ alertId: `r${i}` }), 1_000_000 + i));
+    assert.equal(results.filter((r) => r === 'sent').length, RED_PUSH_LIMIT);
+    assert.equal(results.filter((r) => r === 'rate-limited').length, 2);
+  });
+  it('a burst of orange alerts cannot suppress the push for a real red SOS', async () => {
+    for (let i = 0; i < PUSH_LIMIT + 5; i++) await run(alert({ alertId: `o${i}`, level: 'orange' }), 1_000_000 + i);
+    assert.equal(await run(alert({ alertId: 'sos', level: 'yellow' }), 1_000_100), 'rate-limited');
+    assert.equal(await run(alert({ alertId: 'sos-red' }), 1_000_100), 'sent');
+  });
+  it("another sender's spam does not touch this sender's budget", async () => {
+    const C = 'carolCCCCCCCCCCCCCCCCCCCCCCC';
+    db.data.links[B][C] = { name: 'Carol', acceptedAt: 1 };
+    for (let i = 0; i < RED_PUSH_LIMIT + 3; i++) await run(alert({ alertId: `c${i}`, fromUser: C }), 1_000_000 + i);
+    assert.equal(await run(alert({ alertId: 'alice' }), 1_000_100), 'sent');
+  });
   it('allows pushes again after the window', async () => {
-    for (let i = 0; i < PUSH_LIMIT; i++) await run(alert(), 1_000_000 + i);
-    assert.equal(await run(alert(), 1_000_000 + 1), 'rate-limited');
-    assert.equal(await run(alert({ timestamp: 1_000_000 + PUSH_WINDOW_MS + 10 }), 1_000_000 + PUSH_WINDOW_MS + 10), 'sent');
+    for (let i = 0; i < PUSH_LIMIT; i++) await run(alert({ level: 'orange' }), 1_000_000 + i);
+    assert.equal(await run(alert({ level: 'orange' }), 1_000_000 + 1), 'rate-limited');
+    assert.equal(await run(alert({ level: 'orange', timestamp: 1_000_000 + PUSH_WINDOW_MS + 10 }), 1_000_000 + PUSH_WINDOW_MS + 10), 'sent');
+  });
+  it('reads limiter data left in the old format without failing', async () => {
+    db.data.rateLimits = { push: { [B]: { [A]: { other: { 0: 1_000_000 } } } } };
+    assert.equal(await run(alert({ level: 'orange' }), 1_000_001), 'sent');
   });
   it('fails open if the limiter is down (a missed SOS is worse than an extra push)', async () => {
     db.failTransactions = true;

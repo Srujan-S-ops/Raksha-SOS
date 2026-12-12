@@ -7,7 +7,7 @@ import { checkPermission, requestLocation, requestCameraAndMic, PermState } from
 type Item = { key: 'geolocation' | 'camera' | 'microphone'; label: string; why: string; icon: React.ReactNode };
 
 const ITEMS: Item[] = [
-  { key: 'geolocation', label: 'Location', why: 'Shared with your accepted contacts during an alert or safe walk.', icon: <MapPin className="w-5 h-5 text-info" /> },
+  { key: 'geolocation', label: 'Location', why: 'Shared with your accepted contacts during an alert or safe walk. During an SOS it keeps updating with the screen locked (a notification shows while it does), and stops when you end the alert.', icon: <MapPin className="w-5 h-5 text-info" /> },
   { key: 'camera', label: 'Camera', why: 'Records a short evidence clip during a red SOS.', icon: <Camera className="w-5 h-5" /> },
   { key: 'microphone', label: 'Microphone', why: 'Records sound with the clip, and for voice alerts if you turn them on.', icon: <Mic className="w-5 h-5 text-warn" /> },
 ];

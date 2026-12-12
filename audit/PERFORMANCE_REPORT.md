@@ -41,3 +41,9 @@ The app is a static export loaded from the APK's assets, so pages need no networ
 ## Firebase cost notes
 - Database writes per alert are now bounded by the throttle. The receiver's `seen` is one write.
 - No load test was run against the live project, as instructed. Budget alerts in Google Cloud **do not cap spending**. See FIREBASE_SECURITY_REPORT for budget, App Check and quota recommendations.
+
+## Phase 2 update (12 Dec 2026)
+- Native location: high accuracy, 10 s (red) / 15 s interval, active **only during an SOS**. Writes throttled to at most one per 5 s, after 25 m of movement, or a 60 s heartbeat. Retries back off to 60 s. 12 h TTL. Walks use alarms only (no polling).
+- Battery drain was **not measured** (the emulator can't measure it); see M29.
+- Release AAB 6.39 MB (was 5.98 MB): play-services-location and WorkManager added.
+- Server walk check: 43,200 runs/month, each an indexed query of at most 100 entries. Cost in BILLING_AND_COST_ESTIMATE.md.

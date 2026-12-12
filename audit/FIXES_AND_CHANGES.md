@@ -79,3 +79,35 @@ All on branch `audit/production-readiness`. Line numbers refer to the files as t
 - App Check, API-key restrictions, IAM, budgets, Auth settings: console access.
 - Revoking the Gemini key in `.env.local` (F-18): credential rotation.
 - Showing the requester's Safety ID on contact requests (F-23), and a countdown for volume ×5 (F-27): product decisions.
+
+---
+
+# Phase 2 changes (12 Dec 2026; not committed, nothing deployed)
+
+## F-12: native emergency layer (authorized architectural change)
+- New `android/app/src/main/java/com/raksha/sos/emergency/` (18 classes). See NATIVE_ANDROID_ARCHITECTURE.md.
+- `MainActivity` registers the plugin. Manifest: FGS location service, two non-exported receivers, 4 permissions. New notification icon `ic_stat_raksha`.
+- `build.gradle`: `play-services-location 21.3.0`, `work-runtime 2.10.5`, `org.json` for tests only. These are new libraries, not major upgrades.
+- JS bridge `lib/nativeEmergency.ts` (no-op on web). `lib/Store.tsx`: starts, adopts and stops native sessions; stops JS location writes while native is active; `activeSos` pointer adoption (multi-device and server); stop clears location; retention sweep (alerts 30 d, messages 90 d); `seen` receipt via `set`.
+- Safe walk: `lib/safeWalk.ts` `armWalk`/`disarmWalk`/`quickFix`; `app/walk/page.tsx` arms the native alarm and the server record, plus an "Alarms & reminders" prompt; `hooks/useSafeWalkWatchdog.ts` uses the shared deterministic IDs.
+- Server: `functions/safeWalk.js` plus `checkSafeWalks` in `functions/index.js` (every minute, maxInstances 1, retryCount 0).
+- Setup checklist: notifications, exact alarms, background restriction (Android).
+
+## Security and privacy fixes
+- **F-31** push limit: separate red budget (`functions/alertPush.js`, `RED_PUSH_LIMIT = 12`). **Test change:** the Phase 1 rate-limit tests used the default (red) level and now use orange. This is intentional: red no longer shares the orange budget. New tests cover the red budget and suppression.
+- **F-30, F-32, F-33** rules: receiver only `seen` or delete; location only while active; sender-bound alert IDs; plus `activeSos` and `safeWalks` nodes (`database.rules.json`). Tests whose alert IDs were free text (`a1`, `x`, `alert_fake`…) were moved to valid IDs, so every denial still tests the condition its title names (rules and e2e).
+- **F-34** stop writes `location:null`. **F-35** retention sweep. **F-38** account deletion ends the alert, removes `safeWalks`, halts native.
+- Receipt wording: "Seen by…" became "Opened on…" (`components/EmergencyOverlay.tsx`). e2e expectations were updated to the new wording, which makes a narrower claim.
+- Privacy policy and location disclosure: locked-screen sharing during an SOS, safe-walk record, retention (`components/PrivacyPolicy.tsx`, `app/settings/access/page.tsx`).
+
+## Bugs found by emulator testing
+- **F-36** `EmergencyService`: removed `setMinUpdateDistanceMeters(10)`, so the stationary heartbeat works.
+- **F-37** `EmergencyPlugin`: `Validation.wholeNumber` replaces Capacitor `getLong` (int-sized values were dropped). Diagnostic logs `RakshaWalk` contain timing and outcome only.
+
+## Build
+- `styles.xml`: `windowLightNavigationBar` marked `tools:targetApi="27"` (lint NewApi error, pre-existing). `local.properties` path escaped (machine-local, gitignored).
+
+## Tests added
+- `tests/database.rules.test.mjs` (+11), `functions/test/safeWalk.test.js` (10), `functions/test/alertPush.test.js` (+4), `tests/e2e/phase2.spec.ts` (7), `tests/e2e/helpers.ts` (`signIn`, `adminSet`, `adminGet`).
+- JVM tests: `android/app/src/test/...` (32).
+- Android emulator harness: `tests/android/harness.mjs` plus scenarios 01–04 (30 checks).

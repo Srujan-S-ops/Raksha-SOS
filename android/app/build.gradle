@@ -36,7 +36,12 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Native emergency service: battery-efficient fused location, deferred follow-up work.
+    implementation "com.google.android.gms:play-services-location:21.3.0"
+    implementation "androidx.work:work-runtime:2.10.5"
     testImplementation "junit:junit:$junitVersion"
+    // Real org.json for JVM unit tests (Android's copy is a stub there).
+    testImplementation "org.json:json:20250517"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

@@ -8,13 +8,20 @@
  * so alerts arrive even when Raksha is closed. The logic lives in alertPush.js (unit-tested).
  *
  * Cost guards: it runs only when an alert is *created* (live-location updates don't trigger it),
- * at most 3 copies at once, 256 MiB, 30 s, and at most 6 pushes per sender per receiver per
- * 10 minutes. Push delivery (FCM) itself is free.
+ * at most 3 copies at once, 256 MiB, 30 s, and at most 12 red / 6 other pushes per sender per
+ * receiver per 10 minutes. Push delivery (FCM) itself is free.
+ *
+ * checkSafeWalks: every minute, sends the missed-check-in SOS for safe walks whose phone never
+ * checked in (offline, switched off, force-stopped). Logic in safeWalk.js (unit-tested). One instance,
+ * one indexed query per run, at most 100 walks per run. About 43,000 runs a month, inside the free tier
+ * of 2 million invocations; Cloud Scheduler gives 3 jobs free per billing account.
  */
 const { onValueCreated } = require('firebase-functions/v2/database');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger } = require('firebase-functions');
 const admin = require('firebase-admin');
 const { sendAlertPush } = require('./alertPush');
+const { processExpiredWalks } = require('./safeWalk');
 
 admin.initializeApp();
 
@@ -47,6 +54,25 @@ exports.notifyIncomingAlert = onValueCreated(
     } catch (err) {
       // No user data in logs: only the error code.
       logger.error('alert push failed', { code: err && err.code, message: err && err.message });
+    }
+  },
+);
+
+exports.checkSafeWalks = onSchedule(
+  {
+    schedule: 'every 1 minutes',
+    region: DB_REGION,
+    maxInstances: 1,
+    memory: '256MiB',
+    timeoutSeconds: 60,
+    retryCount: 0,
+  },
+  async () => {
+    try {
+      const counts = await processExpiredWalks({ db: admin.database(), auth: admin.auth(), log: logger });
+      if (counts.checked) logger.info('safe walks checked', counts);
+    } catch (err) {
+      logger.error('safe walk check failed', { code: err && err.code, message: err && err.message });
     }
   },
 );

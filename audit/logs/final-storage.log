@@ -1,0 +1,32 @@
+
+> safety-women@0.1.0 test:storage
+> firebase emulators:exec --only storage --project demo-raksha "node --test tests/storage.rules.test.mjs"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m!  hub:[22m[39m emulator hub unable to start on port 4400, starting on 4401 instead.
+[33m[1m!  logging:[22m[39m Logging Emulator unable to start on port 4500, starting on 4501 instead.
+[33m[1m!  emulators:[22m[39m It seems that you are running multiple instances of the emulator suite for project demo-raksha. This may result in unexpected behavior.
+[36m[1mi [22m[39m Running script: [1mnode --test tests/storage.rules.test.mjs[22m
+▶ evidence uploads
+  ✔ owner can upload a small video clip for their own alert (417.3777ms)
+  ✔ signed-out users and other users cannot upload into someone's folder (41.2271ms)
+  ✔ unverified accounts cannot upload (50.6549ms)
+  ✔ rejects other file types, names, empty and oversized files (459.6601ms)
+  ✔ clips cannot be overwritten (39.0313ms)
+  ✔ only the owner can read, list or delete (140.3212ms)
+  ✔ everything outside evidence/ is closed (54.8402ms)
+✔ evidence uploads (1301.6324ms)
+ℹ tests 7
+ℹ suites 1
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2326.9583
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

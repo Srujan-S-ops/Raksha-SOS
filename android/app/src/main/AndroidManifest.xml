@@ -27,6 +27,23 @@
 
         </activity>
 
+        <!-- Live location during an active SOS / location share only (started from the app, stopped with the alert). -->
+        <service
+            android:name=".emergency.EmergencyService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Safe-walk alarms: only Raksha's own PendingIntents reach it. -->
+        <receiver android:name=".emergency.SafeWalkReceiver" android:exported="false" />
+
+        <!-- Re-arms safe-walk alarms and reports a paused SOS after a restart or app update. -->
+        <receiver android:name=".emergency.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -51,6 +68,14 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Android 13+: show alert notifications from trusted contacts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Foreground location service, only while an SOS or live-location share is active.
+         No ACCESS_BACKGROUND_LOCATION: the service is always started while the app is on screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Safe-walk check-in timer rings on time with the app closed (user can allow or deny in settings). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Re-arm safe-walk alarms after a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />

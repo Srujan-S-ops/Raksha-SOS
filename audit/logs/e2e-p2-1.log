@@ -1,0 +1,229 @@
+
+> safety-women@0.1.0 test:e2e
+> firebase emulators:exec --only auth,database,storage --project demo-raksha "playwright test"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, database, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mplaywright test[22m
+
+Running 40 tests using 1 worker
+
+  ok  1 tests\e2e\app.spec.ts:7:5 › public pages › /terms opens without an account (1.4s)
+  ok  2 tests\e2e\app.spec.ts:7:5 › public pages › /privacy opens without an account (1.4s)
+  ok  3 tests\e2e\app.spec.ts:7:5 › public pages › /delete-account opens without an account (3.2s)
+  ok  4 tests\e2e\app.spec.ts:14:3 › public pages › private screens send signed-out users to login (2.6s)
+  ok  5 tests\e2e\app.spec.ts:21:3 › public pages › delete-account page names the app and both ways to delete (490ms)
+[36m[1mi [22m[39m To verify the email address asha.1797093300657.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=z5F9n6FsBtPidmhNOqAZUOgcTCfPgcEhkdEHOdUOaBrF-j7A8VFOLF&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919330052600, use the code 303118.
+  ok  6 tests\e2e\app.spec.ts:30:3 › signup › needs the 18+ and terms checkbox, then signs in (3.6s)
+  ok  7 tests\e2e\app.spec.ts:36:3 › signup › rejects a weak password (630ms)
+  ok  8 tests\e2e\app.spec.ts:47:3 › signup › rejects a phone number that is not an Indian mobile (683ms)
+[36m[1mi [22m[39m To verify the email address dia.1797093305592.4@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=OPpsbm7VhebY3RPJdbmC9_BzP6zwMe6Gr61coC0cb977ccHm-WloBs&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919330544803, use the code 528039.
+  ok  9 tests\e2e\app.spec.ts:59:3 › signup › a new account must verify its phone and email before using the app (2.9s)
+[36m[1mi [22m[39m To verify the email address esha.1797093308444.6@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=CbFEGd6Qf3EnhqTfghS6CxNgNsZ_K_iW0FpnevTnWhOYsRG-UsqcwU&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919330830805, use the code 379076.
+[36m[1mi [22m[39m To verify the email address fara.1797093310891.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=GmxCgcUbeZ5ZoM9Rnxiri_0YB9RqrVmONmtxOunzM3cNMo64DFwMdg&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919330830805, use the code 704877.
+[WebServer] [browser] Phone verification failed: auth/account-exists-with-different-credential Firebase: Error (auth/account-exists-with-different-credential). (app/verify/page.tsx:85:13)
+  ok 10 tests\e2e\app.spec.ts:71:3 › signup › one phone number cannot verify two accounts (4.5s)
+[36m[1mi [22m[39m To verify the email address gita.1797093312978.9@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Hu9FNvDouPR0SXKIOO5zoQYMYh-QFa44FGoeQQjjmaT7PcJJOWzbDB&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919331285708, use the code 489102.
+[36m[1mi [22m[39m To verify the email address hema.1797093315193.11@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ArS2Xs-B6FvUl8oCdezy3gKv8Lz1y1z4q0ldoF6O2heEO8xE2XwBpQ&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919331507110, use the code 184496.
+  ok 11 tests\e2e\app.spec.ts:87:3 › phone and email verification › accepts the number written with +91, spaces or a leading 0 (4.1s)
+  ok 12 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "5123456789" (592ms)
+  ok 13 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "98765" (591ms)
+  ok 14 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "98765432101" (553ms)
+  ok 15 tests\e2e\app.spec.ts:99:5 › phone and email verification › sign-up rejects "abcdefghij" (564ms)
+[36m[1mi [22m[39m To verify the email address isha.1797093319441.13@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=4vJb475R5Kzv7YBgqMrCCUYASsmQEZFhUHiQIOzT6sIBOucpBMdFve&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919331932012, use the code 539393.
+[WebServer] [browser] Phone verification failed: auth/invalid-verification-code Firebase: Error (auth/invalid-verification-code). (app/verify/page.tsx:85:13)
+  ok 16 tests\e2e\app.spec.ts:112:3 › phone and email verification › a wrong SMS code is refused, the right one works (1.9s)
+[36m[1mi [22m[39m To verify the email address jaya.1797093321394.15@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=UlzAP-4D5J5YRJ_diq3iIj73dfFqYBUhZYPeKXwtIgJccvC6AHcqcK&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919332126014, use the code 247250.
+[36m[1mi [22m[39m To verify the phone number +919332292416, use the code 373626.
+  ok 17 tests\e2e\app.spec.ts:124:3 › phone and email verification › "Change" goes back to the number, which can then be corrected (2.8s)
+[36m[1mi [22m[39m To verify the email address kavya.1797093324310.18@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=itigEQkale0O7y9txWihKuHl8IgZ1Hlk_jj-bm1NgxCLH6Xh_cctS_&apiKey=fake-api-key
+  ok 18 tests\e2e\app.spec.ts:134:3 › phone and email verification › an unverified account that signs in again is sent back to /verify (2.1s)
+[36m[1mi [22m[39m To verify the email address lata.1797093327041.20@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=earq5UHYGadi9kWHjk6sEJJ18DYAs911ocD--vMPY_8wurr7kF0ROT&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919332692519, use the code 092604.
+  ok 19 tests\e2e\app.spec.ts:146:3 › phone and email verification › /verify sends signed-out users to login and verified users home (3.5s)
+[36m[1mi [22m[39m To verify the email address mira.1797093329737.22@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=cZ3PF6mBHMW_CdjntU5yL4cf5GLBAzOxXMGIiAdT7I7dN99xzAeeqU&apiKey=fake-api-key
+  ok 20 tests\e2e\app.spec.ts:155:3 › phone and email verification › signing out from /verify works (941ms)
+[36m[1mi [22m[39m To verify the email address neha.1797093330799.24@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=UQWctXvGXo6dCTMzJXWCkgFphWxLMWD4Zr3hrgFd5R96h125vgpiOt&apiKey=fake-api-key
+  ok 21 tests\e2e\app.spec.ts:162:3 › phone and email verification › an account that never verified can still delete itself in the app (1.8s)
+[36m[1mi [22m[39m To verify the email address oviya.1797093332475.26@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=OpUpDFouZffX1XjKpVE5pb55gMv4qbWXznqLrYJ3LP2nFIk1Gkhz38&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919333235425, use the code 300935.
+[36m[1mi [22m[39m To verify the email address pooja.1797093335169.27@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=-desm00eQ2s4_DmPLhirQ7Jc00SFX0S738XxY4e3vNNiOR_hzj9_Hz&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919333235425, use the code 641581.
+  ok 22 tests\e2e\app.spec.ts:177:3 › phone and email verification › a deleted account frees its number for a new account (4.8s)
+  ok 23 tests\e2e\app.spec.ts:193:3 › legal pages describe the phone number › privacy policy says why the number is collected and who sends the SMS (461ms)
+  ok 24 tests\e2e\app.spec.ts:200:3 › legal pages describe the phone number › delete-account page lists the verified number (427ms)
+  ok 25 tests\e2e\app.spec.ts:205:3 › legal pages describe the phone number › sign-up tells people their number stays private (418ms)
+[36m[1mi [22m[39m To verify the email address asha.1797093338566.29@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=CFNka2OxkKLWUB-fMAZbiH5oI58jMB_hB2K33sgvoyAqYUGnVFABmK&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919333845028, use the code 748014.
+[36m[1mi [22m[39m To verify the email address bina.1797093341015.31@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Rp2hq-L0UKROfGaAnrE3fYDHmZGZvQGUvvJSxTQcBQSdutbpVaYZpm&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919334090630, use the code 033238.
+  ok 26 tests\e2e\app.spec.ts:212:3 › alerts between two people › SOS reaches an accepted contact, with the name they saved (9.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797093347605.33@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=3crpI5582HcJ-R6MSynkbtxzqH7CTQ5qQzEwAewHva7b_KiLbEbH1V&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919334744532, use the code 820593.
+[36m[1mi [22m[39m To verify the email address bina.1797093349989.35@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=GLCqaFB3y9HIRGgkqLQ3iRdzdgvskuLb9WXJnQ3FvdO3OrG_prBCED&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919334987634, use the code 133583.
+[2026-12-12T16:35:53.292Z]  @firebase/database: FIREBASE WARNING: set at /users/zHW0L93U1WEgDy4Xyty8NvWEc520/incomingAlerts/alert_fake failed: permission_denied 
+  x  27 tests\e2e\app.spec.ts:227:3 › alerts between two people › a contact cannot pose as someone else ("Mom") in an alert (5.9s)
+[36m[1mi [22m[39m To verify the email address bina.1797093355144.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=oTfY9al1xOoMcxM7FH-CZELw046JY1lReiqFPejbd2hUsUOSLW8gj8&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919335498800, use the code 778489.
+[36m[1mi [22m[39m To verify the email address cara.1797093357677.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=XGtpg4PIoY_K8kXJWMvcDibsFe0Qu6w5VRAVat6iPTPQ1vtq1PuDRb&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919335757002, use the code 069202.
+[2026-12-12T16:36:00.034Z]  @firebase/database: FIREBASE WARNING: set at /users/sg3l8HvrqWUtU5BOuDOYUE9IiHfo/incomingAlerts/x failed: permission_denied 
+[2026-12-12T16:36:00.080Z]  @firebase/database: FIREBASE WARNING: set at /users/sg3l8HvrqWUtU5BOuDOYUE9IiHfo/messages/m failed: permission_denied 
+[2026-12-12T16:36:00.086Z]  @firebase/database: FIREBASE WARNING: set at /links/sg3l8HvrqWUtU5BOuDOYUE9IiHfo/iVGn7kv5UJWZO7hiw7RyuZF7eK2U failed: permission_denied 
+  ok 28 tests\e2e\app.spec.ts:246:3 › alerts between two people › strangers cannot alert, message or read anyone (5.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797093360444.5@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=8VrUcLSty37Xfhh8OPwyF7LpD7MyDi7ChpwnQRa7l92nEhYPs9uM8Z&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919336031504, use the code 315071.
+[36m[1mi [22m[39m To verify the email address bina.1797093362743.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=kfrCfstGovVcPnhuyT0lE1XbNDJFYCjDtqM3El1PfxcryTslorH_tL&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919336262306, use the code 958329.
+[2026-12-12T16:36:05.664Z]  @firebase/database: FIREBASE WARNING: set at /users/QaxsaSyPTkhUAm5kDx7LjjXfNFaJ/incomingAlerts/pre failed: permission_denied 
+  x  29 tests\e2e\app.spec.ts:263:3 › alerts between two people › blocking stops a contact's alerts and new requests (5.3s)
+[36m[1mi [22m[39m To verify the email address asha.1797093367242.1@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=J4LbQjgTzt5dTS-ML2g58qE0BPTSHHdLHfCgwuJUvBPv9lsb6WlK6p&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919336712500, use the code 121189.
+  ok 30 tests\e2e\app.spec.ts:287:3 › account › deleting the account removes the login (4.4s)
+[36m[1mi [22m[39m To verify the email address asha.1797093371489.3@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=3uc-J8c-koxf81SffGY-CrQln-7NRlaLY4BqBt1S-_YfF-czZ1AXs3&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919337138102, use the code 740450.
+  ok 31 tests\e2e\sos.spec.ts:29:3 › SOS delivery status (never claims more than the server confirmed) › with no accepted contact the screen says nobody was alerted (5.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797093377292.5@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=8BmyCwIMC44TDy4cmbXSBnYuum3hp35s_YCrGfulGW-kz6OnKF1c-H&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919337715204, use the code 162033.
+[36m[1mi [22m[39m To verify the email address bina.1797093379805.7@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ST1J32Ryst4NdxSRQglF24RCcym3fI6ZWUXvBp9RHzyiVHc-YD44P3&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919337968206, use the code 800963.
+  ok 32 tests\e2e\sos.spec.ts:38:3 › SOS delivery status (never claims more than the server confirmed) › SOS shows "sent" once the server stores it, then "seen" once the contact's app shows it (10.2s)
+[36m[1mi [22m[39m To verify the email address asha.1797093387512.9@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=2tj6SfpfeszM8QsXhm0_-yg9C5eOrmVhyghYpgOBoP0ArhD3rjCNRs&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919338733508, use the code 524593.
+[36m[1mi [22m[39m To verify the email address bina.1797093390365.11@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Gid8aroy47ok_kauZJoI3-7ZMr7516A2L45HnygmRbtUG1tyMbmF04&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919339023310, use the code 941879.
+  ok 33 tests\e2e\sos.spec.ts:61:3 › SOS delivery status (never claims more than the server confirmed) › offline: the screen says "Sending", not "sent", and catches up when the connection returns (18.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797093405513.13@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=cQJO7ci9xPyFvh8DCZziZapHkEqAE1obaey7m0207LswGNVKZLeqCM&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919340534912, use the code 156590.
+[36m[1mi [22m[39m To verify the email address bina.1797093407834.15@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Z1m1YG647YVTM5zDI9F1y6pscHjTa4D0-rICB2DlexBoCOaNYtu7Tw&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919340773314, use the code 042048.
+  ok 34 tests\e2e\sos.spec.ts:81:3 › SOS delivery status (never claims more than the server confirmed) › two triggers in the same moment start only one alert (8.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797093413554.17@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=_tzj9-c6gBzequ4irotCu53TJ_hHG_WSYtMJXH979yxP2c4K4AYa3m&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919341340416, use the code 678536.
+[36m[1mi [22m[39m To verify the email address bina.1797093416069.19@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=vheoetmOo7f2I3s15bJ4gg3wFr8OT6Td3iMQvTYySGPPuo6OJnK0R2&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919341593118, use the code 872980.
+  ok 35 tests\e2e\sos.spec.ts:101:3 › SOS delivery status (never claims more than the server confirmed) › contacts see how fresh and how precise the location is (9.8s)
+[36m[1mi [22m[39m To verify the email address asha.1797093423375.21@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=2fQtCITTJNGNwLPgCjyhKwCRwCkll9AhFVPFM_fu-fuj-EHNo74978&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919342323920, use the code 107936.
+  ok 36 tests\e2e\sos.spec.ts:119:3 › safe walk works from any screen › time up while on another screen: the check-in prompt opens (3.0s)
+[36m[1mi [22m[39m To verify the email address asha.1797093426414.23@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ffi5oowj8F-lV9SQV1RvSTqLbncs33l5JAcu1GQXA3I9z1ppKq9Ogd&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919342628622, use the code 563399.
+[36m[1mi [22m[39m To verify the email address bina.1797093428734.25@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=5AlTNwSLA_yXbT9v76e7N2l3IbugMe7kmIaQnMdJluVYTbE7S_g-0m&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919342862624, use the code 068978.
+  ok 37 tests\e2e\sos.spec.ts:128:3 › safe walk works from any screen › no check-in: SOS goes out even though the Safe walk screen was never open (7.9s)
+[36m[1mi [22m[39m To verify the email address asha.1797093434346.27@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=S6xXf6iETC3aafOHMAJBVWm6PZ22vbubrl_MnwqFoYElgCybOoSCPn&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919343421726, use the code 841110.
+[36m[1mi [22m[39m To verify the email address bina.1797093436616.29@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=Dj7-DpFV8-Oteg2R9TGblvu_tsS2LJ0pKPvd9v93k5hZ3GZSQUWaxh&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919343650428, use the code 410091.
+  ok 38 tests\e2e\sos.spec.ts:144:3 › Safety PIN › wrong PINs lock out; the duress PIN still works and keeps the alert running (7.9s)
+[36m[1mi [22m[39m To verify the email address asha.1797093442286.31@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=AJwKKg6YKEpPRt692PNQ3_8LGMH0VvVo6BtsR3FGJNRt8gJAl9HkAq&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919344216230, use the code 753005.
+[36m[1mi [22m[39m To verify the email address bina.1797093444481.33@example.test, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=ZxAwLDSzx94RzWK0ga5qcHulfL_6dAbVfANp5o-gFZxMfXCON-v26a&apiKey=fake-api-key
+[36m[1mi [22m[39m To verify the phone number +919344436932, use the code 286770.
+  ok 39 tests\e2e\sos.spec.ts:182:3 › sign-out during an alert › contacts are told live location stopped (6.3s)
+  -  40 tests\e2e\tour.spec.ts:11:1 › screen tour
+
+
+  1) tests\e2e\app.spec.ts:227:3 › alerts between two people › a contact cannot pose as someone else ("Mom") in an alert 
+
+    Error: PERMISSION_DENIED: Permission denied
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:909:23
+        at exceptionGuard (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\util\util.ts:540:5)
+        at repoCallOnCompleteCallback (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:899:5)
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:587:7
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\PersistentConnection.ts:618:9
+        at PersistentConnection.onDataMessage_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\PersistentConnection.ts:650:9)
+        at Connection.onDataMessage_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:321:10)
+        at Connection.onPrimaryMessageReceived_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:313:12)
+        at WebSocketConnection.onMessage (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:210:16)
+        at WebSocketConnection.appendFrame_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:300:12)
+        at WebSocketConnection.handleIncomingFrame (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:352:14)
+        at Client.mySock.onmessage (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:222:12)
+        at Client.dispatchEvent (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api\event_target.js:24:30)
+        at Client._receiveMessage (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api.js:154:10)
+        at Client.<anonymous> (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api.js:36:49)
+        at Client.<anonymous> (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:485:14)
+        at pipe (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:37:40)
+        at Pipeline._loop (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:44:3)
+        at Pipeline.processIncomingMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:13:8)
+        at Extensions.processIncomingMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\websocket_extensions.js:145:20)
+        at Client._emitMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:471:22)
+        at Client._emitFrame (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:429:19)
+        at Client.parse (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:151:18)
+        at Client.parse (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\client.js:63:58)
+        at IO.write (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\streams.js:80:16)
+
+    Error Context: test-results\app-alerts-between-two-peo-3fe86-omeone-else-Mom-in-an-alert\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\app-alerts-between-two-peo-3fe86-omeone-else-Mom-in-an-alert\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\app-alerts-between-two-peo-3fe86-omeone-else-Mom-in-an-alert\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\e2e\app.spec.ts:263:3 › alerts between two people › blocking stops a contact's alerts and new requests 
+
+    Error: PERMISSION_DENIED: Permission denied
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:909:23
+        at exceptionGuard (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\util\util.ts:540:5)
+        at repoCallOnCompleteCallback (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:899:5)
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\Repo.ts:587:7
+        at C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\PersistentConnection.ts:618:9
+        at PersistentConnection.onDataMessage_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\core\PersistentConnection.ts:650:9)
+        at Connection.onDataMessage_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:321:10)
+        at Connection.onPrimaryMessageReceived_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:313:12)
+        at WebSocketConnection.onMessage (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\Connection.ts:210:16)
+        at WebSocketConnection.appendFrame_ (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:300:12)
+        at WebSocketConnection.handleIncomingFrame (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:352:14)
+        at Client.mySock.onmessage (C:\Users\salma\Vs code\safety-women\node_modules\@firebase\database\src\realtime\WebSocketConnection.ts:222:12)
+        at Client.dispatchEvent (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api\event_target.js:24:30)
+        at Client._receiveMessage (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api.js:154:10)
+        at Client.<anonymous> (C:\Users\salma\Vs code\safety-women\node_modules\faye-websocket\lib\faye\websocket\api.js:36:49)
+        at Client.<anonymous> (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:485:14)
+        at pipe (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:37:40)
+        at Pipeline._loop (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:44:3)
+        at Pipeline.processIncomingMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\pipeline\index.js:13:8)
+        at Extensions.processIncomingMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-extensions\lib\websocket_extensions.js:145:20)
+        at Client._emitMessage (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:471:22)
+        at Client._emitFrame (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:429:19)
+        at Client.parse (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\hybi.js:151:18)
+        at Client.parse (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\driver\client.js:63:58)
+        at IO.write (C:\Users\salma\Vs code\safety-women\node_modules\websocket-driver\lib\websocket\streams.js:80:16)
+
+    Error Context: test-results\app-alerts-between-two-peo-8b52f-t-s-alerts-and-new-requests\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\app-alerts-between-two-peo-8b52f-t-s-alerts-and-new-requests\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\app-alerts-between-two-peo-8b52f-t-s-alerts-and-new-requests\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests\e2e\app.spec.ts:227:3 › alerts between two people › a contact cannot pose as someone else ("Mom") in an alert 
+    tests\e2e\app.spec.ts:263:3 › alerts between two people › blocking stops a contact's alerts and new requests 
+  1 skipped
+  37 passed (2.8m)
+[33m[1m! [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mplaywright test[22m" exited with code 1

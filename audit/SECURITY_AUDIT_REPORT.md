@@ -91,3 +91,36 @@ Details for every fixed item (problem, impact, files and lines, fix, tests) are 
 2. Without App Check, scripted abuse by verified accounts is possible within the rules (cost, spam towards people who accepted them).
 3. Push delivery depends on FCM, Android battery optimisation and the contact's notification permission. The app shows "delivered to Raksha", never "delivered to the phone", and "seen" only from the contact's own receipt.
 4. A determined attacker with physical access and root can read local data (PIN hashes, alert state).
+
+---
+
+# Phase 2 update (12 Dec 2026)
+
+**F-12 is now Fixed (native foreground service, alarms, server walk check), verified on the Android emulator only.** Physical-device verification is outstanding. Android limits that no app can overcome are listed in NATIVE_ANDROID_ARCHITECTURE.md (F-42).
+
+## New findings
+| ID | Severity | Finding | Status | Test |
+|---|---|---|---|---|
+| F-31 | **High** | Push rate limit shared one bucket across levels. A few orange or yellow alerts from the sender used it up, and the red SOS that followed got no push. | Fixed: red has its own budget (12 / 10 min / pair) | functions tests |
+| F-30 | Medium | The receiver could rewrite their whole copy of an alert (status, level, location) while keeping `fromUser`. That meant receipts and states shown to the sender could be falsified. | Fixed: receiver may only delete or set `seen` | rules "phase 2" |
+| F-32 | Medium | A late or queued location write could re-add location to a stopped alert. | Fixed: rules accept location only while `status=='active'` | rules, e2e, emulator B6 |
+| F-34 | Medium | Stopping an SOS left the last location in every contact's copy indefinitely. | Fixed: stop writes `location:null` | e2e, emulator A7 |
+| F-35 | Medium | No retention: alerts and messages were kept forever. | Partly fixed: client sweep (alerts 30 d, messages 90 d). Server-side job and clip lifecycle recommended. | e2e |
+| F-36 | Medium | Native: the distance filter suppressed fixes while stationary, so the 60 s heartbeat never ran. Contacts couldn't tell "standing still" from "phone gone". | Fixed | emulator A6 |
+| F-37 | Medium | Native: Capacitor `getLong` silently replaced int-sized values with the default, so the walk grace was always 30 s. | Fixed (`Validation.wholeNumber`) | JVM test, emulator C1 |
+| F-33 | Low | Alert IDs were free-form (not bound to the sender). | Fixed: `alert_{uid}_{digits}` enforced | rules |
+| F-38 | Low | Account deletion didn't end a running alert, remove the safe-walk record, or stop the native session. | Fixed | tsc / review |
+| F-41 | Low | The receiver's push notification is `public` on the lock screen and names the sender. | **Open** (product decision) | — |
+| F-43 | Low | The SMS backup goes to the number the user typed for a contact; it isn't verified. A typo sends location to a stranger. | **Open** (recommend confirming numbers in setup) | — |
+| F-39 | Low | Two phones on one account pressing SOS in the same instant can create two alerts (the pointer is last-writer-wins). | Residual | e2e (sequential case passes) |
+| F-40 | Info | `phone_number` proves SMS receipt at verification time, not current ownership (SIM recycling). Console test numbers bypass SMS. | Documented; owner check | — |
+| F-42 | Info | Force-stop, reboot (no background location), permission revocation, power-off: Android stops on-device sharing. | Documented; mitigations in place | emulator B7, B10, C3 |
+
+Re-audit details, receipts, phone ownership and push-suppression analysis: PRIVACY_ABUSE_AND_REAUDIT.md.
+
+## Native layer security review
+- Raksha's components are not exported. The plugin validates every input. Endpoints are fixed; emulator endpoints are refused in release builds.
+- Refresh token: KeyStore AES-GCM, stored only while needed, `user_id` checked against the session (emulator D6, D7; JVM tests).
+- No rule weakening: the native code writes through the same rules with the user's ID token.
+- No new permissions beyond FGS location, exact alarm (user-granted), and boot completed. No background location, SMS or call permissions.
+- Release bundle inspected: not debuggable, cleartext off, no emulator endpoints, only the public web API key.

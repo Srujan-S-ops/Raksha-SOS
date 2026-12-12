@@ -70,3 +70,26 @@ Key: **A** = automated test, run and passing · **S** = simulated in an automate
 
 ## Recommendation
 Before a public launch, either (a) add a native Android foreground service (type `location`) that keeps sharing location during an active alert with the screen locked, and declare it in Play Console with the required video, or (b) keep the current foreground-only design and run the device tests in MANUAL_TESTING_CHECKLIST.md to document exactly how long sharing survives a locked screen on 3+ phones. The listing and Terms must match whichever is true.
+
+---
+
+# Phase 2 update (12 Dec 2026): native background reliability
+
+F-12 is addressed by a native foreground location service, AlarmManager walk alarms and a server-side walk check (NATIVE_ANDROID_ARCHITECTURE.md). Updated scenario results (E = Android **emulator**, not a physical device; full table in BACKGROUND_SERVICE_TEST_REPORT.md):
+
+| Scenario | Before (Phase 1) | Now |
+|---|---|---|
+| Screen locked / app minimised during SOS | Location stopped within minutes | Continues (E: A5, A6) |
+| Doze + battery saver | Stopped | Continues (E: B2) |
+| Offline then reconnect while locked | Paused; JS queue on resume | Newest position sent on reconnect (E: B1) |
+| Process killed | Stopped until reopened | Restarts and resumes (E: B4, B5) |
+| Permission revoked | — | Stops cleanly and tells the user (E: B7) |
+| Signed out / account disabled | Contacts notified (F-13) | Native also halts and tells the user (E: B8) |
+| Reboot | Stopped silently | User notified; contacts get a "phone restarted" notice; sharing resumes when opened (E: C3–C5) |
+| Force-stop | Stopped | **Still stops: Android rule.** Alert stays active with the last location time (E: B10) |
+| Safe walk with the app closed | Missed until reopened | Native alarm fires: exact on time (E: C1, 3 ms); inexact 14–42 s late (E: C2, B9) |
+| Safe walk with the phone off, offline or force-stopped | Missed | Server fires about 2–3 min after grace (unit tests; **not deployed**) |
+| SOS from several phones / server | — | One alert, adopted everywhere; stop anywhere (browser e2e) |
+| Cancel offline with queued updates | Location could reappear | Stop delivered on reconnect; no location (E: B6, e2e) |
+
+Still **not** possible on any phone: sharing after force-stop or power-off, restarting location after a reboot without the user opening the app, and guaranteed exact alarms when the user hasn't allowed them. Guaranteed push delivery is also out of reach.

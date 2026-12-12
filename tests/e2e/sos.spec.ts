@@ -45,12 +45,12 @@ test.describe('SOS delivery status (never claims more than the server confirmed)
 
     await holdSOS(asha.page);
     await expect(sosStatus(asha.page)).toHaveText('SOS sent');
-    await expect(asha.page.getByText(/we can't confirm they've seen it yet/).last()).toBeVisible();
+    await expect(asha.page.getByText(/we can't confirm anyone has opened it yet/).last()).toBeVisible();
 
     // Bina opens Raksha: her app marks the alert seen, and Asha's screen says so.
     await bina.page.goto('http://localhost:3100/');
     await expect(bina.page.getByText('Asha needs help')).toBeVisible();
-    await expect(asha.page.getByText('Seen by your contact.').last()).toBeVisible();
+    await expect(asha.page.getByText('Opened on your contact\u2019s phone.').last()).toBeVisible();
     const [a] = await alerts(bina);
     expect(a.seen).toBe(true);
 
@@ -186,7 +186,7 @@ test.describe('sign-out during an alert', () => {
     await asha.page.goto('/');
     await expect(asha.page.getByText(/Protected · 1 contact/)).toBeVisible();
     await asha.page.getByRole('button', { name: /Share location/ }).click();
-    await expect(asha.page.getByText(/Seen by your contact|Delivered to Raksha/).first()).toBeVisible();
+    await expect(asha.page.getByText(/Opened on your contact|Delivered to Raksha/).first()).toBeVisible();
     await asha.page.goto('/profile');
     asha.page.once('dialog', d => d.accept());
     await asha.page.getByRole('button', { name: 'Log out' }).click();

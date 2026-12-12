@@ -168,3 +168,11 @@ Totals: Config: 29 · Skim: 29 · Full: 50 · Asset: 40 · Full (new): 11.
 | `tests/unit/authErrors.test.ts` | Full (new) |  |
 | `tests/unit/safeMath.test.ts` | Full (new) |  |
 | `tests/unit/sosLogic.test.ts` | Full (new) |  |
+
+## Phase 2 files (12 Dec 2026), reviewed and tested
+- [x] `android/app/src/main/java/com/raksha/sos/emergency/*.java` (18 files): reviewed; JVM and emulator tests
+- [x] `android/app/src/main/java/com/raksha/sos/MainActivity.java`, `AndroidManifest.xml`, `build.gradle`, `res/drawable/ic_stat_raksha.xml`, `res/values/styles.xml`
+- [x] `android/app/src/test/java/com/raksha/sos/emergency/*` (4 test classes)
+- [x] `lib/nativeEmergency.ts`, `lib/Store.tsx`, `lib/safeWalk.ts`, `lib/account.ts`, `hooks/useSafeWalkWatchdog.ts`, `app/walk/page.tsx`, `components/EmergencyOverlay.tsx`, `components/SetupChecklist.tsx`, `components/PrivacyPolicy.tsx`, `app/settings/access/page.tsx`
+- [x] `functions/safeWalk.js`, `functions/alertPush.js`, `functions/index.js`, `functions/test/*`
+- [x] `database.rules.json`, `tests/database.rules.test.mjs`, `tests/e2e/*`, `tests/android/*`

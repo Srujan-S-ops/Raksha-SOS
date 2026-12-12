@@ -3,11 +3,15 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
-import { ref, onValue, set, update, remove, serverTimestamp, query, orderByChild, limitToLast, startAt } from 'firebase/database';
+import { ref, onValue, set, update, remove, get, serverTimestamp, query, orderByChild, limitToLast, limitToFirst, startAt, endAt } from 'firebase/database';
 import { LEGAL } from '@/lib/legal';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { checkPin, loadPins, PinResult } from '@/lib/pin';
 import { disablePush } from '@/lib/push';
+import {
+  startNativeSession, stopNativeSession, updateNativeContacts, haltNative, getNativeState,
+  onNativeLocation, onNativeState, nativeAvailable,
+} from '@/lib/nativeEmergency';
 import {
   isValidSafetyId, summarizeDelivery, shouldSendLocation, isValidCoordinate,
   type DeliveryState, type DeliverySummary,
@@ -111,7 +115,9 @@ interface AppContextType {
    * silent: no screens/SMS app opened (used by the disguise calculator).
    * hidden: the alert runs but the UI acts as if nothing is happening (duress).
    */
-  triggerSOS: (level?: ThreatLevel, opts?: { silent?: boolean; hidden?: boolean; evidenceMs?: number }) => void;
+  triggerSOS: (level?: ThreatLevel, opts?: SosOptions) => void;
+  /** True while the Android foreground service is sharing location (works with the screen locked). */
+  backgroundSharing: boolean;
   /** Signed in but hasn't accepted the current Terms/Privacy version (or confirmed their age). */
   needsConsent: boolean;
   acceptConsent: () => Promise<void>;
@@ -132,7 +138,7 @@ interface AppContextType {
   updateName: (name: string) => Promise<void>;
   inbox: AppMessage[];
   /** Resolves when every accepted contact's copy was accepted or refused by the server. */
-  sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[]) => Promise<void>;
+  sendAppMessage: (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[], fromUid?: string, msgId?: string) => Promise<void>;
   shakeAlertActive: boolean;
   setShakeAlertActive: (val: boolean) => void;
   language: string;
@@ -143,6 +149,14 @@ interface AppContextType {
   disguiseActive: boolean;
   setDisguiseActive: (v: boolean) => void;
 }
+
+/**
+ * silent: no screens/SMS app opened (used by the disguise calculator).
+ * hidden: the alert runs but the UI acts as if nothing is happening (duress).
+ * alertId: use this ID (a missed safe-walk check-in uses the same ID as the native alarm and the server,
+ * so contacts get one alert whoever sends it first).
+ */
+export type SosOptions = { silent?: boolean; hidden?: boolean; evidenceMs?: number; alertId?: string };
 
 const AppContext = createContext<AppContextType | null>(null);
 
@@ -158,6 +172,9 @@ const DISMISSED_KEY = 'dismissedAlerts';
 const activeAlertKey = (uid: string) => `activeAlert:${uid}`;
 /** Contacts whose copy of my active alert the server confirmed, so a restart doesn't resend to them. */
 const deliveredKey = (uid: string) => `activeAlertDelivered:${uid}`;
+/** The receiver's own copies of old alerts and messages are deleted after this (data minimisation). */
+export const ALERT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+export const MESSAGE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 /** Manual "Try again" presses allowed per alert, so a stuck screen can't spam contacts. */
 const MAX_MANUAL_RETRIES = 3;
 
@@ -196,6 +213,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [pinConfigured, setPinConfigured] = useState(false);
   const [contactsSnapLoaded, setContactsSnapLoaded] = useState(false);
   const [delivery, setDelivery] = useState<Record<string, DeliveryState>>({});
+  const [backgroundSharing, setBackgroundSharing] = useState(false);
   const { captureEvidence } = useAudioVault();
 
   const router = useRouter();
@@ -216,6 +234,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   /** Last location actually written to contacts (for throttling). */
   const lastSentLocationRef = useRef<{ lat: number; lng: number; accuracy?: number; sentAt: number } | null>(null);
   const deliveryRef = useRef<Record<string, DeliveryState>>({});
+  /** The native service is writing location (the web layer then only shows it). */
+  const nativeActiveRef = useRef(false);
+  /** The active-SOS pointer was seen on the server for this alert (so its removal means "stopped elsewhere"). */
+  const pointerSeenRef = useRef<string | null>(null);
   const retriesRef = useRef(0);
   useEffect(() => {
     acceptedContactsRef.current = contacts.filter(c => c.status === 'accepted');
@@ -247,6 +269,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         deliveryRef.current = {};
         setDelivery({});
         setContactsSnapLoaded(false);
+        nativeActiveRef.current = false;
+        pointerSeenRef.current = null;
+        setBackgroundSharing(false);
       }
     });
     return () => unsubscribe();
@@ -352,6 +377,16 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         .sort((a, b) => b.timestamp - a.timestamp);
       setIncomingAlert(active[0] ?? null);
     }));
+
+    // Data minimisation: delete my own old copies (alerts after 30 days, messages after 90). Bounded per run.
+    const sweep = async (path: string, maxAge: number) => {
+      try {
+        const old = await get(query(ref(db, `users/${userId}/${path}`), orderByChild('timestamp'), endAt(Date.now() - maxAge), limitToFirst(100)));
+        if (old.exists()) await Promise.allSettled(Object.keys(old.val()).map(k => remove(ref(db, `users/${userId}/${path}/${k}`))));
+      } catch { /* offline: next time */ }
+    };
+    sweep('incomingAlerts', ALERT_RETENTION_MS);
+    sweep('messages', MESSAGE_RETENTION_MS);
 
     return () => {
       unsubs.forEach(u => u());
@@ -476,10 +511,10 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   // --- Messaging & alerts (only reach contacts who accepted; rules enforce this too) ---
-  const sendAppMessage = useCallback(async (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[], fromUid?: string) => {
+  const sendAppMessage = useCallback(async (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[], fromUid?: string, fixedId?: string) => {
     const me = fromUid || userIdRef.current;
     if (!me) return;
-    const msgId = `msg_${Date.now()}_${randomSuffix()}`;
+    const msgId = fixedId && /^msg_[A-Za-z0-9_]{1,100}$/.test(fixedId) ? fixedId : `msg_${Date.now()}_${randomSuffix()}`;
     const msg: Record<string, unknown> = {
       id: msgId,
       senderId: me,
@@ -530,7 +565,27 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       });
   }, [setDeliveryState]);
 
-  const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: { silent?: boolean; hidden?: boolean; evidenceMs?: number } = {}) => {
+  /** Hands live location to the native service (Android). The web path keeps working if it can't start. */
+  const startNative = useCallback((alert: AlertEvent, hidden: boolean) => {
+    startNativeSession({
+      uid: alert.fromUser, alertId: alert.alertId, level: alert.level, senderName: alert.senderName,
+      contacts: acceptedContactsRef.current.map(c => c.id), hidden, location: locationRef.current,
+    }).then(r => {
+      const current = activeAlertRef.current;
+      if (!current || current.alertId !== alert.alertId) {
+        // The alert ended while the service was starting.
+        if (r.started) stopNativeSession(alert.alertId);
+        return;
+      }
+      nativeActiveRef.current = r.started;
+      setBackgroundSharing(r.started);
+      if (!r.started && r.reason === 'no_location_permission') {
+        setLocationError('Location permission is off. Turn it on so contacts can find you.');
+      }
+    });
+  }, []);
+
+  const triggerSOS = useCallback((level: ThreatLevel = 'red', opts: SosOptions = {}) => {
     const me = userIdRef.current;
     if (!me) return;
     // An alert is already running (possibly hidden by a duress PIN): don't start a second one.
@@ -545,7 +600,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setDuressActive(true);
       localStorage.setItem(`duress:${me}`, '1');
     }
-    const alertId = `alert_${me}_${Date.now()}`;
+    const alertId = opts.alertId && /^alert_[A-Za-z0-9]{20,64}_[0-9]{10,16}$/.test(opts.alertId) && opts.alertId.startsWith(`alert_${me}_`)
+      ? opts.alertId
+      : `alert_${me}_${Date.now()}`;
     const location = locationRef.current;
     const alert: AlertEvent = {
       alertId,
@@ -565,6 +622,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setActiveAlert(alert);
     localStorage.setItem(activeAlertKey(me), JSON.stringify(alert));
     localStorage.removeItem(deliveredKey(me));
+    pointerSeenRef.current = null;
+    // Lets this account's other phones show (and stop) the same alert instead of starting another.
+    set(ref(db, `users/${me}/activeSos`), { alertId, level, startedAt: serverTimestamp(), hidden: !!opts.hidden, source: 'app' })
+      .catch(err => console.warn('Active SOS pointer not saved', err?.code));
+    startNative(alert, !!opts.hidden);
 
     const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     if (isOffline && level === 'red' && !opts.silent && !opts.hidden) {
@@ -604,7 +666,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         sendAppMessage('Video evidence captured.', 'fallback', 'red', url);
       });
     }
-  }, [captureEvidence, sendAppMessage, deliverAlertTo]);
+  }, [captureEvidence, sendAppMessage, deliverAlertTo, startNative]);
 
   // --- Deliver my active alert to every accepted contact, including ones that load or accept later. ---
   const activeAlertId = activeAlert?.alertId;
@@ -615,6 +677,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     acceptedIdsKey.split(',').forEach(id => {
       if (!deliveryRef.current[id]) deliverAlertTo(alert, id);
     });
+    // The native service writes location to exactly the contacts who accept (or still accept) now.
+    if (nativeActiveRef.current) updateNativeContacts(alert.alertId, acceptedIdsKey.split(','));
   }, [activeAlertId, acceptedIdsKey, userId, deliverAlertTo]);
 
   // --- Read receipts: once a copy is on the server, watch for the contact's app marking it seen. ---
@@ -642,26 +706,40 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [deliverAlertTo]);
 
-  const stopSOS = useCallback(() => {
-    const current = activeAlertRef.current;
-    if (!current) return;
-    if (userIdRef.current) {
-      Object.entries(deliveryRef.current).forEach(([contactId, state]) => {
-        if (state === 'failed') return;
-        set(ref(db, `users/${contactId}/incomingAlerts/${current.alertId}/status`), 'stopped')
-          .catch(err => console.warn('Stop not delivered', err?.code));
-      });
-    }
+  /** Clears my alert on this phone only (no writes). */
+  const clearLocalAlert = useCallback((current: AlertEvent) => {
     localStorage.removeItem(activeAlertKey(current.fromUser));
     localStorage.removeItem(deliveredKey(current.fromUser));
     localStorage.removeItem(`duress:${current.fromUser}`);
     activeAlertRef.current = null;
     deliveryRef.current = {};
     lastSentLocationRef.current = null;
+    nativeActiveRef.current = false;
+    pointerSeenRef.current = null;
+    setBackgroundSharing(false);
     setDelivery({});
     setDuressActive(false);
     setActiveAlert(null);
   }, []);
+
+  const stopSOS = useCallback(() => {
+    const current = activeAlertRef.current;
+    if (!current) return;
+    if (userIdRef.current) {
+      // Every accepted contact, including any whose copy failed on this phone but may have reached them another
+      // way (the native service, another phone, the server). Stopping also removes the location: contacts keep
+      // no trail after "I'm safe", and the rules refuse any late location write to a stopped alert.
+      const ids = new Set([...Object.keys(deliveryRef.current), ...acceptedContactsRef.current.map(c => c.id)]);
+      ids.forEach(contactId => {
+        update(ref(db, `users/${contactId}/incomingAlerts/${current.alertId}`), { status: 'stopped', location: null })
+          .catch(err => console.warn('Stop not delivered', err?.code));
+      });
+      remove(ref(db, `users/${current.fromUser}/activeSos`)).catch(() => {});
+    }
+    // Native also delivers the stop (and keeps retrying it later if the phone is offline).
+    stopNativeSession(current.alertId);
+    clearLocalAlert(current);
+  }, [clearLocalAlert]);
 
   const verifyPin = useCallback((pin: string) => checkPin(userIdRef.current, pin), []);
 
@@ -699,6 +777,11 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     locationRef.current = loc;
     const current = activeAlertRef.current;
     if (!current) return;
+    if (nativeActiveRef.current) {
+      // The native service writes it (with the same throttle); here it's only shown.
+      setActiveAlert(prev => (prev ? { ...prev, location: loc } : prev));
+      return;
+    }
     // Throttled: every GPS fix would cost a database write per contact and drain the battery.
     const now = Date.now();
     if (!shouldSendLocation(lastSentLocationRef.current, loc, now)) return;
@@ -716,7 +799,23 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   // --- Live location while an alert is active, whatever screen is showing
   // (including the disguise calculator). ---
   useEffect(() => {
-    if (!activeAlertId || typeof navigator === 'undefined' || !navigator.geolocation) return;
+    if (!activeAlertId) return;
+    if (backgroundSharing) {
+      // Android service: it keeps going with the screen locked and reports each fix here for display.
+      const offLoc = onNativeLocation(f => { setLocationError(null); updateLocation(f.lat, f.lng, f.accuracy); });
+      const offState = onNativeState(({ state }) => {
+        if (state === 'location_permission_missing') setLocationError('Location permission is off. Turn it on so contacts can find you.');
+        else if (state === 'signed_out') setLocationError('Sign in again so Raksha can keep sharing your location.');
+        else if (state === 'retrying') setLocationError('No connection. Your location will be sent when the phone is back online.');
+        else if (state === 'location_sent') setLocationError(null);
+        if (state === 'halted' || state === 'expired' || state === 'signed_out' || state === 'foreground_denied') {
+          nativeActiveRef.current = false;
+          setBackgroundSharing(false);
+        }
+      });
+      return () => { offLoc(); offState(); };
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
     const onPos = (p: GeolocationPosition) => {
       setLocationError(null);
       updateLocation(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
@@ -730,7 +829,81 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
     const watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [activeAlertId, updateLocation]);
+  }, [activeAlertId, backgroundSharing, updateLocation]);
+
+  // --- Android: join what the native layer is already doing (after Android restarted the app, a reboot,
+  // or a safe-walk SOS the alarm sent while the app was closed), or restart the service for a restored alert. ---
+  useEffect(() => {
+    if (!userId || !nativeAvailable()) return;
+    let cancelled = false;
+    getNativeState().then(state => {
+      if (cancelled || !state) return;
+      const native = state.session && state.session.uid === userId ? state.session : null;
+      const current = activeAlertRef.current;
+      if (native && !current && Date.now() - native.startedAt < ALERT_TTL_MS) {
+        const adopted: AlertEvent = {
+          alertId: native.alertId, fromUser: userId, senderName: clip(native.senderName || userNameRef.current || 'User', 60),
+          location: native.lastFix ? { lat: native.lastFix.lat, lng: native.lastFix.lng, accuracy: native.lastFix.accuracy, at: native.lastFix.at } : null,
+          timestamp: native.startedAt, status: 'active', level: native.level,
+        };
+        activeAlertRef.current = adopted;
+        // Treat everyone it was sharing with as already holding the alert; the delivery effect re-sends (merge) anyway.
+        deliveryRef.current = Object.fromEntries(native.contacts.map(id => [id, 'sent' as DeliveryState]));
+        setDelivery(deliveryRef.current);
+        localStorage.setItem(activeAlertKey(userId), JSON.stringify(adopted));
+        if (native.hidden) { localStorage.setItem(`duress:${userId}`, '1'); setDuressActive(true); }
+        setActiveAlert(adopted);
+        nativeActiveRef.current = true;
+        setBackgroundSharing(true);
+        if (!state.running) startNative(adopted, native.hidden);
+      } else if (current && native && native.alertId === current.alertId) {
+        nativeActiveRef.current = true;
+        setBackgroundSharing(true);
+        if (!state.running) startNative(current, native.hidden);
+      } else if (current && !native) {
+        // Restored from this phone's storage but the service isn't running (e.g. after a restart): start it now
+        // that the app is on screen, which Android allows.
+        startNative(current, localStorage.getItem(`duress:${userId}`) === '1');
+      }
+    });
+    return () => { cancelled = true; };
+  }, [userId, startNative]);
+
+  // --- The active-SOS pointer: an alert started on another of my phones, or by the server for a missed
+  // safe-walk check-in, shows here too (so it can be stopped from any phone); stopping elsewhere ends it here. ---
+  useEffect(() => {
+    if (!userId) return;
+    return onValue(ref(db, `users/${userId}/activeSos`), snap => {
+      const val = snap.val() as { alertId?: string; level?: ThreatLevel; startedAt?: number; hidden?: boolean } | null;
+      const current = activeAlertRef.current;
+      if (!val || typeof val.alertId !== 'string') {
+        if (current && pointerSeenRef.current === current.alertId) {
+          // Stopped on another phone: they already told the contacts. End it here too.
+          stopNativeSession(current.alertId);
+          clearLocalAlert(current);
+        }
+        return;
+      }
+      if (current) {
+        if (val.alertId === current.alertId) pointerSeenRef.current = current.alertId;
+        return; // a different concurrent alert keeps running on its own phone
+      }
+      const startedAt = typeof val.startedAt === 'number' ? val.startedAt : Date.now();
+      if (Date.now() - startedAt > ALERT_TTL_MS || !val.alertId.startsWith(`alert_${userId}_`)) return;
+      const adopted: AlertEvent = {
+        alertId: val.alertId, fromUser: userId, senderName: clip(userNameRef.current || 'User', 60),
+        location: null, timestamp: startedAt, status: 'active', level: val.level === 'orange' || val.level === 'yellow' ? val.level : 'red',
+      };
+      activeAlertRef.current = adopted;
+      pointerSeenRef.current = adopted.alertId;
+      deliveryRef.current = {};
+      setDelivery({});
+      localStorage.setItem(activeAlertKey(userId), JSON.stringify(adopted));
+      if (val.hidden) { localStorage.setItem(`duress:${userId}`, '1'); setDuressActive(true); }
+      setActiveAlert(adopted);
+      startNative(adopted, !!val.hidden);
+    }, () => { /* not readable: nothing to do */ });
+  }, [userId, startNative, clearLocalAlert]);
 
   const updateName = useCallback(async (name: string) => {
     const user = auth.currentUser;
@@ -779,6 +952,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         new Promise(r => setTimeout(r, 4000)),
       ]);
     }
+    // Stop native sharing and forget the stored session on this phone.
+    await haltNative();
     // Stop this phone receiving the signed-out person's alerts.
     await disablePush(me);
     signOut(auth);
@@ -802,7 +977,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const mark = () => {
       if (document.visibilityState !== 'visible' || seenMarkedRef.current.has(shownAlertId)) return;
       seenMarkedRef.current.add(shownAlertId);
-      update(ref(db, `users/${userId}/incomingAlerts/${shownAlertId}`), { seen: true })
+      // "Seen" means: shown on the screen of a phone signed in to this account, with the app visible.
+      set(ref(db, `users/${userId}/incomingAlerts/${shownAlertId}/seen`), true)
         .catch(err => { seenMarkedRef.current.delete(shownAlertId); console.warn('Seen receipt not saved', err?.code); });
     };
     mark();
@@ -818,7 +994,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       contactRequests, acceptContactRequest, declineContactRequest,
       protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
       // While under duress the alert keeps running but the UI is told nothing is happening.
-      activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError,
+      activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError, backgroundSharing,
       alertDelivery, retryAlertDelivery, contactsLoaded,
       needsConsent, acceptConsent,
       pinConfigured, refreshPinState, verifyPin, enterDuress,

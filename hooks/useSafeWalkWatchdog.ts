@@ -2,14 +2,16 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAppStore } from '@/lib/Store';
-import { loadWalk, saveWalk } from '@/lib/safeWalk';
+import { loadWalk, saveWalk, disarmWalk } from '@/lib/safeWalk';
+import { walkAlertId, walkMessageId } from '@/lib/nativeEmergency';
 import { safeWalkPhase } from '@/lib/sosLogic';
 
 /**
  * Runs on every screen (mounted in GlobalAlerts), not just the Safe walk screen: when time is up it
  * brings up the "Are you safe?" prompt, and when the grace period passes it sends the SOS.
- * Limits: timers only run while Raksha is open. If the app was closed, the check happens the next
- * time it opens; a check-in missed more than 12 hours ago is reported as missed, not as a live SOS.
+ * With the app closed, the native alarm (Android) and the server-side check (functions/safeWalk.js)
+ * cover the same walk with the same alert ID, so contacts get one alert whichever fires first.
+ * A check-in missed more than 12 hours ago is reported as missed, not as a live SOS.
  */
 export function useSafeWalkWatchdog() {
   const { userId, userName, activeAlert, triggerSOS, sendAppMessage } = useAppStore();
@@ -39,14 +41,16 @@ export function useSafeWalkWatchdog() {
           return;
         case 'fire':
           saveWalk(userId, null);
+          disarmWalk(userId);
           if (!alert) {
-            send(`${name} did not check in after their safe walk${to}.`, 'alert', 'red');
-            sos('red');
+            send(`${name} did not check in after their safe walk${to}.`, 'alert', 'red', undefined, undefined, undefined, walkMessageId(walk.deadline));
+            sos('red', { alertId: walkAlertId(userId, walk.deadline) });
           }
           return;
         case 'stale':
           saveWalk(userId, null);
-          send(`${name}'s safe walk${to} was due at ${new Date(walk.deadline).toLocaleString()} and they never checked in (Raksha was closed). Check on them.`, 'alert', 'orange');
+          disarmWalk(userId);
+          send(`${name}'s safe walk${to} was due at ${new Date(walk.deadline).toLocaleString()} and they never checked in (Raksha was closed). Check on them.`, 'alert', 'orange', undefined, undefined, undefined, walkMessageId(walk.deadline));
           return;
       }
     };
