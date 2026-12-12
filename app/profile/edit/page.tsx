@@ -2,12 +2,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword, sendEmailVerification } from 'firebase/auth';
-import { MailCheck, MailWarning } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 import DeleteAccountForm from '@/components/DeleteAccountForm';
+import ChangeContactDetails from '@/components/ChangeContactDetails';
 
 const inputCls = 'w-full field rounded-xl px-4 py-3 text-[16px]';
 
@@ -101,20 +101,7 @@ export default function EditProfilePage() {
           </Card>
         </form>
 
-        <section>
-          <SectionTitle>Email</SectionTitle>
-          <Card className="p-4">
-            <p className="truncate">{user?.email}</p>
-            {user?.emailVerified ? (
-              <p className="text-safe text-sm flex items-center gap-1.5 mt-1"><MailCheck className="w-4 h-4" /> Verified</p>
-            ) : (
-              <button onClick={resend} disabled={verifySent} className="text-warn text-sm flex items-center gap-1.5 mt-1 disabled:opacity-70">
-                <MailWarning className="w-4 h-4" />
-                {verifySent ? 'Link sent. Check your inbox, then reopen the app.' : 'Not verified. Send verification link'}
-              </button>
-            )}
-          </Card>
-        </section>
+        <ChangeContactDetails onResendVerification={resend} verifySent={verifySent} />
 
         <form onSubmit={savePassword}>
           <SectionTitle>Change password</SectionTitle>

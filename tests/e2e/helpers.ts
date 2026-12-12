@@ -24,7 +24,13 @@ export async function startSignUp(browser: Browser, name: string, phone = mobile
   await page.locator('#password').fill(PASSWORD);
   const submit = page.locator('button[type="submit"]');
   await expect(submit).toBeDisabled();
-  await page.locator('#agree').check();
+  // Each confirmation is separate and required: the button stays disabled until the last one.
+  for (const id of ['adult', 'terms', 'privacy']) {
+    await page.locator(`#agree-${id}`).check();
+    await expect(submit).toBeDisabled();
+  }
+  await page.locator('#agree-notEmergency').check();
+  await expect(page.locator('#agree-all')).toBeChecked();
   await expect(submit).toBeEnabled();
   await submit.click();
   await page.waitForURL(/\/verify/);
@@ -93,7 +99,18 @@ export async function holdSOS(page: Page, { reload = true }: { reload?: boolean 
   await sos.scrollIntoViewIfNeeded();
   const box = (await sos.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  // A press made before React has hydrated the button is lost (the page is static HTML until then), and a
+  // busy machine makes that window long. Wait until the button shows the press registered, then hold 2 s.
+  for (let attempt = 1; ; attempt++) {
+    await page.mouse.down();
+    try {
+      await expect(page.getByText('Keep holding…')).toBeVisible({ timeout: 2000 });
+      break;
+    } catch (e) {
+      await page.mouse.up();
+      if (attempt === 3) throw e;
+    }
+  }
   await page.waitForTimeout(2600);
   await page.mouse.up();
 }
@@ -135,4 +152,22 @@ export async function adminSet(path: string, value: unknown) {
 export async function adminGet<T = unknown>(path: string): Promise<T | null> {
   const r = await fetch(`${DB_REST}/${path}.json?${NS}`, { headers: { Authorization: 'Bearer owner' } });
   return (await r.json()) as T | null;
+}
+
+/** Sets the Safety PIN (and optional duress PIN) on /settings/pin. */
+export async function setPins(page: Page, safe: string, duress?: string) {
+  await page.goto('/settings/pin');
+  await page.getByLabel('Safety PIN', { exact: true }).fill(safe);
+  await page.getByLabel('Repeat Safety PIN').fill(safe);
+  if (duress) await page.getByLabel('Duress PIN').fill(duress);
+  await page.getByRole('button', { name: 'Save PIN' }).click();
+  await expect(page.getByText(duress ? 'Safety PIN and duress PIN saved.' : 'Safety PIN saved.')).toBeVisible();
+}
+
+/** The app lock appears when Raksha is opened with a Safety PIN set: enter the PIN. */
+export async function unlock(page: Page, pin: string) {
+  await expect(page.getByRole('heading', { name: 'Raksha is locked' })).toBeVisible();
+  await page.locator('#lock-pin').fill(pin);
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('heading', { name: 'Raksha is locked' })).toBeHidden();
 }

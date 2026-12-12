@@ -40,7 +40,7 @@ export default function AlertTriggersPage() {
           <Card className="divide-y divide-line">
             <Toggle
               label="Shake to alert"
-              description="Shake your phone hard to start a 10-second countdown to SOS. You can cancel it."
+              description="Shake your phone hard back and forth 4 times, quickly, to start a 10-second countdown to SOS. You can cancel it. Putting the phone down or small movements don&apos;t count."
               checked={settings.shakeToAlert}
               onChange={(v) => updateSettings({ shakeToAlert: v })}
             />

@@ -27,7 +27,7 @@ test.describe('public pages', () => {
 });
 
 test.describe('signup', () => {
-  test('needs the 18+ and terms checkbox, then signs in', async ({ browser }) => {
+  test('needs every consent checkbox, then signs in', async ({ browser }) => {
     const a = await signUp(browser, 'Asha');
     await expect(a.page.getByText('Your Safety ID')).toBeVisible();
     await a.context.close();
@@ -39,7 +39,7 @@ test.describe('signup', () => {
     await page.locator('#email').fill(`weak.${Date.now()}@example.test`);
     await page.locator('#phone').fill(mobile());
     await page.locator('#password').fill('123');
-    await page.locator('#agree').check();
+    await page.locator('#agree-all').check();
     await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL(/\/signup/);
   });
@@ -50,7 +50,7 @@ test.describe('signup', () => {
     await page.locator('#email').fill(`phone.${Date.now()}@example.test`);
     await page.locator('#phone').fill('12345');
     await page.locator('#password').fill(PASSWORD);
-    await page.locator('#agree').check();
+    await page.locator('#agree-all').check();
     await page.locator('button[type="submit"]').click();
     await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
     await expect(page).toHaveURL(/\/signup/);
@@ -102,7 +102,7 @@ test.describe('phone and email verification', () => {
       await page.locator('#email').fill(`bad.${Date.now()}@example.test`);
       await page.locator('#phone').fill(bad);
       await page.locator('#password').fill(PASSWORD);
-      await page.locator('#agree').check();
+      await page.locator('#agree-all').check();
       await page.locator('button[type="submit"]').click();
       await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
       await expect(page).toHaveURL(/\/signup/);

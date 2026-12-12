@@ -377,6 +377,50 @@ describe('profile, contacts, roles and account deletion', () => {
     await assertFails(as(A).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS, extra: 1 }));
     await assertFails(as(C).ref(`users/${A}/consent`).set({ terms: '2026-12-12', adult: true, acceptedAt: TS }));
   });
+
+  const fullConsent = () => ({ terms: '2026-12-12-v2', privacy: '2026-12-12-v2', adult: true, sharing: true, notEmergency: true, platform: 'web', text: 'I am 18 years of age or older.\nI agree.', clientAt: Date.now(), acceptedAt: TS });
+
+  it('consent record: every confirmation, when given, must be true; platform is android or web', async () => {
+    await assertSucceeds(as(A).ref(`users/${A}/consent`).set(fullConsent()));
+    for (const key of ['sharing', 'notEmergency']) {
+      await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), [key]: false }));
+    }
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), platform: 'ios-hack' }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), privacy: 'x'.repeat(21) }));
+    // The agreed wording is stored, within a size limit; the phone's time must be a real timestamp.
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), text: '' }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), text: 'x'.repeat(2001) }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), clientAt: 'yesterday' }));
+    await assertFails(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), clientAt: -1 }));
+    // A phone with a wrong clock can still save (the server time is the authoritative one).
+    await assertSucceeds(as(A).ref(`users/${A}/consent`).set({ ...fullConsent(), clientAt: Date.now() - 400 * 86400000 }));
+  });
+
+  it('consent log: owner can add entries, never change or delete one; others cannot touch it', async () => {
+    const entry = `users/${A}/consentLog/e1`;
+    // A real account always has a profile (an owner may delete their whole node, which would include the log).
+    await assertSucceeds(as(A).ref(`users/${A}/profile`).set({ name: 'Asha' }));
+    await assertSucceeds(as(A).ref(entry).set(fullConsent()));
+    await assertFails(as(A).ref(entry).set(fullConsent()));                    // no rewriting
+    await assertFails(as(A).ref(entry).remove());                              // no deleting one entry
+    await assertFails(as(A).ref(`users/${A}/consentLog`).remove());            // nor the whole log
+    await assertFails(as(A).ref(`${entry}/adult`).set(false));
+    await assertFails(as(C).ref(`users/${A}/consentLog/e2`).set(fullConsent())); // nobody else
+    await assertFails(as(C).ref(entry).once('value'));                          // nor read it
+    await assertSucceeds(as(A).ref(entry).once('value'));
+    // Every field is required in a log entry, and no extras.
+    for (const field of ['sharing', 'text', 'clientAt', 'platform']) {
+      const missing = fullConsent();
+      delete missing[field];
+      await assertFails(as(A).ref(`users/${A}/consentLog/e3-${field}`).set(missing));
+    }
+    await assertFails(as(A).ref(`users/${A}/consentLog/e4`).set({ ...fullConsent(), extra: 1 }));
+    await assertFails(as(A).ref(`users/${A}/consentLog/e5`).set({ ...fullConsent(), acceptedAt: 123 }));
+    // Record and log written together in one update, as the app does.
+    await assertSucceeds(as(A).ref(`users/${A}`).update({ consent: fullConsent(), 'consentLog/e6': fullConsent() }));
+    // Deleting the whole account (users/{uid}) still removes the log with it.
+    await assertSucceeds(as(A).ref(`users/${A}`).remove());
+  });
   it('rate limit data is never readable or writable by clients', async () => {
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).get());
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).set([1]));

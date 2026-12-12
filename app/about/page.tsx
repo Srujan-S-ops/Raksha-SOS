@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { PageHeader, Card, SectionTitle, ListGroup, ListRow } from '@/components/ui';
 import RakshaLogo from '@/components/RakshaLogo';
 import { LEGAL, operator, contact } from '@/lib/legal';
-import { FileText, Lock, Trash2, Phone } from 'lucide-react';
+import { FileText, Trash2, Phone } from 'lucide-react';
 
 export const metadata = { title: 'About Raksha' };
 
@@ -37,8 +37,7 @@ export default function AboutPage() {
         <section>
           <SectionTitle>Legal</SectionTitle>
           <ListGroup>
-            <ListRow href="/terms" icon={<FileText className="w-5 h-5 text-secondary" />} label="Terms of use" />
-            <ListRow href="/privacy" icon={<Lock className="w-5 h-5 text-secondary" />} label="Privacy policy" />
+            <ListRow href="/legal" icon={<FileText className="w-5 h-5 text-secondary" />} label="Legal: terms, privacy and security" />
             <ListRow href="/delete-account" icon={<Trash2 className="w-5 h-5 text-secondary" />} label="Delete your account" />
           </ListGroup>
         </section>

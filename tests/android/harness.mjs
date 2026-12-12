@@ -13,7 +13,8 @@ const AUTH = 'http://127.0.0.1:9099';
 const DB = 'http://127.0.0.1:9000';
 const NS = 'ns=demo-raksha-default-rtdb';
 export const PASSWORD = 'Test-pass-2026!';
-export const TERMS = '2026-12-12';
+/** Must match LEGAL.termsVersion / privacyVersion in lib/legal.ts, or the re-consent screen covers the app. */
+export const TERMS = '2026-12-12-v2';
 
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -34,7 +35,7 @@ export async function createUser(name, phone) {
   if (!r.localId) throw new Error('signUp failed ' + JSON.stringify(r));
   await adminAuthUpdate(r.localId, { emailVerified: true, phoneNumber: phone, displayName: name });
   await dbPut(`users/${r.localId}/profile`, { name });
-  await dbPut(`users/${r.localId}/consent`, { terms: TERMS, adult: true, acceptedAt: Date.now() });
+  await dbPut(`users/${r.localId}/consent`, { terms: TERMS, privacy: TERMS, adult: true, sharing: true, notEmergency: true, platform: 'android', acceptedAt: Date.now() });
   return { uid: r.localId, email, name };
 }
 

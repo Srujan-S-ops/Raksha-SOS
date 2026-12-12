@@ -1,14 +1,15 @@
 "use client";
 import React, { useState } from 'react';
-import { KeyRound, ShieldAlert } from 'lucide-react';
+import { KeyRound, ShieldAlert, Lock } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
-import { hashPin, isValidPin, storePins } from '@/lib/pin';
+import { appLockEnabled, attemptPin, hashPin, isValidPin, setAppLockEnabled, storePins } from '@/lib/pin';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 
 const pinInput = 'w-full field rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em]';
 
 export default function PinSettingsPage() {
-  const { userId, pinConfigured, refreshPinState, verifyPin } = useAppStore();
+  const { userId, pinConfigured, refreshPinState } = useAppStore();
+  const [lockOn, setLockOn] = useState(() => (userId ? appLockEnabled(userId) : true));
   const [current, setCurrent] = useState('');
   const [safe, setSafe] = useState('');
   const [safe2, setSafe2] = useState('');
@@ -20,8 +21,13 @@ export default function PinSettingsPage() {
 
   const requireCurrent = async () => {
     if (!pinConfigured) return true;
-    if ((await verifyPin(current)) !== 'safe') {
-      setMsg({ ok: false, text: 'Your current Safety PIN is incorrect.' });
+    // Same lockout as everywhere else, so the PIN can't be guessed here. The duress PIN is not accepted for changes.
+    const attempt = await attemptPin(userId, current);
+    if (attempt.result !== 'safe') {
+      setCurrent('');
+      setMsg({ ok: false, text: attempt.result === 'locked'
+        ? `Too many wrong PINs. Try again in ${Math.ceil(attempt.waitMs / 1000)} seconds.`
+        : 'Your current Safety PIN is incorrect.' });
       return false;
     }
     return true;
@@ -37,7 +43,8 @@ export default function PinSettingsPage() {
     if (duress && duress === safe) return setMsg({ ok: false, text: 'Duress PIN must be different from your Safety PIN.' });
     setBusy(true);
     if (!(await requireCurrent())) return setBusy(false);
-    storePins(userId, { safe: await hashPin(userId, safe), ...(duress ? { duress: await hashPin(userId, duress) } : {}) });
+    await storePins(userId, { safe: await hashPin(userId, safe), ...(duress ? { duress: await hashPin(userId, duress) } : {}) });
+    setLockOn(appLockEnabled(userId));
     refreshPinState();
     setBusy(false);
     setCurrent(''); setSafe(''); setSafe2(''); setDuress('');
@@ -49,7 +56,7 @@ export default function PinSettingsPage() {
     if (!userId) return setMsg({ ok: false, text: 'Still signing you in. Try again in a moment.' });
     setBusy(true);
     if (!(await requireCurrent())) return setBusy(false);
-    storePins(userId, null);
+    await storePins(userId, null);
     refreshPinState();
     setBusy(false);
     setCurrent('');
@@ -62,7 +69,7 @@ export default function PinSettingsPage() {
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
         <Card className="p-4 space-y-3 text-sm text-secondary leading-relaxed">
           <p className="flex gap-3"><KeyRound className="w-5 h-5 text-safe shrink-0" />
-            <span><b className="text-fg">Safety PIN</b> is needed to end an alert or a safe walk, so nobody can stop it by grabbing your phone.</span></p>
+            <span><b className="text-fg">Safety PIN</b> is needed to open Raksha and to end an alert or a safe walk, so nobody can stop it or read your alerts by grabbing your phone. SOS and calling 112 always work from the lock screen.</span></p>
           <p className="flex gap-3"><ShieldAlert className="w-5 h-5 text-sos shrink-0" />
             <span><b className="text-fg">Duress PIN</b> (optional): if someone forces you to stop, enter this instead. The screen shows the alert ended, but it secretly keeps running and your contacts are told you may be under pressure.</span></p>
           <p className="text-tertiary text-xs">PINs are stored only on this phone, scrambled. If you reinstall the app, set them again.</p>
@@ -90,6 +97,20 @@ export default function PinSettingsPage() {
           {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-safe' : 'text-sos'}`}>{msg.text}</p>}
           <Button type="submit" variant="safe" disabled={busy || !userId}>{pinConfigured ? 'Update PINs' : 'Save PIN'}</Button>
         </form>
+
+        {pinConfigured && (
+          <Card className="p-4">
+            <label htmlFor="app-lock" className="flex items-center gap-3 cursor-pointer">
+              <Lock className="w-5 h-5 text-safe shrink-0" />
+              <span className="flex-1">
+                <span className="block font-medium">Ask for PIN when opening Raksha</span>
+                <span className="block text-[13px] text-secondary">Also after Raksha has been in the background for 30 seconds.</span>
+              </span>
+              <input id="app-lock" type="checkbox" className="w-5 h-5" checked={lockOn}
+                     onChange={async e => { const on = e.target.checked; setLockOn(on); await setAppLockEnabled(userId, on); }} />
+            </label>
+          </Card>
+        )}
 
         {pinConfigured && (
           <Button variant="danger" onClick={removePins} disabled={busy}>Remove PINs</Button>

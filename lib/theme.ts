@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { PERSIST_EVENT, persistReady, persistSet } from '@/lib/persist';
 
 /** What the person chose. "system" follows the phone's light/dark setting. */
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -46,7 +47,10 @@ function subscribe(cb: () => void) {
   const mq = window.matchMedia(DARK_QUERY);
   const onSystem = () => { if (readPref() === 'system') { apply('system'); emit(); } };
   mq.addEventListener('change', onSystem);
-  return () => { listeners.delete(cb); mq.removeEventListener('change', onSystem); };
+  // Durable storage loaded (Android): the saved choice may differ from the WebView cache.
+  const onLoaded = () => { apply(readPref()); emit(); };
+  window.addEventListener(PERSIST_EVENT, onLoaded);
+  return () => { listeners.delete(cb); mq.removeEventListener('change', onSystem); window.removeEventListener(PERSIST_EVENT, onLoaded); };
 }
 
 /** The saved preference and a setter. Every component using it stays in step. */
@@ -54,13 +58,11 @@ export function useTheme() {
   const pref = useSyncExternalStore(subscribe, readPref, () => 'system' as ThemePref);
 
   // The inline script already set data-theme; this also syncs the status bar on launch.
-  useEffect(() => { apply(readPref()); }, []);
+  useEffect(() => { apply(readPref()); persistReady(); }, []);
 
   const setPref = useCallback((next: ThemePref) => {
-    try {
-      if (next === 'system') localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, next);
-    } catch { /* storage blocked: still apply for this session */ }
+    // Saved to disk at once on Android, so the choice survives the app being killed.
+    persistSet(KEY, next === 'system' ? null : next);
     apply(next);
     emit();
   }, []);

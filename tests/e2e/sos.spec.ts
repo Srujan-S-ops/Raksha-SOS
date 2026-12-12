@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { get, ref } from 'firebase/database';
-import { signUp, link, holdSOS, rawClient, closeRaw } from './helpers';
+import { signUp, link, holdSOS, rawClient, closeRaw, unlock } from './helpers';
 
 /** Messages in someone's inbox, read with their own account (as the app would). */
 async function inbox(who: { email: string; uid: string }) {
@@ -156,6 +156,7 @@ test.describe('Safety PIN', () => {
     expect(await asha.page.evaluate((uid) => !!localStorage.getItem(`pins:${uid}`) && !localStorage.getItem('pins:'), asha.uid)).toBe(true);
 
     await asha.page.goto('/');
+    await unlock(asha.page, '1234'); // reopening Raksha with a PIN set shows the app lock
     await expect(asha.page.getByText(/Protected · 1 contact/)).toBeVisible();
     await asha.page.getByRole('button', { name: /Share location/ }).click();
     await asha.page.getByRole('button', { name: "I'm safe now" }).click();

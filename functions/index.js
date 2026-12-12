@@ -72,7 +72,8 @@ exports.checkSafeWalks = onSchedule(
       const counts = await processExpiredWalks({ db: admin.database(), auth: admin.auth(), log: logger });
       if (counts.checked) logger.info('safe walks checked', counts);
     } catch (err) {
-      logger.error('safe walk check failed', { code: err && err.code, message: err && err.message });
+      // Code and message in the text too, so they show in `firebase functions:log` (no user data in either).
+      logger.error(`safe walk check failed: ${(err && err.code) || ''} ${(err && err.message) || err}`, { code: err && err.code, message: err && err.message });
     }
   },
 );

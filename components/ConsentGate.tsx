@@ -1,10 +1,11 @@
 "use client";
 import { useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Phone } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 import { LEGAL } from '@/lib/legal';
+import ConsentChecklist from '@/components/ConsentChecklist';
+import { NO_CONSENT, allGiven, type ConsentChoices } from '@/lib/consent';
 import RakshaLogo from '@/components/RakshaLogo';
 
 /**
@@ -15,17 +16,18 @@ import RakshaLogo from '@/components/RakshaLogo';
 export default function ConsentGate() {
   const { needsConsent, acceptConsent, logout } = useAppStore();
   const pathname = usePathname();
-  const [agreed, setAgreed] = useState(false);
+  const [consent, setConsent] = useState<ConsentChoices>(NO_CONSENT);
+  const agreed = allGiven(consent);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   // Signup writes consent itself; the legal pages must stay readable.
-  if (!needsConsent || ['/signup', '/terms', '/privacy', '/delete-account'].includes(pathname)) return null;
+  if (!needsConsent || pathname.startsWith('/legal') || ['/signup', '/terms', '/privacy', '/delete-account'].includes(pathname)) return null;
 
   const accept = async () => {
     setSaving(true);
     setError('');
-    try { await acceptConsent(); }
+    try { await acceptConsent(consent); }
     catch { setError('Could not save. Check your connection and try again.'); }
     finally { setSaving(false); }
   };
@@ -37,22 +39,14 @@ export default function ConsentGate() {
         <RakshaLogo className="w-14 h-14 text-sos mx-auto" />
         <div className="text-center">
           <h1 id="consent-title" className="text-[26px] font-bold tracking-[-0.02em]">Before you continue</h1>
-          <p className="text-secondary mt-2 text-[15px]">We&apos;ve added Terms of Use and a fuller Privacy Policy. Please confirm once.</p>
+          <p className="text-secondary mt-2 text-[15px]">Our Terms of Service and Privacy Policy have been updated (version {LEGAL.termsVersion}). Please read them and confirm to continue. Your confirmation is recorded with the date.</p>
         </div>
         <ul className="text-[15px] text-secondary space-y-2 list-disc pl-5 card rounded-[20px] py-4 pr-4 pl-9">
           <li>Raksha is not an emergency service. In danger, call 112 first.</li>
           <li>Alerts can&apos;t be guaranteed to arrive, for example if a contact&apos;s app is closed.</li>
           <li>Raksha is for people aged {LEGAL.minAge} and over.</li>
         </ul>
-        <label htmlFor="consent-agree" className="flex items-start gap-3 text-[15px] text-secondary cursor-pointer">
-          <input id="consent-agree" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}
-                 className="mt-0.5 w-5 h-5 shrink-0" />
-          <span>
-            I am {LEGAL.minAge} or older and agree to the{' '}
-            <Link href="/terms" className="underline underline-offset-2 text-fg font-medium">Terms of Use</Link> and{' '}
-            <Link href="/privacy#policy" className="underline underline-offset-2 text-fg font-medium">Privacy Policy</Link>.
-          </span>
-        </label>
+        <ConsentChecklist value={consent} onChange={setConsent} idPrefix="consent" />
         {error && <p role="alert" className="text-[14px] text-sos">{error}</p>}
         <button type="button" onClick={accept} disabled={!agreed || saving}
                 className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold disabled:opacity-40">

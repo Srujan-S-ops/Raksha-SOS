@@ -6,6 +6,7 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import BottomNav from "@/components/BottomNav";
 import GlobalAlerts from "@/components/GlobalAlerts";
 import ThemeSync from "@/components/ThemeSync";
+import AppLock from "@/components/AppLock";
 
 export const metadata: Metadata = {
   title: "Raksha – Personal Safety",
@@ -38,6 +39,7 @@ export default function RootLayout({
           <ThemeSync />
           {children}
           <GlobalAlerts />
+          <AppLock />
           <BottomNav />
         </AppProvider>
       </body>

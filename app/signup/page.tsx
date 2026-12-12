@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
-import { ref, set, serverTimestamp } from 'firebase/database';
+import { ref, set } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { friendlyAuthError, passwordProblem, indianMobile, PENDING_PHONE_KEY } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import Link from 'next/link';
-import { LEGAL } from '@/lib/legal';
+import ConsentChecklist from '@/components/ConsentChecklist';
+import { NO_CONSENT, allGiven, recordConsent, type ConsentChoices } from '@/lib/consent';
 
 export default function SignUp() {
   const [name, setName] = useState('');
@@ -17,14 +18,15 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [consent, setConsent] = useState<ConsentChoices>(NO_CONSENT);
+  const agreed = allGiven(consent);
   const router = useRouter();
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!agreed) {
-      setError(`Please confirm you are ${LEGAL.minAge} or older and agree to the Terms and Privacy Policy.`);
+      setError('Please give every confirmation below to create your account.');
       return;
     }
     setLoading(true);
@@ -53,8 +55,10 @@ export default function SignUp() {
       await updateProfile(user, { displayName: cleanName });
       // Only the name is stored in the database; email stays in Firebase Auth.
       await set(ref(db, `users/${user.uid}/profile`), { name: cleanName });
-      // Record of consent (age + terms version + server time), required by the DPDP Act.
-      await set(ref(db, `users/${user.uid}/consent`), { terms: LEGAL.termsVersion, adult: true, acceptedAt: serverTimestamp() });
+      // Record of consent (each confirmation, document versions, server time), required by the DPDP Act.
+      // Kept on the phone first; normally in the database within a moment, otherwise sent when back online.
+      const { synced } = await recordConsent(user.uid, consent);
+      await Promise.race([synced, new Promise(r => setTimeout(r, 8000))]);
       sendEmailVerification(user).catch(() => { /* can be resent from /verify */ });
       // The number is confirmed by SMS on the next screen.
       try { sessionStorage.setItem(PENDING_PHONE_KEY, mobile); } catch { /* storage blocked: typed again there */ }
@@ -147,20 +151,7 @@ export default function SignUp() {
             <p className="text-xs text-tertiary">At least 8 characters, with letters and numbers.</p>
           </div>
 
-          <label htmlFor="agree" className="flex items-start gap-3 text-sm text-secondary cursor-pointer">
-            <input
-              id="agree"
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 w-5 h-5 shrink-0"
-            />
-            <span>
-              I am {LEGAL.minAge} or older and agree to the{' '}
-              <Link href="/terms" className="underline underline-offset-2 text-fg">Terms of Use</Link> and{' '}
-              <Link href="/privacy#policy" className="underline underline-offset-2 text-fg">Privacy Policy</Link>.
-            </span>
-          </label>
+          <ConsentChecklist value={consent} onChange={setConsent} />
 
           <button
             type="submit"
@@ -173,7 +164,7 @@ export default function SignUp() {
 
         <p className="text-xs text-tertiary text-center leading-relaxed">
           Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
-          <Link href="/privacy" className="underline underline-offset-2">How we protect you</Link>
+          <Link href="/legal" className="underline underline-offset-2">Legal documents</Link>
         </p>
 
         <p className="text-center text-secondary">

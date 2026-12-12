@@ -3,6 +3,7 @@ import { get, ref, remove, update } from 'firebase/database';
 import { deleteObject, listAll, ref as storageRef } from 'firebase/storage';
 import { auth, db, storage } from '@/lib/firebase';
 import { haltNative } from '@/lib/nativeEmergency';
+import { persistClearUser } from '@/lib/persist';
 
 /**
  * Permanently deletes the signed-in account and everything it owns:
@@ -62,6 +63,8 @@ export async function deleteAccount(password: string): Promise<void> {
   for (const k of Object.keys(localStorage)) {
     if (k.includes(me)) localStorage.removeItem(k);
   }
+  // Also the copies kept on disk by the Android app (PIN, app lock, contacts for SMS, pending consent).
+  await persistClearUser(me);
 
   await deleteUser(user);
 }

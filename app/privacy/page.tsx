@@ -2,7 +2,9 @@
 import React from 'react';
 import { UserCheck, MapPin, Video, Database, Trash2, Lock } from 'lucide-react';
 import { PageHeader, Card } from '@/components/ui';
-import PrivacyPolicy from '@/components/PrivacyPolicy';
+import Link from 'next/link';
+import PrivacyDocument from '@/components/legal/PrivacyDocument';
+import { LEGAL } from '@/lib/legal';
 
 const POINTS = [
   {
@@ -13,7 +15,7 @@ const POINTS = [
   {
     icon: MapPin,
     title: 'Location only during an alert',
-    body: 'Raksha shares your location only while an alert or a safe walk is active, and only with your accepted contacts. It is not tracked in the background or sold.',
+    body: 'Raksha shares your location only while an alert or a safe walk is active, and only with your accepted contacts. During an SOS it keeps updating with the screen locked, with a notification showing. It is never tracked at other times, kept as a history, or sold.',
   },
   {
     icon: Video,
@@ -57,7 +59,11 @@ export default function PrivacyPage() {
         <p className="text-xs text-tertiary px-1 pt-2">
           Raksha helps you reach people you trust. It does not replace emergency services. In danger, call 112.
         </p>
-        <PrivacyPolicy />
+        <div className="pt-6">
+          <h2 className="text-xl font-bold">Privacy Policy</h2>
+          <p className="text-sm text-secondary mt-1 mb-5">Version {LEGAL.privacyVersion} · Last updated {LEGAL.lastUpdated} · <Link href="/legal" className="underline">All legal documents</Link></p>
+          <PrivacyDocument />
+        </div>
       </div>
     </div>
   );

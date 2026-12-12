@@ -22,14 +22,68 @@
           "terms": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
           },
+          "privacy": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          },
           "adult": {
             ".validate": "newData.val() === true"
+          },
+          "sharing": {
+            ".validate": "newData.val() === true"
+          },
+          "notEmergency": {
+            ".validate": "newData.val() === true"
+          },
+          "platform": {
+            ".validate": "newData.val() === 'android' || newData.val() === 'web'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "clientAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
           },
           "acceptedAt": {
             ".validate": "newData.val() === now"
           },
           "$other": {
             ".validate": false
+          }
+        },
+        "consentLog": {
+          "$entry": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+            ".validate": "$entry.length <= 30 && newData.hasChildren(['terms', 'privacy', 'adult', 'sharing', 'notEmergency', 'platform', 'text', 'clientAt', 'acceptedAt'])",
+            "terms": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "privacy": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "adult": {
+              ".validate": "newData.val() === true"
+            },
+            "sharing": {
+              ".validate": "newData.val() === true"
+            },
+            "notEmergency": {
+              ".validate": "newData.val() === true"
+            },
+            "platform": {
+              ".validate": "newData.val() === 'android' || newData.val() === 'web'"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+            },
+            "clientAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "acceptedAt": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "contacts": {

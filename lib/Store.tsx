@@ -4,9 +4,12 @@ import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { ref, onValue, set, update, remove, get, serverTimestamp, query, orderByChild, limitToLast, limitToFirst, startAt, endAt } from 'firebase/database';
-import { LEGAL } from '@/lib/legal';
+import { consentIsCurrent, flushPendingConsent, hasPendingCurrentConsent, recordConsent, type ConsentChoices, type ConsentRecord } from '@/lib/consent';
 import { useAudioVault } from '@/hooks/useAudioVault';
-import { checkPin, loadPins, PinResult } from '@/lib/pin';
+import { appLockEnabled, checkPin, loadPins, PinResult } from '@/lib/pin';
+import { persistClearUser, persistGet, persistReady, persistSet } from '@/lib/persist';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { disablePush } from '@/lib/push';
 import {
   startNativeSession, stopNativeSession, updateNativeContacts, haltNative, getNativeState,
@@ -120,14 +123,17 @@ interface AppContextType {
   backgroundSharing: boolean;
   /** Signed in but hasn't accepted the current Terms/Privacy version (or confirmed their age). */
   needsConsent: boolean;
-  acceptConsent: () => Promise<void>;
+  acceptConsent: (choices: ConsentChoices) => Promise<void>;
   /** True when a Safety PIN is set on this device. */
   pinConfigured: boolean;
+  /** The app lock (Safety PIN on opening) is showing. null until the saved PIN has been loaded. */
+  appLocked: boolean | null;
+  unlockApp: () => void;
   /** Re-read PIN state after the PIN settings change. */
   refreshPinState: () => void;
   verifyPin: (pin: string) => Promise<PinResult>;
   /** Duress PIN entered: hide the alert on screen but keep it running, and warn contacts. */
-  enterDuress: (context: 'alert' | 'walk') => void;
+  enterDuress: (context: 'alert' | 'walk' | 'unlock') => void;
   locationError: string | null;
   stopSOS: () => void;
   incomingAlert: AlertEvent | null;
@@ -173,7 +179,9 @@ const activeAlertKey = (uid: string) => `activeAlert:${uid}`;
 /** Contacts whose copy of my active alert the server confirmed, so a restart doesn't resend to them. */
 const deliveredKey = (uid: string) => `activeAlertDelivered:${uid}`;
 /** The receiver's own copies of old alerts and messages are deleted after this (data minimisation). */
-export const ALERT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+export /** Lock again after Raksha has been in the background this long (permission prompts and the SMS app are shorter). */
+const APP_LOCK_AFTER_MS = 30_000;
+const ALERT_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 export const MESSAGE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 /** Manual "Try again" presses allowed per alert, so a stuck screen can't spam contacts. */
 const MAX_MANUAL_RETRIES = 3;
@@ -199,7 +207,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
   const [protectedPeople, setProtectedPeople] = useState<ProtectedPerson[]>([]);
   const [blockedPeople, setBlockedPeople] = useState<BlockedPerson[]>([]);
-  const [consentVersion, setConsentVersion] = useState<string | null | undefined>(undefined);
+  const [consentRecord, setConsentRecord] = useState<ConsentRecord | undefined>(undefined);
+  /** Bumped when a consent saved on this phone changes (accepted offline, or synced). */
+  const [consentTick, setConsentTick] = useState(0);
   const [activeAlert, setActiveAlert] = useState<AlertEvent | null>(null);
   const [incomingAlert, setIncomingAlert] = useState<AlertEvent | null>(null);
   const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(new Set());
@@ -211,6 +221,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [disguiseActive, setDisguiseActive] = useState(false);
   const [duressActive, setDuressActive] = useState(false);
   const [pinConfigured, setPinConfigured] = useState(false);
+  const [appLocked, setAppLocked] = useState<boolean | null>(null);
   const [contactsSnapLoaded, setContactsSnapLoaded] = useState(false);
   const [delivery, setDelivery] = useState<Record<string, DeliveryState>>({});
   const [backgroundSharing, setBackgroundSharing] = useState(false);
@@ -359,7 +370,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     }));
 
     unsubs.push(onValue(ref(db, `users/${userId}/consent`), (snap) => {
-      setConsentVersion((snap.val() as { terms?: string } | null)?.terms ?? null);
+      setConsentRecord((snap.val() as ConsentRecord) ?? null);
     }));
 
     unsubs.push(onValue(ref(db, `users/${userId}/blocked`), (snap) => {
@@ -390,7 +401,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
     return () => {
       unsubs.forEach(u => u());
-      setConsentVersion(undefined);
+      setConsentRecord(undefined);
     };
   }, [userId]);
 
@@ -401,8 +412,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   // --- If the app was closed during my own alert, carry on with it (keeps location flowing). ---
   useEffect(() => {
     if (!userId) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- device-local PIN / duress state for this user
-    setPinConfigured(!!loadPins(userId));
+    // PINs live in durable storage (lib/persist.ts); wait until it is loaded, then lock if the user asked for it.
+    persistReady().then(() => {
+      if (userIdRef.current !== userId) return;
+      setPinConfigured(!!loadPins(userId));
+      setAppLocked(appLockEnabled(userId));
+    });
     setDuressActive(localStorage.getItem(`duress:${userId}`) === '1');
     try {
       const saved = JSON.parse(localStorage.getItem(activeAlertKey(userId)) || 'null') as AlertEvent | null;
@@ -423,6 +438,17 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       }
     } catch { /* ignore corrupt value */ }
   }, [userId]);
+
+  // --- Keep the accepted contacts' numbers on this phone, so SOS by SMS works with no connection
+  // even right after the app was opened (the database copy only arrives once online). ---
+  const smsCache = contactsLoaded
+    ? JSON.stringify(contacts.filter(c => c.status === 'accepted' && c.phone).map(c => ({ name: c.name, phone: c.phone })))
+    : null;
+  useEffect(() => {
+    if (!userId || smsCache === null) return;
+    const key = `smsContacts:${userId}`;
+    if (persistGet(key) !== smsCache) persistSet(key, smsCache === '[]' ? null : smsCache);
+  }, [userId, smsCache]);
 
   // --- Watch whether each of my contacts has accepted me (links/{contact}/{me}). ---
   const contactIdsKey = contactEntries.map(c => c.id).sort().join(',');
@@ -631,7 +657,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     if (isOffline && level === 'red' && !opts.silent && !opts.hidden) {
       const gmapsLink = location ? `https://maps.google.com/?q=${location.lat},${location.lng}` : 'Unknown location';
-      const phones = acceptedContactsRef.current.map(c => c.phone).filter(Boolean).join(',');
+      let phones = acceptedContactsRef.current.map(c => c.phone).filter(Boolean).join(',');
+      if (!phones) {
+        // Contacts haven't loaded (opened with no connection): use the copy kept on this phone.
+        try {
+          const cached = JSON.parse(persistGet(`smsContacts:${me}`) || '[]') as { phone?: string }[];
+          phones = cached.map(c => c.phone).filter(Boolean).join(',');
+        } catch { /* corrupt cache */ }
+      }
       const smsBody = `SOS! I am offline and in danger. My last location: ${gmapsLink}`;
       window.open(`sms:${phones}?body=${encodeURIComponent(smsBody)}`, '_system');
     }
@@ -743,12 +776,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   const verifyPin = useCallback((pin: string) => checkPin(userIdRef.current, pin), []);
 
-  const enterDuress = useCallback((context: 'alert' | 'walk') => {
+  const enterDuress = useCallback((context: 'alert' | 'walk' | 'unlock') => {
     const me = userIdRef.current;
     if (!me) return;
     const name = clip(userNameRef.current || 'User', 60);
     sendAppMessage(
-      `${name} entered their DURESS PIN${context === 'walk' ? ' during a safe walk' : ''}. They may be forced to cancel. Their alert is still active. Check their location and consider calling 112.`,
+      context === 'unlock'
+        ? `${name} entered their DURESS PIN to unlock Raksha. They may be forced to open the app. A hidden SOS is running. Check their location and consider calling 112.`
+        : `${name} entered their DURESS PIN${context === 'walk' ? ' during a safe walk' : ''}. They may be forced to cancel. Their alert is still active. Check their location and consider calling 112.`,
       'alert', 'red',
     );
     if (activeAlertRef.current) {
@@ -758,6 +793,28 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       triggerSOS('red', { silent: true, hidden: true, evidenceMs: 10000 });
     }
   }, [sendAppMessage, triggerSOS]);
+
+  const unlockApp = useCallback(() => setAppLocked(false), []);
+
+  // --- App lock: ask for the Safety PIN again after Raksha has been in the background a while. ---
+  useEffect(() => {
+    if (!userId) return;
+    let hiddenAt = 0;
+    const onHide = () => { hiddenAt = Date.now(); };
+    const onShow = () => {
+      if (hiddenAt && Date.now() - hiddenAt >= APP_LOCK_AFTER_MS && appLockEnabled(userId)) setAppLocked(true);
+      hiddenAt = 0;
+    };
+    const onVisibility = () => (document.visibilityState === 'hidden' ? onHide() : onShow());
+    document.addEventListener('visibilitychange', onVisibility);
+    const handle = Capacitor.isNativePlatform()
+      ? CapApp.addListener('appStateChange', ({ isActive }) => (isActive ? onShow() : onHide()))
+      : null;
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      handle?.then(h => h.remove());
+    };
+  }, [userId]);
 
   const stopIncomingAlarm = useCallback(() => {
     // Mute locally; the sender is the only one who can end their alert.
@@ -914,13 +971,30 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setUserName(clean);
   }, []);
 
-  const acceptConsent = useCallback(async () => {
+  const acceptConsent = useCallback(async (choices: ConsentChoices) => {
     const user = auth.currentUser;
     if (!user) return;
-    await set(ref(db, `users/${user.uid}/consent`), { terms: LEGAL.termsVersion, adult: true, acceptedAt: serverTimestamp() });
+    // Saved on the phone at once (works offline); sent to the database now or when back online.
+    const { synced } = await recordConsent(user.uid, choices);
+    setConsentTick(t => t + 1);
+    synced.then(() => setConsentTick(t => t + 1));
   }, []);
+
+  // --- Send a consent accepted offline as soon as there is a connection. ---
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const flush = () => flushPendingConsent(userId).then(() => { if (!cancelled) setConsentTick(t => t + 1); });
+    persistReady().then(() => { if (!cancelled && hasPendingCurrentConsent(userId)) flush(); });
+    const unsub = onValue(ref(db, '.info/connected'), (snap) => {
+      if (snap.val() === true && hasPendingCurrentConsent(userId)) flush();
+    });
+    return () => { cancelled = true; unsub(); };
+  }, [userId]);
   // undefined while loading, so the consent screen never flashes before we know.
-  const needsConsent = !!userId && consentVersion !== undefined && consentVersion !== LEGAL.termsVersion;
+  // consentTick is read so a consent accepted on this phone (still syncing) hides the screen at once.
+  const needsConsent = !!userId && consentRecord !== undefined && !consentIsCurrent(consentRecord)
+    && consentTick >= 0 && !hasPendingCurrentConsent(userId);
 
   const logout = useCallback(async () => {
     // Logout can be tapped right after a reload, before the saved session and alert are restored
@@ -956,6 +1030,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     await haltNative();
     // Stop this phone receiving the signed-out person's alerts.
     await disablePush(me);
+    // Forget their contacts' numbers on this phone (PIN and app lock stay, for when they sign in again).
+    await persistClearUser(me, k => k.startsWith('smsContacts:'));
     signOut(auth);
   }, [sendAppMessage]);
 
@@ -973,7 +1049,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const shownAlertId = shownAlert?.alertId;
   const seenMarkedRef = useRef(new Set<string>());
   useEffect(() => {
-    if (!shownAlertId || !userId) return;
+    // While the app lock covers the screen the alert isn't visible, so it isn't "opened" yet.
+    if (!shownAlertId || !userId || appLocked !== false) return;
     const mark = () => {
       if (document.visibilityState !== 'visible' || seenMarkedRef.current.has(shownAlertId)) return;
       seenMarkedRef.current.add(shownAlertId);
@@ -984,7 +1061,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     mark();
     document.addEventListener('visibilitychange', mark);
     return () => document.removeEventListener('visibilitychange', mark);
-  }, [shownAlertId, userId]);
+  }, [shownAlertId, userId, appLocked]);
 
   return (
     <AppContext.Provider value={{
@@ -997,7 +1074,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError, backgroundSharing,
       alertDelivery, retryAlertDelivery, contactsLoaded,
       needsConsent, acceptConsent,
-      pinConfigured, refreshPinState, verifyPin, enterDuress,
+      pinConfigured, refreshPinState, verifyPin, enterDuress, appLocked: userId ? appLocked : false, unlockApp,
       incomingAlert: visibleIncomingAlert, stopIncomingAlarm,
       updateLocation, logout, updateName, inbox: shownInbox, sendAppMessage,
       shakeAlertActive, setShakeAlertActive, language, setLanguage,

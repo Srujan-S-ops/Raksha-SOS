@@ -2,18 +2,7 @@
 import React, { useState } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { usePresence } from '@/hooks/usePresence';
-import { pinLockoutMs } from '@/lib/sosLogic';
-
-/** Wrong-PIN count survives closing the dialog or reloading, so guessing can't be reset. */
-const failsKey = (uid: string) => `pinFails:${uid}`;
-type Fails = { count: number; until: number };
-function loadFails(uid: string): Fails {
-  try {
-    const v = JSON.parse(localStorage.getItem(failsKey(uid)) || 'null');
-    if (v && typeof v.count === 'number' && typeof v.until === 'number') return v;
-  } catch { /* corrupt */ }
-  return { count: 0, until: 0 };
-}
+import { attemptPin } from '@/lib/pin';
 
 /**
  * "I'm safe" confirmation. With a Safety PIN set, the PIN is required.
@@ -36,7 +25,7 @@ export default function ConfirmSafeDialog({ open, title, description, onSafe, on
 function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }: {
   closing: boolean; title: string; description: string; onSafe: () => void; onDuress: () => void; onCancel: () => void;
 }) {
-  const { pinConfigured, verifyPin, userId } = useAppStore();
+  const { pinConfigured, userId } = useAppStore();
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
@@ -46,23 +35,16 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
     if (closing) return; // already leaving; ignore a second submit
     if (!pinConfigured) return onSafe();
     setChecking(true);
-    const result = await verifyPin(pin);
+    const attempt = await attemptPin(userId, pin);
     setChecking(false);
-    const fails = loadFails(userId);
-    // The duress PIN always works, even while locked out: it must never fail someone who is being forced.
-    if (result === 'duress') { localStorage.removeItem(failsKey(userId)); onDuress(); return; } // looks like success
-    const waitMs = fails.until - Date.now();
-    if (waitMs > 0) {
-      setPin('');
-      setError(`Too many wrong PINs. Try again in ${Math.ceil(waitMs / 1000)} seconds.`);
+    if (attempt.result === 'duress') { onDuress(); return; } // looks like success
+    if (attempt.result === 'safe') { onSafe(); return; }
+    setPin('');
+    if (attempt.result === 'locked') {
+      setError(`Too many wrong PINs. Try again in ${Math.ceil(attempt.waitMs / 1000)} seconds.`);
       return;
     }
-    if (result === 'safe') { localStorage.removeItem(failsKey(userId)); onSafe(); return; }
-    const count = fails.count + 1;
-    const lock = pinLockoutMs(count);
-    localStorage.setItem(failsKey(userId), JSON.stringify({ count, until: Date.now() + lock }));
-    setPin('');
-    setError(lock ? `Wrong PIN. Wait ${Math.ceil(lock / 1000)} seconds before trying again.` : 'Wrong PIN. Try again.');
+    setError(attempt.waitMs ? `Wrong PIN. Wait ${Math.ceil(attempt.waitMs / 1000)} seconds before trying again.` : 'Wrong PIN. Try again.');
   };
 
   return (

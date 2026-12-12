@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { createGravityFilter, createShakeDetector } from '@/lib/shake';
 import { useAppStore } from '@/lib/Store';
 
 type SpeechRecognitionLike = {
@@ -12,7 +13,6 @@ type SpeechRecognitionLike = {
   stop: () => void;
 };
 
-const SHAKE_THRESHOLD = 15; // m/s² change between readings: a hard, deliberate shake
 const VOICE_LANGS: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN', te: 'te-IN', mr: 'mr-IN', ta: 'ta-IN', kn: 'kn-IN' };
 
 /**
@@ -23,26 +23,30 @@ const VOICE_LANGS: Record<string, string> = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-
 export const useSensors = () => {
   const { userId, triggerSOS, activeAlert, setShakeAlertActive, settings, disguiseActive, language } = useAppStore();
   const enabled = !!userId && !activeAlert && !disguiseActive;
-  const last = useRef<{ x: number; y: number; z: number } | null>(null);
 
-  // 1. Shake detection
+  // 1. Shake detection: several hard back-and-forth movements, not a single jolt (lib/shake.ts).
   useEffect(() => {
     if (!enabled || !settings.shakeToAlert) return;
+    const detect = createShakeDetector();
+    const removeGravity = createGravityFilter();
+    // Ignore the first moments after turning on (picking the phone up, opening the app).
+    const readyAt = performance.now() + 1500;
     const handleMotion = (e: DeviceMotionEvent) => {
+      let x: number, y: number, z: number;
       const a = e.acceleration;
-      if (!a || a.x === null || a.y === null || a.z === null) return;
-      const prev = last.current;
-      last.current = { x: a.x, y: a.y, z: a.z };
-      if (!prev) return;
-      if (Math.abs(prev.x - a.x) > SHAKE_THRESHOLD || Math.abs(prev.y - a.y) > SHAKE_THRESHOLD || Math.abs(prev.z - a.z) > SHAKE_THRESHOLD) {
-        setShakeAlertActive(true);
+      if (a && a.x !== null && a.y !== null && a.z !== null) {
+        [x, y, z] = [a.x, a.y, a.z];
+      } else {
+        // Some phones only report readings that include gravity: take it out first.
+        const g = e.accelerationIncludingGravity;
+        if (!g || g.x === null || g.y === null || g.z === null) return;
+        [x, y, z] = removeGravity(g.x, g.y, g.z);
       }
+      if (e.timeStamp < readyAt) return;
+      if (detect(e.timeStamp, x, y, z)) setShakeAlertActive(true);
     };
     window.addEventListener('devicemotion', handleMotion);
-    return () => {
-      window.removeEventListener('devicemotion', handleMotion);
-      last.current = null;
-    };
+    return () => window.removeEventListener('devicemotion', handleMotion);
   }, [enabled, settings.shakeToAlert, setShakeAlertActive]);
 
   // 2. Voice detection (opt-in)

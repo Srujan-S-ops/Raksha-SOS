@@ -106,8 +106,8 @@ export default function ProfilePage() {
               label="Language" detail={languageName} />
             <ListRow href="/privacy" icon={<Lock className="w-[18px] h-[18px]" />}
               label="Privacy & security" />
-            <ListRow href="/terms" icon={<FileText className="w-[18px] h-[18px]" />}
-              label="Terms of use" />
+            <ListRow href="/legal" icon={<FileText className="w-[18px] h-[18px]" />}
+              label="Legal" detail="Terms, privacy, security" />
             <ListRow href="/about" icon={<Info className="w-[18px] h-[18px]" />}
               label="About Raksha" />
           </ListGroup>

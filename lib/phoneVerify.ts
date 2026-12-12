@@ -1,6 +1,6 @@
 "use client";
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { PhoneAuthProvider, RecaptchaVerifier, linkWithCredential, linkWithPhoneNumber, type User } from 'firebase/auth';
+import { PhoneAuthProvider, RecaptchaVerifier, linkWithCredential, linkWithPhoneNumber, updatePhoneNumber, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
 /**
@@ -32,15 +32,41 @@ export interface PhoneVerificationHooks {
 
 export const usesNativePhoneAuth = () => Capacitor.isNativePlatform();
 
+/** "link" adds a first number to the account; "update" replaces the account's number with a newly verified one. */
+export type PhoneMode = 'link' | 'update';
+
 export async function startPhoneVerification(
   user: User,
   phoneE164: string,
   recaptchaContainerId: string,
   hooks: PhoneVerificationHooks = {},
+  mode: PhoneMode = 'link',
 ): Promise<PhoneVerification> {
-  return usesNativePhoneAuth()
-    ? startNative(user, phoneE164, hooks)
-    : startWeb(user, phoneE164, recaptchaContainerId);
+  if (usesNativePhoneAuth()) return startNative(user, phoneE164, hooks, mode);
+  return mode === 'update' ? startWebUpdate(user, phoneE164, recaptchaContainerId) : startWeb(user, phoneE164, recaptchaContainerId);
+}
+
+/** Website, changing the number: verify the new number, then replace the old one with it. */
+async function startWebUpdate(user: User, phone: string, containerId: string): Promise<PhoneVerification> {
+  let verifier: RecaptchaVerifier | null = new RecaptchaVerifier(auth, containerId, { size: 'invisible' });
+  const send = async () => {
+    try {
+      return await new PhoneAuthProvider(auth).verifyPhoneNumber(phone, verifier!);
+    } catch (err) {
+      verifier?.clear();
+      verifier = null;
+      throw err;
+    }
+  };
+  let verificationId = await send();
+  return {
+    confirm: async (code) => { await updatePhoneNumber(user, PhoneAuthProvider.credential(verificationId, code)); },
+    resend: async () => {
+      verifier ??= new RecaptchaVerifier(auth, containerId, { size: 'invisible' });
+      verificationId = await send();
+    },
+    dispose: () => { verifier?.clear(); verifier = null; },
+  };
 }
 
 async function startWeb(user: User, phone: string, containerId: string): Promise<PhoneVerification> {
@@ -65,7 +91,7 @@ async function startWeb(user: User, phone: string, containerId: string): Promise
   };
 }
 
-async function startNative(user: User, phone: string, hooks: PhoneVerificationHooks): Promise<PhoneVerification> {
+async function startNative(user: User, phone: string, hooks: PhoneVerificationHooks, mode: PhoneMode): Promise<PhoneVerification> {
   const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
   const handles: PluginListenerHandle[] = [];
   let verificationId = '';
@@ -73,7 +99,9 @@ async function startNative(user: User, phone: string, hooks: PhoneVerificationHo
 
   const link = async (code: string) => {
     if (!verificationId) throw Object.assign(new Error('No code was sent yet.'), { code: 'auth/missing-verification-id' });
-    await linkWithCredential(user, PhoneAuthProvider.credential(verificationId, code));
+    const credential = PhoneAuthProvider.credential(verificationId, code);
+    if (mode === 'update') await updatePhoneNumber(user, credential);
+    else await linkWithCredential(user, credential);
   };
 
   handles.push(await FirebaseAuthentication.addListener('phoneCodeSent', (e) => {
