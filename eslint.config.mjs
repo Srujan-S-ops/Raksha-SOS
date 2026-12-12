@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Generated native bundle and the Node.js Cloud Functions (separate runtime).
     "android/**",
     "functions/**",
+    "brag-output/**",
   ]),
 ]);
 

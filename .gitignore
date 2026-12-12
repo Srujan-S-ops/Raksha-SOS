@@ -45,3 +45,6 @@ firebase-debug.log
 firebase-debug.*.log
 database-debug.log
 .firebase/
+
+# launch video output (generated, large)
+/brag-output/
