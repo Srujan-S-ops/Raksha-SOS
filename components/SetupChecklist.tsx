@@ -35,7 +35,7 @@ export default function SetupChecklist() {
         <p className="font-semibold">Finish setting up</p>
         <p className="text-sm text-slate-400">{doneCount} of {steps.length}</p>
       </div>
-      <div className="h-1.5 rounded-full bg-slate-800 mb-3 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-white/10 mb-3 overflow-hidden">
         <div className="h-full bg-emerald-500 transition" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
       </div>
       <ul className="space-y-1">

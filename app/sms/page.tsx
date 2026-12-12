@@ -20,11 +20,11 @@ export default function SMSConfigPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="SMS backup message" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
-      <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8 flex flex-col">
+      <div className="glass-card p-5 rounded-2xl mb-8 flex flex-col">
         <div className="flex items-center gap-3 mb-4">
           <MessageSquareWarning className="w-6 h-6 text-orange-500" />
           <h2 className="text-white font-medium">Custom Emergency Message</h2>
@@ -40,7 +40,7 @@ export default function SMSConfigPage() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={4}
-          className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 w-full resize-none mb-4"
+          className="glass-field rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 w-full resize-none mb-4"
           placeholder="Enter your emergency message..."
         />
         

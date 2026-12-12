@@ -36,7 +36,7 @@ export default function SafePlacesPage() {
     <Screen>
       <PageHeader title="Safe places" subtitle="Help points within 2 km of you." />
       <Content className="space-y-4">
-        <div className="h-[55vh] min-h-80 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 relative">
+        <div className="h-[55vh] min-h-80 rounded-2xl overflow-hidden border border-white/10 bg-slate-900 relative">
           {location ? (
             <SafeMapViewer userLat={location.lat} userLng={location.lng} />
           ) : error ? (
@@ -63,13 +63,13 @@ export default function SafePlacesPage() {
 
         <div className="grid grid-cols-2 gap-3">
           <a href={directions('police station')} target="_blank" rel="noopener noreferrer"
-             className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 transition">
+             className="p-4 rounded-2xl glass-card hover:bg-white/[0.07] transition">
             <Shield className="w-6 h-6 text-blue-400 mb-2" />
             <p className="font-semibold">Nearest police</p>
             <p className="text-xs text-slate-400">Directions in Maps</p>
           </a>
           <a href={directions('hospital')} target="_blank" rel="noopener noreferrer"
-             className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 transition">
+             className="p-4 rounded-2xl glass-card hover:bg-white/[0.07] transition">
             <Cross className="w-6 h-6 text-red-400 mb-2" />
             <p className="font-semibold">Nearest hospital</p>
             <p className="text-xs text-slate-400">Directions in Maps</p>

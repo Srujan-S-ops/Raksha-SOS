@@ -39,7 +39,7 @@ const POINTS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Privacy & security" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-3">
         <p className="text-slate-400 text-sm px-1 pb-2">Raksha is built to keep you safe without giving away your privacy. In plain words:</p>

@@ -30,6 +30,7 @@ export default function PrivacyPolicy() {
           <li><b>Location:</b> your precise location, only while an alert or safe walk is active, or when you open the safe-places map. Sent only to your accepted contacts. We do not track you in the background.</li>
           <li><b>Evidence clips:</b> during a red SOS, a short camera and microphone recording, stored in your private folder and shared only with your accepted contacts.</li>
           <li><b>Alerts and messages</b> you send or receive, so your contacts can see them.</li>
+          <li><b>Notification token</b> (Android app): an ID Google gives your phone so we can send you a notification when one of your contacts raises an alert. Removed when you sign out or delete your account.</li>
           <li><b>Your consent</b> to these terms, with the date, as a record.</li>
           <li><b>On your phone only:</b> settings, your Safety PIN (stored scrambled, never sent to us), and an active alert so it survives a restart.</li>
         </ul>
@@ -42,7 +43,7 @@ export default function PrivacyPolicy() {
 
       <Section title="Who else handles your data">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li><b>Google Firebase</b> (Authentication, Realtime Database, Storage) stores and transmits your data for us. Data is stored on Google servers, including in Singapore.</li>
+          <li><b>Google Firebase</b> (Authentication, Realtime Database, Storage, Cloud Functions and Cloud Messaging) stores and transmits your data for us, and delivers alert notifications to your contacts&apos; phones. A notification shows the contact&apos;s name as you saved it, never your location. Data is stored on Google servers, including in Singapore.</li>
           <li><b>OpenStreetMap</b> and <b>Overpass API</b> receive the map area you view (and so your approximate location and IP address) to draw maps and find nearby police stations and hospitals.</li>
           <li><b>Google Maps</b> opens only when you tap a navigation or place link.</li>
           <li><b>Google speech recognition</b> may process microphone audio, only if you turn on voice detection and your browser supports it.</li>

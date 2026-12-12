@@ -49,7 +49,7 @@ export default function ToolsPage() {
           </ListGroup>
         </section>
 
-        <div className="flex gap-3 text-sm text-slate-400 bg-slate-900/50 border border-slate-800 rounded-2xl p-4">
+        <div className="flex gap-3 text-sm text-slate-400 glass-card rounded-2xl p-4">
           <Calculator className="w-5 h-5 shrink-0 text-slate-500" />
           <p>Tip: the calculator icon on Home hides Raksha. Tap <span className="text-slate-200 font-medium">0 five times</span> there to send a silent SOS.</p>
         </div>

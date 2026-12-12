@@ -9,7 +9,7 @@ import { useAppStore } from '@/lib/Store';
 import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 
-const inputCls = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 outline-none focus:border-rose-500';
+const inputCls = 'w-full glass-field rounded-xl px-4 py-3 outline-none focus:border-rose-500';
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -108,7 +108,7 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Edit profile" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-8">
 

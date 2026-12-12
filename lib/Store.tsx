@@ -7,6 +7,7 @@ import { ref, onValue, set, update, remove, serverTimestamp, query, orderByChild
 import { LEGAL } from '@/lib/legal';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { checkPin, loadPins, PinResult } from '@/lib/pin';
+import { disablePush } from '@/lib/push';
 
 export type ThreatLevel = 'yellow' | 'orange' | 'red';
 
@@ -121,7 +122,7 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
-const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account'];
+const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account', '/about'];
 
 /** Firebase Auth UIDs are 28 alphanumeric chars; allow a little slack but nothing exotic. */
 export const isValidSafetyId = (id: string) => /^[A-Za-z0-9]{20,64}$/.test(id);
@@ -579,7 +580,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   // undefined while loading, so the consent screen never flashes before we know.
   const needsConsent = !!userId && consentVersion !== undefined && consentVersion !== LEGAL.termsVersion;
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    // Stop this phone receiving the signed-out person's alerts.
+    await disablePush(userIdRef.current);
     signOut(auth);
   }, []);
 

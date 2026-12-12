@@ -8,12 +8,12 @@ export default function AlertTriggersPage() {
   const { settings, updateSettings } = useAppStore();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Alert triggers" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
         <section>
           <SectionTitle>Always available</SectionTitle>
-          <Card className="divide-y divide-slate-800">
+          <Card className="divide-y divide-white/[0.07]">
             <div className="flex gap-3 px-4 py-4">
               <Hand className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               <div>
@@ -37,7 +37,7 @@ export default function AlertTriggersPage() {
 
         <section>
           <SectionTitle>Hands-free</SectionTitle>
-          <Card className="divide-y divide-slate-800">
+          <Card className="divide-y divide-white/[0.07]">
             <Toggle
               label="Shake to alert"
               description="Shake your phone hard to start a 10-second countdown to SOS. You can cancel it."

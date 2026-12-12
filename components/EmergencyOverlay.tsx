@@ -54,7 +54,7 @@ export default function EmergencyOverlay() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#04060d]/92 backdrop-blur-2xl overflow-y-auto">
       <div className="min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
         <div className="pt-10 text-center">
           <div className="relative w-24 h-24 mx-auto mb-5">
@@ -71,7 +71,7 @@ export default function EmergencyOverlay() {
           </p>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
+        <div className="mt-8 rounded-[22px] glass-card overflow-hidden">
           <div className="px-4 py-3 flex items-center gap-2 text-sm">
             {location ? (
               <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span>Live location is being shared</span></>
@@ -93,7 +93,7 @@ export default function EmergencyOverlay() {
           <a href="tel:112" className="w-full py-4 rounded-xl bg-rose-600 hover:bg-rose-500 font-semibold flex items-center justify-center gap-2">
             <Phone className="w-5 h-5" /> Call 112
           </a>
-          <button onClick={sendSms} className="w-full py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold flex items-center justify-center gap-2">
+          <button onClick={sendSms} className="w-full py-4 rounded-xl glass-chip font-semibold flex items-center justify-center gap-2">
             <MessageSquare className="w-5 h-5" /> Also send SMS to contacts
           </button>
         </div>

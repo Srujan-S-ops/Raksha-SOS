@@ -5,7 +5,7 @@ import { useAppStore } from '@/lib/Store';
 import { hashPin, isValidPin, storePins } from '@/lib/pin';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 
-const pinInput = 'w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em] outline-none focus:border-emerald-500';
+const pinInput = 'w-full glass-field rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em] outline-none focus:border-emerald-500';
 
 export default function PinSettingsPage() {
   const { userId, pinConfigured, refreshPinState, verifyPin } = useAppStore();
@@ -55,7 +55,7 @@ export default function PinSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Safety PIN" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
         <Card className="p-4 space-y-3 text-sm text-slate-300 leading-relaxed">

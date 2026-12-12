@@ -58,7 +58,7 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-950 text-white px-6 justify-center">
+    <div className="flex flex-col min-h-screen text-white px-6 justify-center">
       <div className="w-full max-w-sm mx-auto space-y-8">
         <div className="text-center flex flex-col items-center">
           <RakshaLogo className="w-14 h-14 text-rose-500 mb-4" />
@@ -83,7 +83,7 @@ export default function SignUp() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
+              className="w-full px-4 py-3.5 glass-field rounded-2xl"
               placeholder="Jane Doe"
             />
           </div>
@@ -97,7 +97,7 @@ export default function SignUp() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
+              className="w-full px-4 py-3.5 glass-field rounded-2xl"
               placeholder="you@example.com"
             />
           </div>
@@ -111,7 +111,7 @@ export default function SignUp() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition outline-none"
+              className="w-full px-4 py-3.5 glass-field rounded-2xl"
               placeholder="••••••••"
               minLength={8}
             />

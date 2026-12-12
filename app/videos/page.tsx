@@ -28,13 +28,13 @@ export default function DefenseVideosPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Self-defence videos" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       <div className="flex flex-col gap-6">
         {videos.map((vid) => (
-          <div key={vid.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg flex flex-col">
+          <div key={vid.id} className="glass-card rounded-2xl overflow-hidden shadow-lg flex flex-col">
             <div className="w-full relative pt-[56.25%] bg-slate-950">
               <iframe 
                 src={`https://www.youtube-nocookie.com/embed/${vid.id}`}
@@ -56,7 +56,7 @@ export default function DefenseVideosPage() {
         ))}
       </div>
       
-      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-bold hover:bg-slate-800 transition">
+      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl glass-card text-slate-300 font-bold hover:bg-slate-800 transition">
         Browse More on YouTube <ExternalLink className="w-4 h-4 text-slate-500" />
       </a>
       </div>

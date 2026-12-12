@@ -113,14 +113,14 @@ export default function SafeWalkPage() {
                 <label htmlFor="dest" className="text-sm text-slate-400">Where are you going? (optional)</label>
                 <input id="dest" value={destination} onChange={e => setDestination(e.target.value)} maxLength={60}
                        placeholder="e.g. Home, Office"
-                       className="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 outline-none focus:border-emerald-500" />
+                       className="mt-1 w-full glass-field rounded-xl px-4 py-3 outline-none focus:border-emerald-500" />
               </div>
               <div>
                 <p className="text-sm text-slate-400 mb-2">Expected time</p>
                 <div className="grid grid-cols-3 gap-2">
                   {PRESETS.map(m => (
                     <button key={m} onClick={() => setMinutes(m)}
-                            className={`py-2.5 rounded-xl text-sm font-semibold border transition ${minutes === m ? 'bg-emerald-600 border-emerald-500' : 'bg-slate-950 border-slate-800 hover:bg-slate-800'}`}>
+                            className={`py-2.5 rounded-xl text-sm font-semibold border transition ${minutes === m ? 'bg-emerald-600 border-emerald-500' : 'glass-chip'}`}>
                       {m} min
                     </button>
                   ))}

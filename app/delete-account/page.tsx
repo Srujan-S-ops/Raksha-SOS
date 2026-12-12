@@ -10,7 +10,7 @@ export const metadata = { title: 'Delete your Raksha account' };
  */
 export default function DeleteAccountPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-16">
+    <div className="min-h-screen text-slate-100 pb-16">
       <PageHeader title="Delete your account" back />
       <main className="max-w-lg mx-auto px-4 pt-4 space-y-7 text-[15px] leading-relaxed">
         <p className="text-slate-300">
@@ -30,8 +30,8 @@ export default function DeleteAccountPage() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">Without the app</h2>
           <p className="text-slate-300">
-            If you no longer have the app or can&apos;t sign in, email {contact} from the email address you signed up with,
-            with the subject &ldquo;Delete my {LEGAL.appName} account&rdquo;. We will confirm the request and delete your
+            If you no longer have the app or can&apos;t sign in, email {contact}{' '}from the email address you signed up with,
+            with the subject &ldquo;Delete my {LEGAL.appName}{' '}account&rdquo;. We will confirm the request and delete your
             account and data within 30 days.
           </p>
         </section>

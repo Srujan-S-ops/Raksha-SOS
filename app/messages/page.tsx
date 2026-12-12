@@ -22,7 +22,7 @@ export default function MessagesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       
       <PageHeader title="Alert inbox" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
@@ -36,7 +36,7 @@ export default function MessagesPage() {
       ) : (
         <div className="flex flex-col gap-4">
           {[...inbox].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).map((msg, idx) => (
-            <div key={msg.id || `fallback_${idx}`} className={`bg-slate-900 border ${msg.priority === 'red' ? 'border-rose-500/50' : msg.priority === 'orange' ? 'border-orange-500/50' : msg.priority === 'yellow' ? 'border-yellow-500/50' : 'border-slate-800'} p-5 rounded-2xl flex gap-4 animate-in fade-in slide-in-from-bottom-2`}>
+            <div key={msg.id || `fallback_${idx}`} className={`glass-card ${msg.priority === 'red' ? 'border-rose-500/50' : msg.priority === 'orange' ? 'border-orange-500/50' : msg.priority === 'yellow' ? 'border-yellow-500/50' : 'border-white/10'} p-5 rounded-2xl flex gap-4 animate-in fade-in slide-in-from-bottom-2`}>
               <div className="pt-1">
                 {getIcon(msg.type)}
               </div>

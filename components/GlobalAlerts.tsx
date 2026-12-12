@@ -9,6 +9,7 @@ import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
 import ConsentGate from '@/components/ConsentGate';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { enablePush } from '@/lib/push';
 
 /** Alerts and hands-free triggers that must work on every screen, not just Home. */
 export default function GlobalAlerts() {
@@ -38,6 +39,10 @@ export default function GlobalAlerts() {
     });
     return () => { handle.then(h => h.remove()); };
   }, []);
+  // Android app: register this phone for alert notifications once signed in.
+  useEffect(() => {
+    if (userId) enablePush(userId, true).catch(e => console.warn('Push setup failed:', e));
+  }, [userId]);
   if (!userId) return null;
   return (
     <>

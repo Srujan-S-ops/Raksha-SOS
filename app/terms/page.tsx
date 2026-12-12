@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-16">
+    <div className="min-h-screen text-slate-100 pb-16">
       <PageHeader title="Terms of Use" back />
       <main className="max-w-lg mx-auto px-4 pt-4 space-y-7">
         <p className="text-sm text-slate-400">Last updated {LEGAL.lastUpdated}. These terms are an agreement between you and {operator}.</p>

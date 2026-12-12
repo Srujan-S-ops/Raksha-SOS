@@ -6,7 +6,8 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - [ ] Fill in `operatorName` and `contactEmail` in `lib/legal.ts`. These are your legal name (or company) and a support email. They appear in the Terms and Privacy Policy and are required by Google Play and India's DPDP Act.
 
 ## Must do before a public (commercial) launch
-- [ ] **Push notifications.** Today an alert reaches a contact only while their app is open. Add Firebase Cloud Messaging: Blaze plan, a Cloud Function on new alerts, and `@capacitor/push-notifications`. This is the core promise of a safety app.
+- [x] **Push notifications.** `notifyIncomingAlert` (functions/index.js) sends an FCM notification when an alert lands in a contact's inbox, so it arrives even with Raksha closed. Capped at 3 instances, 256 MiB, 30 s.
+- [ ] **Billing after the free trial.** Blaze is running on the Google Cloud free trial (ends 13 March 2027). Before then, upgrade to a paid billing account in the Firebase console or Cloud Functions stop, and set a ₹100 budget alert.
 - [x] **Hosting.** The website now runs on Firebase Hosting at https://safety-for-women-762c5.web.app (free, commercial use allowed). Deploy with `firebase deploy --only hosting`. Remove the Vercel project when you're ready; Vercel's free plan is non-commercial.
 - [ ] **Firebase console:**
   - Restrict the web API key to the Firebase APIs (Google Cloud → APIs & Services → Credentials).
@@ -30,7 +31,7 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - [ ] App content:
   - Privacy policy URL: `https://safety-for-women-762c5.web.app/privacy`.
   - Account deletion URL: `https://safety-for-women-762c5.web.app/delete-account`, which covers in-app deletion and deletion by email.
-  - Data safety form. Data collected: name, email, contacts' names and phone numbers, precise location, audio and video, messages. Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
+  - Data safety form. Data collected: name, email, contacts' names and phone numbers, precise location, audio and video, messages, and device or other IDs (the push notification token). Data is encrypted in transit and users can request deletion. Data is not sold or used for ads.
   - Content rating questionnaire.
   - Target audience: 18+.
   - Ads: none.

@@ -41,7 +41,7 @@ export default function SmartExcusePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Exit scripts" back />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
@@ -53,7 +53,7 @@ export default function SmartExcusePage() {
       <div className="grid grid-cols-2 gap-3 mb-8">
         <button 
           onClick={() => generateExcuse('date')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'date' ? 'bg-indigo-600 border border-indigo-400' : 'bg-slate-900 border border-slate-800 hover:bg-slate-800'}`}
+          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'date' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
         >
           <HeartCrack className={`w-8 h-8 ${activeSituation === 'date' ? 'text-white' : 'text-pink-500'}`} />
           <span className="font-bold text-sm">Weird Date</span>
@@ -61,7 +61,7 @@ export default function SmartExcusePage() {
 
         <button 
           onClick={() => generateExcuse('uber')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'uber' ? 'bg-indigo-600 border border-indigo-400' : 'bg-slate-900 border border-slate-800 hover:bg-slate-800'}`}
+          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'uber' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
         >
           <Car className={`w-8 h-8 ${activeSituation === 'uber' ? 'text-white' : 'text-yellow-500'}`} />
           <span className="font-bold text-sm">Creepy Cab/Uber</span>
@@ -69,7 +69,7 @@ export default function SmartExcusePage() {
 
         <button 
           onClick={() => generateExcuse('walking')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'walking' ? 'bg-indigo-600 border border-indigo-400' : 'bg-slate-900 border border-slate-800 hover:bg-slate-800'}`}
+          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'walking' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
         >
           <Footprints className={`w-8 h-8 ${activeSituation === 'walking' ? 'text-white' : 'text-emerald-500'}`} />
           <span className="font-bold text-sm">Followed Walking</span>
@@ -77,7 +77,7 @@ export default function SmartExcusePage() {
 
         <button 
           onClick={() => generateExcuse('party')}
-          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'party' ? 'bg-indigo-600 border border-indigo-400' : 'bg-slate-900 border border-slate-800 hover:bg-slate-800'}`}
+          className={`p-4 rounded-2xl flex flex-col items-center gap-3 transition ${activeSituation === 'party' ? 'bg-indigo-600 border border-indigo-400' : 'glass-card hover:bg-white/[0.07]'}`}
         >
           <MessageSquare className={`w-8 h-8 ${activeSituation === 'party' ? 'text-white' : 'text-purple-500'}`} />
           <span className="font-bold text-sm">Unsafe Party</span>
@@ -86,7 +86,7 @@ export default function SmartExcusePage() {
 
       {/* Result Area */}
       {currentExcuse && (
-        <div className="bg-slate-900 border-2 border-indigo-500 rounded-2xl p-6 relative animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="glass-card border-2 border-indigo-400/60 rounded-[22px] p-6 relative animate-in fade-in slide-in-from-bottom-4 duration-300">
           <div className="absolute -top-3 left-6 bg-indigo-500 text-xs font-bold px-3 py-1 rounded-full tracking-wider">
             YOUR SCRIPT
           </div>

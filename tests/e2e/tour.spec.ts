@@ -1,0 +1,32 @@
+import { test } from '@playwright/test';
+import { holdSOS, link, signUp } from './helpers';
+
+// Screenshot tour of the main screens, for design review. Off unless SHOTS_DIR is set:
+//   SHOTS_DIR=/some/folder npm run test:e2e -- tour
+const dir = process.env.SHOTS_DIR;
+test.skip(!dir, 'set SHOTS_DIR to take screenshots');
+
+test('screen tour', async ({ browser }) => {
+  const shot = (page: import('@playwright/test').Page, name: string) => page.screenshot({ path: `${dir}/${name}.png` });
+  const anon = await browser.newContext();
+  const p = await anon.newPage();
+  for (const [path, name] of [['/login', '01-login'], ['/signup', '02-signup'], ['/delete-account', '03-delete-account']]) {
+    await p.goto(path); await p.waitForTimeout(600); await shot(p, name);
+  }
+  await anon.close();
+
+  const asha = await signUp(browser, 'Asha');
+  const bina = await signUp(browser, 'Bina');
+  await link(asha, bina, 'Bina');
+  const a = asha.page;
+  for (const [path, name] of [['/', '04-home'], ['/contacts', '05-contacts'], ['/tools', '06-tools'], ['/profile', '07-profile'], ['/messages', '08-messages'], ['/settings/alerts', '09-alert-settings'], ['/profile/edit', '10-edit-profile'], ['/about', '11-about']]) {
+    await a.goto(path); await a.waitForTimeout(900); await shot(a, name);
+  }
+  await bina.page.goto('/');
+  await holdSOS(a);
+  await a.waitForTimeout(1500); await shot(a, '12-sos-active');
+  await bina.page.getByText('Asha needs help').waitFor();
+  await bina.page.waitForTimeout(800); await shot(bina.page, '13-incoming');
+  await a.getByRole('button', { name: /I.m safe now/ }).last().click();
+  await a.waitForTimeout(700); await shot(a, '14-confirm-safe');
+});

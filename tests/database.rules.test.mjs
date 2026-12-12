@@ -133,3 +133,18 @@ describe('profile, contacts and account deletion', () => {
     await assertFails(as(A).ref(`rateLimits/aiChat/${A}`).set([1]));
   });
 });
+
+describe('push tokens', () => {
+  const tok = { token: 'f'.repeat(140), platform: 'android', updatedAt: TS };
+  it('only the owner can save or remove their phone\'s token', async () => {
+    await assertSucceeds(as(A).ref(`users/${A}/pushTokens/t1`).set(tok));
+    await assertSucceeds(as(A).ref(`users/${A}/pushTokens/t1`).remove());
+    await assertFails(as(B).ref(`users/${A}/pushTokens/t1`).set(tok));
+    await assertFails(as(C).ref(`users/${A}/pushTokens`).get());
+  });
+  it('rejects malformed tokens', async () => {
+    await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, platform: 'web' }));
+    await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, token: 'short' }));
+    await assertFails(as(A).ref(`users/${A}/pushTokens/t1`).set({ ...tok, extra: 1 }));
+  });
+});

@@ -60,7 +60,7 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Trusted contacts" subtitle="Who gets your alerts, and who you watch over." />
       <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
 
@@ -70,7 +70,7 @@ export default function ContactsPage() {
           <h2 className="text-slate-300 text-sm font-semibold mb-3">Requests for you</h2>
           <div className="flex flex-col gap-3">
             {contactRequests.map(r => (
-              <div key={r.fromUid} className="bg-slate-900 border border-amber-500/40 p-4 rounded-2xl">
+              <div key={r.fromUid} className="glass-card border-amber-400/40 p-4 rounded-[22px]">
                 <p className="text-white font-semibold">{r.fromName}</p>
                 <p className="text-slate-400 text-sm mt-1">
                   wants you as a trusted contact. If you accept, you will receive their SOS alerts and live location during an emergency.
@@ -84,7 +84,7 @@ export default function ContactsPage() {
                   </button>
                   <button
                     onClick={() => declineContactRequest(r.fromUid)}
-                    className="flex-1 bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
+                    className="flex-1 glass-chip py-2.5 rounded-xl font-semibold flex items-center justify-center gap-2"
                   >
                     <X className="w-4 h-4" /> Decline
                   </button>
@@ -102,14 +102,14 @@ export default function ContactsPage() {
       )}
 
       {/* Share ID */}
-      <section className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8 text-center">
+      <section className="glass-card p-5 rounded-2xl mb-8 text-center">
         <p className="text-slate-400 text-sm font-medium mb-2">Your Safety ID</p>
-        <code className="block bg-slate-950 px-4 py-3 rounded-xl border border-slate-800 text-rose-400 font-mono text-sm break-all select-all mb-3">
+        <code className="block glass-field px-4 py-3 rounded-xl text-rose-400 font-mono text-sm break-all select-all mb-3">
           {userId || 'Loading…'}
         </code>
         <button
           onClick={handleCopyId}
-          className="bg-slate-800 hover:bg-slate-700 w-full py-3 rounded-xl text-sm font-semibold transition flex justify-center items-center gap-2"
+          className="glass-chip w-full py-3 rounded-xl text-sm font-semibold transition flex justify-center items-center gap-2"
         >
           {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
           {copied ? 'Copied' : 'Copy ID'}
@@ -118,7 +118,7 @@ export default function ContactsPage() {
       </section>
 
       {/* Add contact */}
-      <form onSubmit={handleAdd} className="bg-slate-900 border border-slate-800 p-5 rounded-2xl mb-8">
+      <form onSubmit={handleAdd} className="glass-card p-5 rounded-2xl mb-8">
         <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
           <UserPlus className="w-5 h-5 text-rose-500" />
           Add a trusted contact
@@ -140,7 +140,7 @@ export default function ContactsPage() {
             value={friendId}
             onChange={(e) => setFriendId(e.target.value)}
             maxLength={64}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="glass-field rounded-xl px-4 py-3 text-white"
             required
           />
           <label className="sr-only" htmlFor="nickname">Name</label>
@@ -151,7 +151,7 @@ export default function ContactsPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="glass-field rounded-xl px-4 py-3 text-white"
             required
           />
           <label className="sr-only" htmlFor="phone">Phone number</label>
@@ -163,7 +163,7 @@ export default function ContactsPage() {
             onChange={(e) => setPhone(e.target.value)}
             maxLength={20}
             pattern="[+0-9 ()\-]*"
-            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-rose-500"
+            className="glass-field rounded-xl px-4 py-3 text-white"
           />
           <button
             type="submit"
@@ -181,13 +181,13 @@ export default function ContactsPage() {
           Who gets my alerts ({contacts.length})
         </h2>
         {contacts.length === 0 ? (
-          <p className="text-center py-8 text-slate-500 bg-slate-900/50 rounded-2xl border border-slate-800 border-dashed">
+          <p className="text-center py-8 text-slate-500 bg-white/[0.03] rounded-[22px] border border-white/10 border-dashed">
             No contacts yet.
           </p>
         ) : (
           <div className="flex flex-col gap-3">
             {contacts.map(c => (
-              <div key={c.id} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+              <div key={c.id} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="font-semibold text-white truncate">{c.name}</p>
                   {c.status === 'accepted' ? (
@@ -220,12 +220,12 @@ export default function ContactsPage() {
         ) : (
           <div className="flex flex-col gap-3">
             {protectedPeople.map(p => (
-              <div key={p.uid} className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+              <div key={p.uid} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
                 <p className="font-semibold text-white truncate">{p.name}</p>
                 <div className="flex gap-2 shrink-0">
                   <button
                     onClick={() => confirmThen(`Stop receiving alerts from ${p.name}?`, () => revokeProtection(p.uid))}
-                    className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl"
+                    className="text-sm text-slate-300 glass-chip px-3 py-2 rounded-xl"
                   >
                     Remove
                   </button>
@@ -250,9 +250,9 @@ export default function ContactsPage() {
           </h2>
           <div className="flex flex-col gap-3">
             {blockedPeople.map(b => (
-              <div key={b.uid} className="bg-slate-900/60 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-4">
+              <div key={b.uid} className="glass-card p-4 rounded-2xl flex items-center justify-between gap-4">
                 <p className="text-slate-300 truncate">{b.name}</p>
-                <button onClick={() => unblockUser(b.uid)} className="text-sm text-slate-300 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl shrink-0">
+                <button onClick={() => unblockUser(b.uid)} className="text-sm text-slate-300 glass-chip px-3 py-2 rounded-xl shrink-0">
                   Unblock
                 </button>
               </div>

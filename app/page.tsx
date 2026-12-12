@@ -45,7 +45,7 @@ export default function Home() {
   const confirmStop = () => setConfirmingSafe(true);
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-28">
+    <div className="min-h-screen pb-28">
       {/* Header */}
       <header className="pt-safe">
         <div className="max-w-lg mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-3">
@@ -57,14 +57,14 @@ export default function Home() {
             <button
               onClick={openCalculator}
               aria-label="Open calculator disguise"
-              className="w-11 h-11 rounded-full bg-slate-900 border border-slate-800 hover:bg-slate-800 flex items-center justify-center text-slate-400"
+              className="w-11 h-11 rounded-full glass-card hover:bg-white/[0.07] flex items-center justify-center text-slate-400"
             >
               <Calculator className="w-5 h-5" />
             </button>
             <Link
               href="/profile"
               aria-label="Profile"
-              className="relative w-11 h-11 rounded-full bg-slate-800 border border-slate-700 hover:bg-slate-700 flex items-center justify-center font-semibold"
+              className="relative w-11 h-11 rounded-full glass-chip flex items-center justify-center font-semibold"
             >
               {(userName || 'U').trim().charAt(0).toUpperCase()}
               {contactRequests.length > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 border-2 border-slate-950" />}
@@ -127,7 +127,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => triggerSOS('orange')}
-              className="text-left p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 active:scale-[0.98] transition"
+              className="text-left p-4 rounded-2xl glass-card hover:bg-white/[0.07] active:scale-[0.98] transition"
             >
               <MapPin className="w-6 h-6 text-orange-400 mb-3" />
               <p className="font-semibold">Share location</p>
@@ -135,7 +135,7 @@ export default function Home() {
             </button>
             <button
               onClick={() => triggerSOS('yellow')}
-              className="text-left p-4 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 active:scale-[0.98] transition"
+              className="text-left p-4 rounded-2xl glass-card hover:bg-white/[0.07] active:scale-[0.98] transition"
             >
               <Eye className="w-6 h-6 text-amber-300 mb-3" />
               <p className="font-semibold">I feel unsafe</p>
@@ -161,7 +161,7 @@ export default function Home() {
           </a>
           <div className="grid grid-cols-3 gap-3">
             {HELPLINES.map(h => (
-              <a key={h.number} href={`tel:${h.number}`} className="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 hover:bg-slate-800/70 text-center transition">
+              <a key={h.number} href={`tel:${h.number}`} className="p-3 rounded-2xl glass-card hover:bg-white/[0.07] text-center transition">
                 <span className="block text-lg font-bold">{h.number}</span>
                 <span className="block text-xs text-slate-400 mt-0.5 leading-tight">{t[h.key]}</span>
               </a>

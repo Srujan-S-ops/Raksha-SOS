@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "1062576007462",
+    "firebase_url": "https://safety-for-women-762c5-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "safety-for-women-762c5",
+    "storage_bucket": "safety-for-women-762c5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062576007462:android:54a76285ffb3c291b479e7",
+        "android_client_info": {
+          "package_name": "com.raksha.sos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByZL4X4cUKquGHodT6BNnrw_I73400jco"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

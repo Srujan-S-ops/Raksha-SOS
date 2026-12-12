@@ -29,7 +29,7 @@ await set(ref(db, `users/${bina.uid}/profile`), { name: 'Bina' });
 
 // --- Asha: the person holding the phone (fresh install state) ---
 execFileSync(adb, ['shell', 'pm', 'clear', 'com.raksha.sos']);
-for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA', 'RECORD_AUDIO'])
+for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'])
   execFileSync(adb, ['shell', 'pm', 'grant', 'com.raksha.sos', `android.permission.${p}`]);
 execFileSync(adb, ['shell', 'am', 'start', '-n', 'com.raksha.sos/.MainActivity']);
 await sleep(5000);
@@ -67,6 +67,16 @@ await set(ref(db, `links/${bina.uid}/${asha}`), { name: request?.fromName || 'As
 await remove(ref(db, `contactRequests/${bina.uid}/${asha}`));
 await page.getByText('Accepted, will receive alerts').waitFor({ timeout: 15000 });
 check('contact request accepted', true);
+
+// The phone registers for push notifications and saves its token (read as admin: only Asha can read it).
+let tokens = null;
+for (let i = 0; i < 40 && !tokens; i++) {
+  const r = await fetch(`http://127.0.0.1:9000/users/${asha}/pushTokens.json?ns=demo-raksha-default-rtdb`, { headers: { Authorization: 'Bearer owner' } });
+  tokens = await r.json();
+  if (!tokens) await sleep(500);
+}
+const tok = tokens && Object.values(tokens)[0];
+check('phone saves its push token', !!tok && tok.platform === 'android' && tok.token.length > 100, tok ? `${tok.token.length}-char token` : 'none');
 
 // Bina asks Asha; Asha accepts on the phone.
 await set(ref(db, `contactRequests/${asha}/${bina.uid}`), { fromName: 'Bina', timestamp: serverTimestamp() });

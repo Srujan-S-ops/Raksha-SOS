@@ -22,8 +22,9 @@ export default function BottomNav() {
   if (!userId || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
 
   return (
-    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800 pb-safe">
-      <div className="max-w-lg mx-auto grid grid-cols-4">
+    // A floating glass pill above the gesture bar; content scrolls underneath it.
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 px-3 pb-safe pointer-events-none">
+      <div className="pointer-events-auto max-w-md mx-auto mb-2 grid grid-cols-4 gap-1 p-1.5 rounded-[28px] glass-bar">
         {TABS.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           const badge = href === '/contacts' && contactRequests.length > 0;
@@ -32,7 +33,7 @@ export default function BottomNav() {
               key={href}
               href={href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center gap-1 pt-2.5 pb-1.5 text-[11px] font-medium transition-colors ${active ? 'text-rose-400' : 'text-slate-400 hover:text-slate-200'}`}
+              className={`relative flex flex-col items-center gap-0.5 py-2 rounded-[22px] text-[11px] font-medium transition-colors ${active ? 'text-rose-300 bg-white/[0.09] shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]' : 'text-slate-400 hover:text-slate-200'}`}
             >
               <span className="relative">
                 <Icon className="w-6 h-6" strokeWidth={active ? 2.4 : 1.8} />

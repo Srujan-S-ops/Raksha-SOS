@@ -32,7 +32,7 @@ export default function ConsentGate() {
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title"
-         className="fixed inset-0 z-[45] bg-slate-950 overflow-y-auto anim-scrim-in">
+         className="fixed inset-0 z-[45] bg-[#04060d]/90 backdrop-blur-2xl overflow-y-auto anim-scrim-in">
       <div className="min-h-full max-w-sm mx-auto px-6 py-10 flex flex-col justify-center gap-6">
         <RakshaLogo className="w-14 h-14 text-rose-500 mx-auto" />
         <div className="text-center">

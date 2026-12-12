@@ -45,8 +45,8 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className={`fixed inset-0 z-[950] bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
-      <form onSubmit={submit} className={`w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 pb-safe shadow-2xl ${closing ? 'anim-sheet-out' : 'anim-sheet-in'}`}>
+    <div role="dialog" aria-modal="true" aria-labelledby="safe-title" className={`fixed inset-0 z-[950] bg-black/55 backdrop-blur-md flex items-end sm:items-center justify-center p-4 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+      <form onSubmit={submit} className={`w-full max-w-sm glass-bar rounded-[28px] p-6 pb-safe ${closing ? 'anim-sheet-out' : 'anim-sheet-in'}`}>
         <h2 id="safe-title" className="text-xl font-bold">{title}</h2>
         <p className="text-slate-400 text-sm mt-1">{description}</p>
 
@@ -63,7 +63,7 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
               autoFocus
               value={pin}
               onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setError(''); }}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em] outline-none focus:border-emerald-500"
+              className="w-full glass-field rounded-xl px-4 py-3 text-center text-2xl tracking-[0.5em]"
             />
             {error && <p role="alert" className="text-sm text-red-300 mt-2">{error}</p>}
           </>
@@ -74,7 +74,7 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
                   className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold disabled:opacity-50">
             {checking ? 'Checking…' : "Yes, I'm safe"}
           </button>
-          <button type="button" onClick={onCancel} className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold">
+          <button type="button" onClick={onCancel} className="w-full py-3 rounded-xl glass-chip font-semibold">
             Cancel
           </button>
         </div>

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound, FileText,
+  Users, Inbox, MessageSquareWarning, Languages, LogOut, ShieldCheck, Lock, Zap, Copy, Pencil, MailWarning, KeyRound, FileText, Info,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
@@ -39,7 +39,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="Profile" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
 
@@ -55,7 +55,7 @@ export default function ProfilePage() {
               <p className="text-amber-400 text-xs flex items-center gap-1 mt-1"><MailWarning className="w-3.5 h-3.5" /> Email not verified</p>
             )}
           </div>
-          <Link href="/profile/edit" className="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 shrink-0">
+          <Link href="/profile/edit" className="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-xl glass-chip shrink-0">
             <Pencil className="w-4 h-4" /> Edit
           </Link>
         </Card>
@@ -91,6 +91,8 @@ export default function ProfilePage() {
               label="Privacy & security" />
             <ListRow href="/terms" icon={<FileText className="w-5 h-5 text-slate-300" />}
               label="Terms of use" />
+            <ListRow href="/about" icon={<Info className="w-5 h-5 text-slate-300" />}
+              label="About Raksha" />
           </ListGroup>
         </section>
 

@@ -47,7 +47,7 @@ export default function FakeCallPage() {
 
   if (status === 'ended') {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-slate-500 font-bold text-xl">Call Ended</p>
       </div>
     );
@@ -55,7 +55,7 @@ export default function FakeCallPage() {
 
   if (status === 'idle') {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
         <Link href="/" className="absolute top-8 left-6 text-slate-400 font-bold">Close</Link>
         <div className="w-24 h-24 bg-cyan-500/10 rounded-full flex items-center justify-center mb-8 border border-cyan-500/30">
           <Phone className="w-10 h-10 text-cyan-400" />
@@ -75,7 +75,7 @@ export default function FakeCallPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-between pb-16 pt-32 px-6 font-sans">
+    <div className="min-h-screen flex flex-col items-center justify-between pb-16 pt-32 px-6 font-sans">
       
       {/* Caller Info */}
       <div className="text-center w-full">

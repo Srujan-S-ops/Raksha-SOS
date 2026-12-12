@@ -39,7 +39,7 @@ function Countdown({ closing }: { closing: boolean }) {
   }, [closing, setShakeAlertActive, triggerSOS]);
 
   return (
-    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-slate-950/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-[#04060d]/85 backdrop-blur-2xl flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
       <div className={`w-full flex flex-col items-center ${closing ? 'anim-pop-out' : 'anim-pop-in'}`}>
       <div className="w-24 h-24 rounded-full bg-orange-500/15 flex items-center justify-center mb-6">
         <ShieldAlert className="w-12 h-12 text-orange-400" />

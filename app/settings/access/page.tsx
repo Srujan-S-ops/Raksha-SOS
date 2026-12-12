@@ -37,19 +37,19 @@ export default function AccessPage() {
   const anyDenied = Object.values(states).includes('denied');
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28">
+    <div className="min-h-screen text-slate-100 pb-28">
       <PageHeader title="App access" back />
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-4">
         <p className="text-sm text-slate-400 px-1">
           Allow these now so nothing pops up and slows you down during an emergency.
         </p>
 
-        <Card className="divide-y divide-slate-800">
+        <Card className="divide-y divide-white/[0.07]">
           {ITEMS.map(item => {
             const state = states[item.key];
             return (
               <div key={item.key} className="flex items-start gap-3 px-4 py-4">
-                <span className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">{item.icon}</span>
+                <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">{item.icon}</span>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium">{item.label}</p>
                   <p className="text-sm text-slate-400 leading-snug mt-0.5">{item.why}</p>
