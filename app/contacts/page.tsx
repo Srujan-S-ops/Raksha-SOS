@@ -151,7 +151,7 @@ export default function ContactsPage() {
           <p className="text-tertiary text-[13px] mt-3 leading-snug">
             {idShown
               ? t('Only share this with people you trust. Nobody can alert you unless you accept their request.')
-              : t('Hidden so nobody else holding your phone can copy it. View asks for your fingerprint, face or screen lock.')}
+              : t('Hidden so nobody else holding your phone can copy it. View asks you to confirm it’s you.')}
           </p>
         </Card>
       </section>

@@ -4,17 +4,20 @@ import { tRich } from '@/lib/i18nRich';
 import React, { useEffect, useState } from 'react';
 import { KeyRound, ShieldAlert, Lock, Fingerprint } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
-import { appLockEnabled, attemptPin, deviceUnlockEnabled, hashPin, isValidPin, setAppLockEnabled, setDeviceUnlockEnabled, storePins } from '@/lib/pin';
-import { deviceAuthStatus } from '@/lib/deviceAuth';
+import { appLockEnabled, attemptPin, deviceUnlockEnabled, hashPin, isValidPin, setAppLockEnabled, storePins } from '@/lib/pin';
+import { deviceAuthStatus, disableDeviceUnlock, enableDeviceUnlock } from '@/lib/deviceAuth';
 import { PageHeader, Card, SectionTitle, Button, IconTile, Switch } from '@/components/ui';
+import { useConfirmIdentity } from '@/components/ConfirmIdentity';
 
 const pinInput = 'w-full field rounded-[14px] px-4 min-h-[56px] py-3 text-center text-[22px] font-bold tracking-[0.4em] placeholder:tracking-normal placeholder:text-[16px] placeholder:font-medium';
 
 export default function PinSettingsPage() {
   const { userId, pinConfigured, refreshPinState } = useAppStore();
   const [lockOn, setLockOn] = useState(() => (userId ? appLockEnabled(userId) : true));
-  const [deviceOn, setDeviceOn] = useState(() => (userId ? deviceUnlockEnabled(userId) : true));
+  const [deviceOn, setDeviceOn] = useState(() => (userId ? deviceUnlockEnabled(userId) : false));
   const [deviceAvailable, setDeviceAvailable] = useState(false);
+  // Switching fingerprint/face on asks for the Safety PIN first, so only the owner can choose it.
+  const { confirm, sheet } = useConfirmIdentity();
   useEffect(() => {
     let alive = true;
     deviceAuthStatus().then(s => { if (alive) setDeviceAvailable(s.available); });
@@ -127,11 +130,17 @@ export default function PinSettingsPage() {
             <div className="flex items-center gap-3">
               <IconTile tone="safe"><Fingerprint className="w-[18px] h-[18px]" /></IconTile>
               <label htmlFor="device-unlock" className="flex-1 cursor-pointer">
-                <span className="block font-semibold text-[15px]">{t('Unlock with fingerprint or screen lock')}</span>
-                <span className="block t-caption text-secondary mt-0.5">{t('Uses your phone\'s own lock. Your Safety PIN still works too.')}</span>
+                <span className="block font-semibold text-[15px]">{t('Unlock with fingerprint or face')}</span>
+                <span className="block t-caption text-secondary mt-0.5">{t('Only a fingerprint or face on this phone, never the phone\'s own PIN. If one is added later, this turns off until you turn it on again. Your Safety PIN always works.')}</span>
               </label>
-              <Switch id="device-unlock" label={t('Unlock with fingerprint or screen lock')} checked={deviceOn}
-                      onChange={async on => { setDeviceOn(on); await setDeviceUnlockEnabled(userId, on); }} />
+              <Switch id="device-unlock" label={t('Unlock with fingerprint or face')} checked={deviceOn}
+                      onChange={async on => {
+                        if (!on) { setDeviceOn(false); await disableDeviceUnlock(userId); return; }
+                        if (!(await confirm(t('Turn on unlocking with your fingerprint or face.')))) return;
+                        const ok = await enableDeviceUnlock(userId);
+                        setDeviceOn(ok);
+                        if (!ok) setMsg({ ok: false, text: t('Couldn\'t turn this on. Add a fingerprint or face in your phone\'s settings first.') });
+                      }} />
             </div>
           </Card>
         )}
@@ -140,6 +149,7 @@ export default function PinSettingsPage() {
           <Button variant="danger" onClick={removePins} disabled={busy}>{t('Remove PINs')}</Button>
         )}
       </div>
+      {sheet}
     </div>
   );
 }

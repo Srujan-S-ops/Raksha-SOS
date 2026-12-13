@@ -57,7 +57,7 @@ export default function DefenseVideosPage() {
         ))}
       </div>
       
-      <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl card text-secondary font-bold hover:bg-fill transition">
+      <a href="https://www.youtube.com/results?search_query=self+defense+basics" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl card text-secondary font-bold hover:bg-fill transition">
         {t('Browse more on YouTube')} <ExternalLink className="w-4 h-4 text-tertiary" />
       </a>
       </div>

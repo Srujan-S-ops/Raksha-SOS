@@ -1,11 +1,11 @@
-import { t } from '@/lib/i18n';
+import { t } from './i18n.ts';
 /**
  * Safety PIN / duress PIN, stored only on this device as salted SHA-256 hashes.
  * The PIN never leaves the phone and is never stored in plain text.
  * Stored durably (lib/persist.ts) so a PIN can't silently disappear when Android kills the app.
  */
-import { persistGet, persistSet } from '@/lib/persist';
-import { pinLockoutMs } from '@/lib/sosLogic';
+import { persistGet, persistSet } from './persist.ts';
+import { pinLockoutMs } from './sosLogic.ts';
 
 export type PinHashes = { safe: string; duress?: string };
 export type PinResult = 'safe' | 'duress' | 'wrong';
@@ -53,9 +53,14 @@ export async function checkPin(uid: string, pin: string): Promise<PinResult> {
 export const appLockEnabled = (uid: string) => !!loadPins(uid) && persistGet(lockKey(uid)) !== 'off';
 export const setAppLockEnabled = (uid: string, on: boolean) => persistSet(lockKey(uid), on ? null : 'off');
 
-/** Let the app lock open with the phone's fingerprint, face or screen lock. On by default. */
-export const deviceUnlockEnabled = (uid: string) => persistGet(deviceUnlockKey(uid)) !== 'off';
-export const setDeviceUnlockEnabled = (uid: string, on: boolean) => persistSet(deviceUnlockKey(uid), on ? null : 'off');
+/**
+ * Let the app lock open with a fingerprint or face registered on the phone (never the phone's own
+ * PIN or pattern). Off until the person switches it on: someone who knows the phone's PIN could have
+ * added their own fingerprint, so this is the owner's choice. The old default ('on' meant no value)
+ * is not carried over.
+ */
+export const deviceUnlockEnabled = (uid: string) => persistGet(deviceUnlockKey(uid)) === 'on';
+export const setDeviceUnlockEnabled = (uid: string, on: boolean) => persistSet(deviceUnlockKey(uid), on ? 'on' : null);
 
 /* Wrong-PIN counter: shared by the app lock and the "I'm safe" dialog, and kept across restarts,
    so guessing can't be reset by closing the app. */

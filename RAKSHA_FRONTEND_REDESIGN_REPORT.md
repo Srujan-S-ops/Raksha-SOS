@@ -481,7 +481,7 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
 
 ### 13.3 Review needed before release
 - **Machine-assisted translations:** a native speaker should check each language, starting with the safety instructions and the SOS screens. Each translation file says this at the top.
-- **Hindi and Marathi wording:** both address the user in gender-neutral forms. Only the user's own buttons ("I'm safe") and the exit scripts use a woman's voice.
+- **Hindi and Marathi wording:** Raksha is for everyone, so both use gender-neutral forms throughout, including the user's own buttons ("I feel unsafe", "I've arrived safely") and the exit scripts. Where a past-tense verb would need a gender, the sentence is rephrased (for example "I'm safe at my destination"). A native speaker should confirm these read naturally.
 
 ### 13.4 Tests
 - **Translation check (new, `tests/unit/i18n.test.ts`):**

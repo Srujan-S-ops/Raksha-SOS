@@ -5,7 +5,7 @@ import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { attemptPin } from '@/lib/pin';
-import { confirmWithDevice } from '@/lib/deviceAuth';
+import { proveWithDevice } from '@/lib/deviceAuth';
 import { friendlyAuthError } from '@/lib/authErrors';
 import { Sheet, Button, inputCls } from '@/components/ui';
 
@@ -13,21 +13,24 @@ import { Sheet, Button, inputCls } from '@/components/ui';
  * Asks the phone's owner to prove it's them before an action that hands out their location
  * (adding a trusted contact). Someone else holding the unlocked phone can't pass it.
  *
- * Order: the phone's own fingerprint, face or screen lock; if the phone has none (or this isn't
- * the Android app), the Safety PIN; without a Safety PIN, the account password. Cancelling stops
+ * Order: a fingerprint or face, if the person switched that on (never the phone's own PIN); otherwise
+ * the Safety PIN; without a Safety PIN, the account password. Cancelling stops
  * the action. The duress PIN passes, as everywhere else, but quietly starts a hidden SOS.
  *
  * `confirm(reason)` resolves true when the action may go ahead. Render `sheet` once in the page.
  */
 export function useConfirmIdentity() {
+  const { userId, pinConfigured } = useAppStore();
   const [ask, setAsk] = useState<{ reason: string; resolve: (ok: boolean) => void } | null>(null);
 
   const confirm = useCallback(async (reason: string) => {
-    const device = await confirmWithDevice(t('Confirm it’s you'), reason);
+    const device = await proveWithDevice(userId, {
+      title: t('Confirm it’s you'), subtitle: reason, fallback: pinConfigured ? t('Use Safety PIN') : t('Use password'),
+    });
     if (device === 'ok') return true;
     if (device === 'cancelled') return false;
     return new Promise<boolean>(resolve => setAsk({ reason, resolve }));
-  }, []);
+  }, [userId, pinConfigured]);
 
   const finish = useCallback((ok: boolean) => {
     setAsk(current => { current?.resolve(ok); return null; });

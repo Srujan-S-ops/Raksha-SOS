@@ -7,7 +7,7 @@ import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
 import { attemptPin, deviceUnlockEnabled, storePins } from '@/lib/pin';
-import { confirmWithDevice, deviceAuthStatus } from '@/lib/deviceAuth';
+import { deviceAuthStatus, proveWithDevice } from '@/lib/deviceAuth';
 import { friendlyAuthError } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import HoldSOSButton from '@/components/HoldSOSButton';
@@ -16,8 +16,8 @@ import HoldSOSButton from '@/components/HoldSOSButton';
  * App lock: asks for the Safety PIN when Raksha is opened, so someone holding the phone can't read
  * alerts, messages or locations. SOS and calling 112 always work from here without the PIN.
  * The duress PIN unlocks normally but quietly starts (or continues) a hidden SOS.
- * On the Android app it can also open with the phone's fingerprint, face or screen lock (Profile ->
- * Safety PIN). That prompt opens by itself, except during an alert: then SOS and 112 stay in view.
+ * On the Android app it can also open with a fingerprint or face, if the person switched that on (Profile ->
+ * Safety PIN); never with the phone's own PIN. That prompt opens by itself, except during an alert: then SOS and 112 stay in view.
  * Sits above everything except the shake countdown and the disguise calculator.
  */
 export default function AppLock() {
@@ -41,11 +41,16 @@ function LockScreen() {
 
   useEffect(() => { inputRef.current?.focus(); }, [forgot]);
 
-  // Fingerprint, face or the phone's screen lock, when the phone has one and it's switched on.
+  // Fingerprint or face, when the phone has one and the person switched it on.
   const [deviceReady, setDeviceReady] = useState(false);
   const askDevice = useCallback(async () => {
-    if ((await confirmWithDevice(t('Unlock Raksha'))) === 'ok') unlockApp();
-  }, [unlockApp]);
+    const proof = await proveWithDevice(userId, { title: t('Unlock Raksha'), fallback: t('Use Safety PIN') });
+    if (proof === 'ok') { unlockApp(); return; }
+    if (proof === 'changed') {
+      setDeviceReady(false);
+      setError(t('A fingerprint or face was added to this phone, so unlocking with them is off. Enter your Safety PIN, then turn it on again in Profile → Safety PIN if that was you.'));
+    }
+  }, [unlockApp, userId]);
   const alertShowing = !!(activeAlert || incomingAlert);
   useEffect(() => {
     if (!deviceUnlockEnabled(userId)) return;
@@ -118,7 +123,7 @@ function LockScreen() {
         {deviceReady && !forgot && (
           <button type="button" onClick={askDevice}
                   className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold flex items-center justify-center gap-2">
-            <Fingerprint className="w-5 h-5" /> {t('Unlock with fingerprint or screen lock')}
+            <Fingerprint className="w-5 h-5" /> {t('Unlock with fingerprint or face')}
           </button>
         )}
 
