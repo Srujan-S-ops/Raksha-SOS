@@ -1,0 +1,10 @@
+rules_version = '2';
+// Raksha does not use Cloud Firestore (data lives in the Realtime Database and Cloud Storage).
+// The project's (default) Firestore database exists but is unused, so every read and write is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
