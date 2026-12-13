@@ -6,14 +6,14 @@
 [36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
 [36m[1mi [22m[39m Running script: [1mnode --test tests/storage.rules.test.mjs[22m
 ▶ evidence uploads
-  ✔ owner can upload a small video clip for their own alert (215.3488ms)
-  ✔ signed-out users and other users cannot upload into someone's folder (42.6895ms)
-  ✔ unverified accounts cannot upload (16.7505ms)
-  ✔ rejects other file types, names, empty and oversized files (384.0245ms)
-  ✔ clips cannot be overwritten (38.056ms)
-  ✔ only the owner can read, list or delete (106.4046ms)
-  ✔ everything outside evidence/ is closed (45.2274ms)
-✔ evidence uploads (936.4881ms)
+  ✔ owner can upload a small video clip for their own alert (240.9031ms)
+  ✔ signed-out users and other users cannot upload into someone's folder (30.0062ms)
+  ✔ unverified accounts cannot upload (32.0591ms)
+  ✔ rejects other file types, names, empty and oversized files (377.9937ms)
+  ✔ clips cannot be overwritten (36.9148ms)
+  ✔ only the owner can read, list or delete (123.9723ms)
+  ✔ everything outside evidence/ is closed (29.7148ms)
+✔ evidence uploads (951.9742ms)
 ℹ tests 7
 ℹ suites 1
 ℹ pass 7
@@ -21,7 +21,7 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1338.5688
+ℹ duration_ms 1370.5041
 [32m[1m+ [22m[39m Script exited successfully (code 0)
 [36m[1mi  emulators:[22m[39m Shutting down emulators.
 [36m[1mi  storage:[22m[39m Stopping Storage Emulator

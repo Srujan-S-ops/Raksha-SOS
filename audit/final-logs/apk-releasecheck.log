@@ -20,23 +20,19 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preReleaseBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:writeReleaseAarMetadata UP-TO-DATE
-> Task :capacitor-firebase-authentication:preBuild UP-TO-DATE
-> Task :capacitor-firebase-authentication:preReleaseBuild UP-TO-DATE
-> Task :capacitor-firebase-authentication:writeReleaseAarMetadata UP-TO-DATE
 > Task :capacitor-haptics:preBuild UP-TO-DATE
 > Task :capacitor-haptics:preReleaseBuild UP-TO-DATE
 > Task :capacitor-haptics:writeReleaseAarMetadata UP-TO-DATE
 > Task :capacitor-push-notifications:preBuild UP-TO-DATE
 > Task :capacitor-push-notifications:preReleaseBuild UP-TO-DATE
 > Task :capacitor-push-notifications:writeReleaseAarMetadata UP-TO-DATE
-> Task :app:checkReleaseCheckAarMetadata UP-TO-DATE
 > Task :capacitor-android:processReleaseNavigationResources UP-TO-DATE
 > Task :capacitor-app:processReleaseNavigationResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processReleaseNavigationResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:processReleaseNavigationResources UP-TO-DATE
 > Task :capacitor-haptics:processReleaseNavigationResources UP-TO-DATE
 > Task :capacitor-push-notifications:processReleaseNavigationResources UP-TO-DATE
-> Task :app:processReleaseCheckNavigationResources UP-TO-DATE
+> Task :app:checkReleaseCheckAarMetadata
+> Task :app:processReleaseCheckNavigationResources
 > Task :app:compileReleaseCheckNavigationResources UP-TO-DATE
 > Task :app:generateReleaseCheckResValues UP-TO-DATE
 > Task :app:processReleaseCheckGoogleServices UP-TO-DATE
@@ -49,20 +45,15 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:generateReleaseResValues UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateReleaseResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:packageReleaseResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateReleaseResValues UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateReleaseResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:packageReleaseResources UP-TO-DATE
 > Task :capacitor-haptics:generateReleaseResValues UP-TO-DATE
 > Task :capacitor-haptics:generateReleaseResources UP-TO-DATE
 > Task :capacitor-haptics:packageReleaseResources UP-TO-DATE
 > Task :capacitor-push-notifications:generateReleaseResValues UP-TO-DATE
 > Task :capacitor-push-notifications:generateReleaseResources UP-TO-DATE
 > Task :capacitor-push-notifications:packageReleaseResources UP-TO-DATE
-> Task :app:mapReleaseCheckSourceSetPaths UP-TO-DATE
-> Task :app:generateReleaseCheckResources UP-TO-DATE
-> Task :app:mergeReleaseCheckResources UP-TO-DATE
-> Task :app:packageReleaseCheckResources UP-TO-DATE
-> Task :app:parseReleaseCheckLocalResources UP-TO-DATE
+> Task :app:mapReleaseCheckSourceSetPaths
+> Task :app:generateReleaseCheckResources
+> Task :app:packageReleaseCheckResources
 > Task :app:createReleaseCheckCompatibleScreenManifests UP-TO-DATE
 > Task :app:extractDeepLinksReleaseCheck UP-TO-DATE
 > Task :capacitor-android:extractDeepLinksRelease UP-TO-DATE
@@ -71,28 +62,23 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-app:processReleaseManifest UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:extractDeepLinksRelease UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processReleaseManifest UP-TO-DATE
-> Task :capacitor-firebase-authentication:extractDeepLinksRelease UP-TO-DATE
-> Task :capacitor-firebase-authentication:processReleaseManifest UP-TO-DATE
 > Task :capacitor-haptics:extractDeepLinksRelease UP-TO-DATE
 > Task :capacitor-haptics:processReleaseManifest UP-TO-DATE
+> Task :app:parseReleaseCheckLocalResources
 > Task :capacitor-push-notifications:extractDeepLinksRelease UP-TO-DATE
 > Task :capacitor-push-notifications:processReleaseManifest UP-TO-DATE
-> Task :app:processReleaseCheckMainManifest UP-TO-DATE
-> Task :app:processReleaseCheckManifest UP-TO-DATE
-> Task :app:processReleaseCheckManifestForPackage UP-TO-DATE
+> Task :app:processReleaseCheckMainManifest
+> Task :app:processReleaseCheckManifest
 > Task :capacitor-android:parseReleaseLocalResources UP-TO-DATE
 > Task :capacitor-android:generateReleaseRFile UP-TO-DATE
 > Task :capacitor-app:parseReleaseLocalResources UP-TO-DATE
 > Task :capacitor-app:generateReleaseRFile UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:parseReleaseLocalResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateReleaseRFile UP-TO-DATE
-> Task :capacitor-firebase-authentication:parseReleaseLocalResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateReleaseRFile UP-TO-DATE
 > Task :capacitor-haptics:parseReleaseLocalResources UP-TO-DATE
 > Task :capacitor-haptics:generateReleaseRFile UP-TO-DATE
 > Task :capacitor-push-notifications:parseReleaseLocalResources UP-TO-DATE
 > Task :capacitor-push-notifications:generateReleaseRFile UP-TO-DATE
-> Task :app:processReleaseCheckResources UP-TO-DATE
 > Task :capacitor-android:javaPreCompileRelease UP-TO-DATE
 > Task :capacitor-android:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :capacitor-android:bundleLibCompileToJarRelease UP-TO-DATE
@@ -102,16 +88,13 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:javaPreCompileRelease UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:compileReleaseJavaWithJavac NO-SOURCE
 > Task :capacitor-cordova-android-plugins:bundleLibCompileToJarRelease UP-TO-DATE
-> Task :capacitor-firebase-authentication:javaPreCompileRelease UP-TO-DATE
-> Task :capacitor-firebase-authentication:compileReleaseJavaWithJavac UP-TO-DATE
-> Task :capacitor-firebase-authentication:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :capacitor-haptics:javaPreCompileRelease UP-TO-DATE
 > Task :capacitor-haptics:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :capacitor-haptics:bundleLibCompileToJarRelease UP-TO-DATE
 > Task :capacitor-push-notifications:javaPreCompileRelease UP-TO-DATE
+> Task :app:mergeReleaseCheckResources
 > Task :capacitor-push-notifications:compileReleaseJavaWithJavac UP-TO-DATE
 > Task :capacitor-push-notifications:bundleLibCompileToJarRelease UP-TO-DATE
-> Task :app:compileReleaseCheckJavaWithJavac UP-TO-DATE
 > Task :app:mergeReleaseCheckShaders UP-TO-DATE
 > Task :app:compileReleaseCheckShaders NO-SOURCE
 > Task :app:generateReleaseCheckAssets UP-TO-DATE
@@ -127,10 +110,6 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:compileReleaseShaders NO-SOURCE
 > Task :capacitor-cordova-android-plugins:generateReleaseAssets UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeReleaseAssets UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeReleaseShaders UP-TO-DATE
-> Task :capacitor-firebase-authentication:compileReleaseShaders NO-SOURCE
-> Task :capacitor-firebase-authentication:generateReleaseAssets UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeReleaseAssets UP-TO-DATE
 > Task :capacitor-haptics:mergeReleaseShaders UP-TO-DATE
 > Task :capacitor-haptics:compileReleaseShaders NO-SOURCE
 > Task :capacitor-haptics:generateReleaseAssets UP-TO-DATE
@@ -140,8 +119,6 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-push-notifications:generateReleaseAssets UP-TO-DATE
 > Task :capacitor-push-notifications:mergeReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseCheckAssets
-> Task :capacitor-firebase-authentication:mergeReleaseGeneratedProguardFiles UP-TO-DATE
-> Task :capacitor-firebase-authentication:exportReleaseConsumerProguardFiles UP-TO-DATE
 > Task :capacitor-app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
 > Task :capacitor-app:exportReleaseConsumerProguardFiles UP-TO-DATE
 > Task :capacitor-haptics:mergeReleaseGeneratedProguardFiles UP-TO-DATE
@@ -152,26 +129,20 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:exportReleaseConsumerProguardFiles UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeReleaseGeneratedProguardFiles UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:exportReleaseConsumerProguardFiles UP-TO-DATE
-> Task :app:checkReleaseCheckDuplicateClasses UP-TO-DATE
+> Task :app:compressReleaseCheckAssets
 > Task :app:extractProguardFiles UP-TO-DATE
-> Task :app:mergeReleaseCheckGeneratedProguardFiles UP-TO-DATE
 > Task :app:processReleaseCheckJavaRes NO-SOURCE
 > Task :capacitor-android:processReleaseJavaRes UP-TO-DATE
 > Task :capacitor-app:processReleaseJavaRes NO-SOURCE
 > Task :capacitor-cordova-android-plugins:processReleaseJavaRes NO-SOURCE
-> Task :capacitor-firebase-authentication:processReleaseJavaRes NO-SOURCE
-> Task :app:compressReleaseCheckAssets
 > Task :capacitor-haptics:processReleaseJavaRes NO-SOURCE
 > Task :capacitor-push-notifications:processReleaseJavaRes NO-SOURCE
-> Task :app:mergeReleaseCheckJavaResource UP-TO-DATE
+> Task :app:checkReleaseCheckDuplicateClasses
 > Task :capacitor-android:bundleLibRuntimeToJarRelease UP-TO-DATE
 > Task :capacitor-app:bundleLibRuntimeToJarRelease UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :capacitor-firebase-authentication:bundleLibRuntimeToJarRelease UP-TO-DATE
 > Task :capacitor-haptics:bundleLibRuntimeToJarRelease UP-TO-DATE
 > Task :capacitor-push-notifications:bundleLibRuntimeToJarRelease UP-TO-DATE
-> Task :app:minifyReleaseCheckWithR8 UP-TO-DATE
-> Task :app:convertShrunkResourcesToBinaryReleaseCheck UP-TO-DATE
 > Task :app:mergeReleaseCheckJniLibFolders UP-TO-DATE
 > Task :capacitor-android:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :capacitor-android:mergeReleaseNativeLibs NO-SOURCE
@@ -182,9 +153,6 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeReleaseNativeLibs NO-SOURCE
 > Task :capacitor-cordova-android-plugins:copyReleaseJniLibsProjectOnly UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeReleaseJniLibFolders UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeReleaseNativeLibs NO-SOURCE
-> Task :capacitor-firebase-authentication:copyReleaseJniLibsProjectOnly UP-TO-DATE
 > Task :capacitor-haptics:mergeReleaseJniLibFolders UP-TO-DATE
 > Task :capacitor-haptics:mergeReleaseNativeLibs NO-SOURCE
 > Task :capacitor-haptics:copyReleaseJniLibsProjectOnly UP-TO-DATE
@@ -196,6 +164,13 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :app:validateSigningReleaseCheck UP-TO-DATE
 > Task :app:writeReleaseCheckAppMetadata UP-TO-DATE
 > Task :app:writeReleaseCheckSigningConfigVersions UP-TO-DATE
+> Task :app:processReleaseCheckManifestForPackage
+> Task :app:mergeReleaseCheckJavaResource
+> Task :app:processReleaseCheckResources
+> Task :app:compileReleaseCheckJavaWithJavac
+> Task :app:mergeReleaseCheckGeneratedProguardFiles UP-TO-DATE
+> Task :app:minifyReleaseCheckWithR8
+> Task :app:convertShrunkResourcesToBinaryReleaseCheck
 > Task :app:packageReleaseCheck
 > Task :app:createReleaseCheckApkListingFileRedirect UP-TO-DATE
 > Task :app:assembleReleaseCheck
@@ -208,5 +183,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2s
-149 actionable tasks: 3 executed, 146 up-to-date
+BUILD SUCCESSFUL in 23s
+130 actionable tasks: 19 executed, 111 up-to-date

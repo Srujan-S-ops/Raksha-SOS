@@ -53,8 +53,8 @@ Severity: CRITICAL / HIGH / MEDIUM / LOW / INFO. Cost label per fix: FREE, FREE 
 
 | ID | Severity | Finding | Recommendation | Cost label | Needs |
 |---|---|---|---|---|---|
-| F-1 | **MITIGATED** (was HIGH) | **Checked live 14 Dec: the SMS region policy is already set to Allow India (IN) only.** | Phone verification SMS costs US$0.07 (~₹6) each for India (first 10 a day not billed, per the Identity Platform price page). Google's default cap is 3,000 SMS/day = **~₹18,500/day**. A ₹100 budget only emails you; it does not stop charges. SMS-pumping fraud targets exactly this. | 1) In Firebase Console → Authentication → Settings, set the **SMS region policy** to allow only India (+91). 2) Enforce App Check for Authentication once Play Integrity is set up (staged, see F-3). 3) Keep the existing in-app resend limits. 4) Watch "Sent SMS" in Metrics Explorer weekly. Availability of SMS region policy without Identity Platform: **verify in the console** (not verified here). | FREE (settings) | Your approval (live config) |
-| F-2 | MEDIUM | S-13: the verified phone number is linked as a real sign-in method (`linkWithCredential`/`updatePhoneNumber`); anyone with the SIM can sign in by SMS. | Verify the phone on a temporary phone-only account, have a callable function set a `phone_verified` custom claim and delete the temporary account; rules check the claim instead of `auth.token.phone_number`; unlink phone from existing users. | EXISTING USAGE-BASED (1 callable per verification, within free quota) | Your approval (auth architecture change) |
+| F-1 | **RESOLVED** (was HIGH) | Raksha no longer sends any SMS (commit 77a5311, deployed 14 Dec): sign-up verifies email only. Region policy was also already India only. | Turn off the Phone sign-in provider in Firebase Console so the API itself cannot send SMS (see Addendum). |
+| F-2 | **RESOLVED** (was MEDIUM) | S-13: phone numbers are no longer linked; a number linked by an earlier build is unlinked when the app opens (e2e test). | With the Phone provider off, a still-linked number cannot be used to sign in. |
 | F-3 | MEDIUM | App Check not enforced. Enforcing on RTDB today would break the native REST writes during SOS (FirebaseRest, WalkFire, StopDelivery send no App Check token). | Register Play Integrity; send App Check tokens from the native REST paths; monitor "unverified requests" for 2+ weeks; enforce Storage first, then RTDB, then Auth. **Do not enforce before the native paths are verified on a phone.** | FREE (App Check); Play Integrity FREE WITH QUOTAS (10,000/day standard) | Your approval; device tests |
 | F-4 | HIGH (continuity) | Billing account is a Free Trial ending **13 Mar 2027**. If not upgraded to a paid account, Google stops the project's resources (30-day grace, then deletion): Auth SMS, Functions and Storage would stop. | Upgrade the billing account to a paid account before 13 Mar 2027 (Console → Billing). Keep the ₹100 budget emails. Do not add automatic disabling (it would cut off emergencies). | EXISTING USAGE-BASED | You |
 | F-5 | MEDIUM | Retention (alerts 30 days, messages 90 days) is enforced only by the client when someone opens the app (S-12). Clips have no retention period. | Proposal only (per your instruction not to choose a period): a daily scheduled function deleting expired alerts/messages; clip retention to be decided with legal advice. | EXISTING USAGE-BASED (1 more scheduler job: 2 of 3 free per billing account; reads/deletes within free tiers at current scale) | Your decision + approval |
@@ -223,3 +223,23 @@ Run on one Android phone over USB on 13 Dec 2026:
 6. Lawyer review: not possible within budget. This audit compared both documents with the app's real behaviour (L-2), but it is not legal advice.
 
 Nothing in this report claims that Raksha cannot be breached. It records what was tested, on which commit, and what was not.
+
+## Addendum, 14 Dec 2026: email-only verification (commit 77a5311)
+
+Reason: SMS was the only cost that grows with users (about ₹6 per sign-up) and the main abuse risk, and Raksha is free.
+
+- **What changed:** sign-up asks for name, email and password only. Database rules, Storage rules and the safe-walk function require a verified email (no phone claim). The native SMS plugin (`@capacitor-firebase/authentication`) is removed. "Change mobile number" is removed from Edit profile. A number linked by an earlier build is unlinked on the next app start.
+- **Safety:** unchanged. Nobody receives alerts unless they accept a request. The SMS backup still uses the numbers contacts saved themselves (sent from the phone's own SMS app, at the person's normal rates).
+- **Legal:** Privacy Policy, Terms and Security statement are now v4 (`2026-12-14-v4`) and say no own mobile number is collected; every account accepts the new versions again.
+- **Regression on 77a5311 (14 Dec, 01:21–01:36 IST), all exit 0:**
+  - unit 87/87 (the 2 tests for the deleted number checker removed with it);
+  - rules 61/61, storage 7/7, functions 30/30, functions-db 3/3;
+  - e2e 77 passed, 3 skipped (SMS tests replaced by "asks for no number and sends no SMS", "no mobile section", "old linked number is removed");
+  - tsc 0, eslint 0, npm audit 0 vulnerabilities (both);
+  - Android tests 36/36, lint 0 errors / 22 warnings;
+  - AAB 3.7 MB (was 5.1 MB), releaseCheck APK 4.8 MB.
+- **On the phone (releaseCheck build):** sign-up shows no mobile field, the SMS plugin is not present, cold start 1.2 s, no crash.
+- **Deployed:** database rules, Storage rules, functions, hosting. Live /privacy and /delete-account show the new wording.
+- **Cost table:** the SMS column is now ₹0 at every user count. What remains is database download above 10 GB/month and clip storage.
+- **You must upload a new AAB.** The AAB already in Play review still asks for SMS verification.
+

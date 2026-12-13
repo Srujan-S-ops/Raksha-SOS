@@ -40,8 +40,8 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:bundleDebugLocalLintAar UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preDebugBuild UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
 > Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
+> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
 > Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-cordova-android-plugins:generateDebugResValues UP-TO-DATE
@@ -66,48 +66,17 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:processDebugManifest UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
 > Task :capacitor-cordova-android-plugins:writeDebugAarMetadata UP-TO-DATE
-> Task :capacitor-firebase-authentication:preBuild UP-TO-DATE
-> Task :capacitor-firebase-authentication:preDebugBuild UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
-> Task :capacitor-firebase-authentication:checkDebugAarMetadata UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:syncDebugLibJars
-> Task :capacitor-cordova-android-plugins:bundleDebugLocalLintAar
-> Task :capacitor-firebase-authentication:mergeDebugJniLibFolders UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-firebase-authentication:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-firebase-authentication:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
-> Task :capacitor-android:bundleLibCompileToJarDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugResValues UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:packageDebugResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:processDebugNavigationResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:parseDebugLocalResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugRFile UP-TO-DATE
-> Task :capacitor-firebase-authentication:extractDebugAnnotations UP-TO-DATE
-> Task :capacitor-firebase-authentication:extractDeepLinksForAarDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeDebugShaders UP-TO-DATE
-> Task :capacitor-firebase-authentication:compileDebugShaders NO-SOURCE
-> Task :capacitor-firebase-authentication:generateDebugAssets UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeDebugAssets UP-TO-DATE
-> Task :capacitor-firebase-authentication:javaPreCompileDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:compileDebugJavaWithJavac UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeDebugGeneratedProguardFiles UP-TO-DATE
-> Task :capacitor-firebase-authentication:mergeDebugConsumerProguardFiles UP-TO-DATE
-> Task :capacitor-firebase-authentication:prepareDebugArtProfile UP-TO-DATE
-> Task :capacitor-firebase-authentication:prepareLintJarForPublish UP-TO-DATE
-> Task :capacitor-firebase-authentication:processDebugManifest UP-TO-DATE
-> Task :capacitor-firebase-authentication:processDebugJavaRes NO-SOURCE
-> Task :capacitor-firebase-authentication:mergeDebugJavaResource UP-TO-DATE
-> Task :capacitor-firebase-authentication:syncDebugLibJars UP-TO-DATE
-> Task :capacitor-firebase-authentication:writeDebugAarMetadata UP-TO-DATE
-> Task :capacitor-firebase-authentication:bundleDebugLocalLintAar UP-TO-DATE
 > Task :capacitor-app:preBuild UP-TO-DATE
 > Task :capacitor-app:preDebugBuild UP-TO-DATE
 > Task :capacitor-app:checkDebugAarMetadata UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
 > Task :capacitor-app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:syncDebugLibJars
+> Task :capacitor-cordova-android-plugins:bundleDebugLocalLintAar
 > Task :capacitor-app:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-app:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-app:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-android:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-app:generateDebugResValues UP-TO-DATE
 > Task :capacitor-app:generateDebugResources UP-TO-DATE
 > Task :capacitor-app:packageDebugResources UP-TO-DATE
@@ -212,7 +181,6 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-app:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:extractDeepLinksDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-haptics:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-push-notifications:extractDeepLinksDebug UP-TO-DATE
 > Task :app:processDebugMainManifest UP-TO-DATE
@@ -221,13 +189,11 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-app:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:compileDebugLibraryResources UP-TO-DATE
-> Task :capacitor-firebase-authentication:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-haptics:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-push-notifications:compileDebugLibraryResources UP-TO-DATE
 > Task :app:processDebugResources UP-TO-DATE
 > Task :capacitor-app:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-haptics:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-push-notifications:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :app:compileDebugJavaWithJavac UP-TO-DATE
@@ -243,16 +209,13 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:createFullJarDebug
 > Task :capacitor-cordova-android-plugins:writeDebugLintModelMetadata
-> Task :capacitor-firebase-authentication:bundleLibRuntimeToJarDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:createFullJarDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:writeDebugLintModelMetadata UP-TO-DATE
 > Task :capacitor-haptics:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-haptics:createFullJarDebug UP-TO-DATE
 > Task :capacitor-haptics:writeDebugLintModelMetadata UP-TO-DATE
 > Task :capacitor-push-notifications:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-push-notifications:createFullJarDebug UP-TO-DATE
 > Task :capacitor-push-notifications:writeDebugLintModelMetadata UP-TO-DATE
-> Task :app:generateDebugAndroidTestLintModel UP-TO-DATE
+> Task :app:generateDebugAndroidTestLintModel
 > Task :app:extractProguardFiles UP-TO-DATE
 > Task :capacitor-android:extractProguardFiles UP-TO-DATE
 > Task :capacitor-android:generateDebugLintModel UP-TO-DATE
@@ -260,46 +223,32 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-app:generateDebugLintModel UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:extractProguardFiles
 > Task :capacitor-cordova-android-plugins:generateDebugLintModel
-> Task :capacitor-firebase-authentication:extractProguardFiles UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugLintModel UP-TO-DATE
 > Task :capacitor-haptics:extractProguardFiles UP-TO-DATE
 > Task :capacitor-haptics:generateDebugLintModel UP-TO-DATE
 > Task :capacitor-push-notifications:extractProguardFiles UP-TO-DATE
 > Task :capacitor-push-notifications:generateDebugLintModel UP-TO-DATE
 > Task :app:generateDebugLintReportModel
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:generateDebugUnitTestLintModel UP-TO-DATE
+> Task :app:generateDebugUnitTestLintModel
 > Task :capacitor-android:lintAnalyzeDebug UP-TO-DATE
 > Task :capacitor-app:lintAnalyzeDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:lintAnalyzeDebug UP-TO-DATE
 > Task :capacitor-haptics:lintAnalyzeDebug UP-TO-DATE
 > Task :capacitor-push-notifications:lintAnalyzeDebug UP-TO-DATE
-> Task :app:lintAnalyzeDebugAndroidTest UP-TO-DATE
-> Task :app:lintAnalyzeDebugUnitTest UP-TO-DATE
 > Task :capacitor-android:preDebugAndroidTestBuild UP-TO-DATE
 > Task :capacitor-android:generateDebugAndroidTestResValues UP-TO-DATE
 > Task :capacitor-android:generateDebugAndroidTestLintModel UP-TO-DATE
 > Task :capacitor-android:preDebugUnitTestBuild UP-TO-DATE
 > Task :capacitor-android:generateDebugUnitTestLintModel UP-TO-DATE
-> Task :capacitor-android:lintAnalyzeDebugAndroidTest UP-TO-DATE
-> Task :capacitor-android:lintAnalyzeDebugUnitTest UP-TO-DATE
 > Task :capacitor-app:preDebugAndroidTestBuild UP-TO-DATE
 > Task :capacitor-app:generateDebugAndroidTestResValues UP-TO-DATE
 > Task :capacitor-app:generateDebugAndroidTestLintModel UP-TO-DATE
 > Task :capacitor-app:preDebugUnitTestBuild UP-TO-DATE
 > Task :capacitor-app:generateDebugUnitTestLintModel UP-TO-DATE
-> Task :capacitor-app:lintAnalyzeDebugAndroidTest UP-TO-DATE
-> Task :capacitor-app:lintAnalyzeDebugUnitTest UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preDebugAndroidTestBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugAndroidTestResValues
 > Task :capacitor-cordova-android-plugins:generateDebugAndroidTestLintModel
 > Task :capacitor-cordova-android-plugins:preDebugUnitTestBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugUnitTestLintModel
-> Task :capacitor-firebase-authentication:preDebugAndroidTestBuild UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugAndroidTestResValues UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugAndroidTestLintModel UP-TO-DATE
-> Task :capacitor-firebase-authentication:preDebugUnitTestBuild UP-TO-DATE
-> Task :capacitor-firebase-authentication:generateDebugUnitTestLintModel UP-TO-DATE
 > Task :capacitor-haptics:preDebugAndroidTestBuild UP-TO-DATE
 > Task :capacitor-haptics:generateDebugAndroidTestResValues UP-TO-DATE
 > Task :capacitor-haptics:generateDebugAndroidTestLintModel UP-TO-DATE
@@ -313,13 +262,17 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:generateDebugLintReportModel UP-TO-DATE
 > Task :capacitor-app:generateDebugLintReportModel UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugLintReportModel
-> Task :capacitor-firebase-authentication:generateDebugLintReportModel UP-TO-DATE
 > Task :capacitor-haptics:generateDebugLintReportModel UP-TO-DATE
 > Task :capacitor-push-notifications:generateDebugLintReportModel UP-TO-DATE
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :capacitor-android:lintAnalyzeDebugAndroidTest UP-TO-DATE
+> Task :capacitor-android:lintAnalyzeDebugUnitTest UP-TO-DATE
+> Task :capacitor-app:lintAnalyzeDebugAndroidTest UP-TO-DATE
+> Task :capacitor-app:lintAnalyzeDebugUnitTest UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:lintAnalyzeDebug
 > Task :capacitor-cordova-android-plugins:lintAnalyzeDebugAndroidTest
 > Task :capacitor-cordova-android-plugins:lintAnalyzeDebugUnitTest
-> Task :capacitor-firebase-authentication:lintAnalyzeDebugAndroidTest UP-TO-DATE
-> Task :capacitor-firebase-authentication:lintAnalyzeDebugUnitTest UP-TO-DATE
 > Task :capacitor-haptics:lintAnalyzeDebugAndroidTest UP-TO-DATE
 > Task :capacitor-haptics:lintAnalyzeDebugUnitTest UP-TO-DATE
 > Task :capacitor-push-notifications:lintAnalyzeDebugAndroidTest UP-TO-DATE
@@ -328,20 +281,20 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-android:lintDebug
 > Task :capacitor-app:lintReportDebug UP-TO-DATE
 > Task :capacitor-app:lintDebug
-> Task :capacitor-firebase-authentication:lintReportDebug UP-TO-DATE
-> Task :capacitor-firebase-authentication:lintDebug
-> Task :capacitor-haptics:lintReportDebug UP-TO-DATE
-> Task :capacitor-haptics:lintDebug
-> Task :capacitor-push-notifications:lintReportDebug UP-TO-DATE
-> Task :capacitor-push-notifications:lintDebug
-> Task :capacitor-cordova-android-plugins:lintAnalyzeDebug
 
 > Task :capacitor-cordova-android-plugins:lintReportDebug
 Wrote HTML report to file:///C:/Users/salma/Vs%20code/safety-women/android/capacitor-cordova-android-plugins/build/reports/lint-results-debug.html
 
 > Task :capacitor-cordova-android-plugins:lintDebug
+> Task :capacitor-haptics:lintReportDebug UP-TO-DATE
+> Task :capacitor-haptics:lintDebug
+> Task :capacitor-push-notifications:lintReportDebug UP-TO-DATE
+> Task :capacitor-push-notifications:lintDebug
 > Task :app:lintAnalyzeDebug
-> Task :app:lintReportDebug UP-TO-DATE
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///C:/Users/salma/Vs%20code/safety-women/android/app/build/reports/lint-results-debug.html
+
 > Task :app:lintDebug
 
 [Incubating] Problems report is available at: file:///C:/Users/salma/Vs%20code/safety-women/android/build/reports/problems/problems-report.html
@@ -352,5 +305,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 13s
-275 actionable tasks: 30 executed, 245 up-to-date
+BUILD SUCCESSFUL in 8s
+234 actionable tasks: 34 executed, 200 up-to-date
