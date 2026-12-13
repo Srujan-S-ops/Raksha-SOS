@@ -1,3 +1,4 @@
+import { t } from './i18n.ts';
 /** Map Firebase Auth error codes to safe, friendly messages (no internal details leaked). */
 export function friendlyAuthError(err: unknown): string {
   const code = (err as { code?: string })?.code || '';
@@ -6,44 +7,44 @@ export function friendlyAuthError(err: unknown): string {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
     case 'auth/invalid-email':
-      return 'Incorrect email or password.';
+      return t('Incorrect email or password.');
     case 'auth/too-many-requests':
-      return 'Too many attempts. Please wait a few minutes and try again.';
+      return t('Too many attempts. Please wait a few minutes and try again.');
     case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Try signing in.';
+      return t('An account with this email already exists. Try signing in.');
     case 'auth/weak-password':
-      return 'Please choose a stronger password.';
+      return t('Please choose a stronger password.');
     case 'auth/network-request-failed':
-      return 'No internet connection. Check your network and try again.';
+      return t('No internet connection. Check your network and try again.');
     case 'auth/user-disabled':
-      return 'This account has been disabled.';
+      return t('This account has been disabled.');
     case 'auth/invalid-phone-number':
     case 'auth/missing-phone-number':
-      return 'Enter a valid 10-digit Indian mobile number.';
+      return t('Enter a valid 10-digit Indian mobile number.');
     case 'auth/credential-already-in-use':
     case 'auth/account-exists-with-different-credential':
-      return 'This number is already linked to another Raksha account.';
+      return t('This number is already linked to another Raksha account.');
     case 'auth/invalid-verification-code':
     case 'auth/missing-verification-code':
-      return 'That code is not right. Check the SMS and try again.';
+      return t('That code is not right. Check the SMS and try again.');
     case 'auth/code-expired':
-      return 'That code has expired. Send a new one.';
+      return t('That code has expired. Send a new one.');
     case 'auth/quota-exceeded':
     case 'auth/captcha-check-failed':
     case 'auth/invalid-app-credential':
     case 'auth/missing-app-credential':
-      return 'We could not send the code right now. Please try again in a little while.';
+      return t('We could not send the code right now. Please try again in a little while.');
     case 'auth/operation-not-allowed':
-      return 'Phone verification is not available right now. Please try again later.';
+      return t('Phone verification is not available right now. Please try again later.');
     default:
-      return 'Something went wrong. Please try again.';
+      return t('Something went wrong. Please try again.');
   }
 }
 
 /** At least 8 characters with a letter and a number. */
 export function passwordProblem(pw: string): string | null {
-  if (pw.length < 8) return 'Password must be at least 8 characters.';
-  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return 'Password must include both letters and numbers.';
+  if (pw.length < 8) return t('Password must be at least 8 characters.');
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return t('Password must include both letters and numbers.');
   return null;
 }
 

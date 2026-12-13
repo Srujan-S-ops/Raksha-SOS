@@ -1,4 +1,6 @@
 "use client";
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MapPin, Camera, Mic } from 'lucide-react';
@@ -55,28 +57,27 @@ export default function AccessPrimer() {
          className="fixed inset-0 z-[44] bg-bg overflow-y-auto anim-scrim-in">
       <div className="min-h-full max-w-sm mx-auto px-6 pt-safe pb-safe flex flex-col justify-center gap-6 py-10">
         <div className="text-center">
-          <h1 id="access-title" className="text-[26px] font-bold tracking-[-0.02em] text-balance">Allow access for emergencies</h1>
+          <h1 id="access-title" className="text-[26px] font-bold tracking-[-0.02em] text-balance">{t('Allow access for emergencies')}</h1>
           <p className="text-secondary mt-2 text-[15px] text-pretty">
-            Allow these now, so nothing pops up and slows you down when you need help. Android will ask about each one next.
-          </p>
+            {t('Allow these now, so nothing pops up and slows you down when you need help. Android will ask about each one next.')}</p>
         </div>
         <ul className="card rounded-[20px] divide-y divide-line">
           {ACCESS_REASONS.map(r => (
             <li key={r.key} className="flex items-start gap-3 px-4 py-3.5">
               <span className="w-10 h-10 rounded-xl bg-fill-strong flex items-center justify-center shrink-0">{ICONS[r.key]}</span>
               <span className="min-w-0">
-                <span className="block font-semibold">{r.label}</span>
-                <span className="block text-sm text-secondary leading-snug mt-0.5">{r.why}</span>
+                <span className="block font-semibold">{t(r.label)}</span>
+                <span className="block text-sm text-secondary leading-snug mt-0.5">{t(r.why)}</span>
               </span>
             </li>
           ))}
         </ul>
         <p className="text-[13px] text-tertiary text-center text-pretty">
-          For location, choose <b className="text-secondary">While using the app</b>. Raksha shows a notification whenever it uses your location with the screen locked.
+          {tRich('For location, choose <b>While using the app</b>. Raksha shows a notification whenever it uses your location with the screen locked.', { b: c => <b className="text-secondary">{c}</b> })}
         </p>
         <div className="space-y-2">
-          <Button onClick={allow} disabled={busy}>{busy ? 'Waiting for your answer…' : 'Allow access'}</Button>
-          <Button variant="plain" onClick={finish} disabled={busy}>Not now</Button>
+          <Button onClick={allow} disabled={busy}>{busy ? t('Waiting for your answer…') : t('Allow access')}</Button>
+          <Button variant="plain" onClick={finish} disabled={busy}>{t('Not now')}</Button>
         </div>
       </div>
     </div>

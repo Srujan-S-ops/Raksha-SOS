@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Capacitor } from '@capacitor/core';
 import { get, push, ref, serverTimestamp, update } from 'firebase/database';
 import { db } from '@/lib/firebase';
@@ -61,8 +62,8 @@ export const hasPendingCurrentConsent = (uid: string) => {
  * on the phone; `synced` resolves once the database has it.
  */
 export async function recordConsent(uid: string, choices: ConsentChoices): Promise<{ synced: Promise<boolean> }> {
-  if (!uid) throw new Error('Not signed in.');
-  if (!allGiven(choices)) throw new Error('Every confirmation is required.');
+  if (!uid) throw new Error(t('Not signed in.'));
+  if (!allGiven(choices)) throw new Error(t('Every confirmation is required.'));
   const pending: Pending = {
     logId: push(ref(db, `users/${uid}/consentLog`)).key!,
     record: {

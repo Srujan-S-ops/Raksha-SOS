@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -41,8 +43,8 @@ export default function Login() {
           <span className="w-[84px] h-[84px] rounded-[26px] glass-elevated flex items-center justify-center mb-6">
             <RakshaLogo className="w-12 h-12 text-sos" />
           </span>
-          <h1 className="t-hero">Raksha</h1>
-          <p className="text-secondary font-medium mt-1.5">Your personal safety network</p>
+          <h1 className="t-hero">{t('Raksha')}</h1>
+          <p className="text-secondary font-medium mt-1.5">{t('Your personal safety network')}</p>
         </motion.div>
 
         {error && (
@@ -51,7 +53,7 @@ export default function Login() {
 
         <motion.form variants={listItem} onSubmit={handleLogin} className="glass rounded-[28px] p-5 space-y-5">
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">Email</label>
+            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">{t('Email')}</label>
             <input
               id="email"
               type="email"
@@ -65,7 +67,7 @@ export default function Login() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">Password</label>
+            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">{t('Password')}</label>
             <input
               id="password"
               type="password"
@@ -79,23 +81,19 @@ export default function Login() {
           </div>
 
           <Link href="/forgot-password" className="inline-flex items-center text-[14px] font-semibold text-secondary hover:text-fg min-h-[44px] -my-2">
-            Forgot password?
-          </Link>
+            {t('Forgot password?')}</Link>
 
           <Button type="submit" variant="primary" loading={loading}>
-            {loading ? 'Signing in…' : <><LogIn className="w-5 h-5" /> Sign in</>}
+            {loading ? t('Signing in…') : <><LogIn className="w-5 h-5" /> {t('Sign in')}</>}
           </Button>
         </motion.form>
 
         <motion.p variants={listItem} className="text-center text-secondary font-medium">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-fg font-semibold underline underline-offset-2">
-            Sign up
-          </Link>
+          {tRich('Don\'t have an account? <a>Sign up</a>', { a: c => <Link href="/signup" className="text-fg font-semibold underline underline-offset-2">{c}</Link> })}
         </motion.p>
 
         <motion.p variants={listItem} className="t-caption text-tertiary text-center">
-          <Link href="/legal" className="underline underline-offset-2 inline-flex min-h-[44px] items-center">Terms &amp; privacy</Link>
+          <Link href="/legal" className="underline underline-offset-2 inline-flex min-h-[44px] items-center">{t('Terms & privacy')}</Link>
         </motion.p>
       </motion.div>
     </div>

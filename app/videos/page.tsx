@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui';
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
@@ -29,7 +30,7 @@ export default function DefenseVideosPage() {
 
   return (
     <div className="min-h-screen pb-page">
-      <PageHeader title="Self-defence videos" back />
+      <PageHeader title={t('Self-defence videos')} back />
       <div className="stagger max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       <div className="flex flex-col gap-6">
@@ -57,7 +58,7 @@ export default function DefenseVideosPage() {
       </div>
       
       <a href="https://www.youtube.com/results?search_query=women+self+defense" target="_blank" rel="noreferrer" className="mt-8 flex items-center justify-center gap-2 p-4 rounded-xl card text-secondary font-bold hover:bg-fill transition">
-        Browse More on YouTube <ExternalLink className="w-4 h-4 text-tertiary" />
+        {t('Browse more on YouTube')} <ExternalLink className="w-4 h-4 text-tertiary" />
       </a>
       </div>
     </div>

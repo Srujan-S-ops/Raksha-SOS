@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { PhoneAuthProvider, RecaptchaVerifier, linkWithCredential, linkWithPhoneNumber, updatePhoneNumber, type User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -98,7 +99,7 @@ async function startNative(user: User, phone: string, hooks: PhoneVerificationHo
   let waiting: { resolve: () => void; reject: (e: unknown) => void } | null = null;
 
   const link = async (code: string) => {
-    if (!verificationId) throw Object.assign(new Error('No code was sent yet.'), { code: 'auth/missing-verification-id' });
+    if (!verificationId) throw Object.assign(new Error(t('No code was sent yet.')), { code: 'auth/missing-verification-id' });
     const credential = PhoneAuthProvider.credential(verificationId, code);
     if (mode === 'update') await updatePhoneNumber(user, credential);
     else await linkWithCredential(user, credential);

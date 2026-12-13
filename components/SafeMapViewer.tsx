@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
@@ -67,19 +68,19 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
           const lon = el.lon || el.center?.lon;
           const type = el.tags?.amenity;
           
-          let friendlyName = 'Safe Space';
+          let friendlyName = t('Safe place');
           let icon = policeIcon;
           
-          if (type === 'police') { friendlyName = 'Police Station'; icon = policeIcon; }
-          else if (type === 'hospital') { friendlyName = 'Hospital'; icon = hospitalIcon; }
-          else if (type === 'fire_station') { friendlyName = 'Fire Station'; icon = fireIcon; }
-          else if (type === 'pharmacy') { friendlyName = 'Pharmacy'; icon = pharmacyIcon; }
-          else if (type === 'townhall') { friendlyName = 'Govt Office'; icon = govIcon; }
+          if (type === 'police') { friendlyName = t('Police station'); icon = policeIcon; }
+          else if (type === 'hospital') { friendlyName = t('Hospital'); icon = hospitalIcon; }
+          else if (type === 'fire_station') { friendlyName = t('Fire station'); icon = fireIcon; }
+          else if (type === 'pharmacy') { friendlyName = t('Pharmacy'); icon = pharmacyIcon; }
+          else if (type === 'townhall') { friendlyName = t('Government office'); icon = govIcon; }
           
           let name = el.tags?.name || friendlyName;
           
           if (name.toLowerCase() === 'fire' || name.toLowerCase() === 'fire station') {
-            name = 'Fire Station';
+            name = t('Fire station');
           }
           
           return { id: el.id, lat, lon, name, type, friendlyName, icon };
@@ -102,7 +103,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
         <div className="absolute inset-0 z-[1000] bg-bg/60 backdrop-blur-sm flex items-center justify-center">
           <div className="animate-pulse flex flex-col items-center">
             <Shield className="w-10 h-10 mb-3 text-secondary" />
-            <p className="font-semibold text-center px-4">Finding safe places within 2&nbsp;km…</p>
+            <p className="font-semibold text-center px-4">{t('Finding safe places within 2 km…')}</p>
           </div>
         </div>
       )}
@@ -120,7 +121,7 @@ export default function SafeMapViewer({ userLat, userLng }: SafeMapViewerProps) 
 
         {/* User Marker */}
         <Marker position={[userLat, userLng]} icon={userIcon}>
-          <Popup className="text-black font-bold text-center">You are here</Popup>
+          <Popup className="text-black font-bold text-center">{t('You are here')}</Popup>
         </Marker>
 
         {/* 2km Radius Circle */}

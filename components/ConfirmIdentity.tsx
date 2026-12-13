@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -22,7 +23,7 @@ export function useConfirmIdentity() {
   const [ask, setAsk] = useState<{ reason: string; resolve: (ok: boolean) => void } | null>(null);
 
   const confirm = useCallback(async (reason: string) => {
-    const device = await confirmWithDevice('Confirm it’s you', reason);
+    const device = await confirmWithDevice(t('Confirm it’s you'), reason);
     if (device === 'ok') return true;
     if (device === 'cancelled') return false;
     return new Promise<boolean>(resolve => setAsk({ reason, resolve }));
@@ -58,22 +59,22 @@ function ConfirmSheet({ open, reason, onDone }: { open: boolean; reason: string;
     if (attempt.result === 'safe') return true;
     if (attempt.result === 'duress') { enterDuress('contact'); return true; } // looks like a normal confirmation
     setError(attempt.result === 'locked'
-      ? `Too many wrong PINs. Try again in ${Math.ceil(attempt.waitMs / 1000)} seconds.`
-      : attempt.waitMs ? `Wrong PIN. Wait ${Math.ceil(attempt.waitMs / 1000)} seconds before trying again.` : 'Wrong PIN. Try again.');
+      ? t('Too many wrong PINs. Try again in {seconds} seconds.', { seconds: Math.ceil(attempt.waitMs / 1000) })
+      : attempt.waitMs ? t('Wrong PIN. Wait {seconds} seconds before trying again.', { seconds: Math.ceil(attempt.waitMs / 1000) }) : t('Wrong PIN. Try again.'));
     return false;
   };
 
   const checkPassword = async () => {
     const user = auth.currentUser;
-    if (!user?.email) { setError('You are signed out. Sign in again.'); return false; }
-    if (typeof navigator !== 'undefined' && !navigator.onLine) { setError('Checking your password needs an internet connection.'); return false; }
+    if (!user?.email) { setError(t('You are signed out. Sign in again.')); return false; }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) { setError(t('Checking your password needs an internet connection.')); return false; }
     try {
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, secret));
       return true;
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
       setError(code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-        ? 'That password is not right. Try again.'
+        ? t('That password is not right. Try again.')
         : friendlyAuthError(err));
       return false;
     }
@@ -94,27 +95,27 @@ function ConfirmSheet({ open, reason, onDone }: { open: boolean; reason: string;
     <Sheet open={open} onClose={() => onDone(false)} labelledBy="confirm-title">
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <h2 id="confirm-title" className="t-headline">Confirm it’s you</h2>
+          <h2 id="confirm-title" className="t-headline">{t('Confirm it’s you')}</h2>
           <p className="text-secondary text-[15px] mt-1 leading-snug">{reason}</p>
         </div>
         {pinConfigured ? (
           <div className="space-y-2">
-            <label htmlFor="confirm-pin" className="block text-[14px] font-semibold text-secondary">Your Safety PIN</label>
+            <label htmlFor="confirm-pin" className="block text-[14px] font-semibold text-secondary">{t('Your Safety PIN')}</label>
             <input id="confirm-pin" ref={inputRef} type="password" inputMode="numeric" autoComplete="off" maxLength={6}
                    value={secret} onChange={e => setSecret(e.target.value.replace(/\D/g, '').slice(0, 6))}
                    className={`${inputCls} text-center tracking-[0.4em]`} />
           </div>
         ) : (
           <div className="space-y-2">
-            <label htmlFor="confirm-password" className="block text-[14px] font-semibold text-secondary">Your account password</label>
+            <label htmlFor="confirm-password" className="block text-[14px] font-semibold text-secondary">{t('Your account password')}</label>
             <input id="confirm-password" ref={inputRef} type="password" autoComplete="current-password"
                    value={secret} onChange={e => setSecret(e.target.value)} className={inputCls} />
           </div>
         )}
         {error && <p role="alert" className="text-[14px] text-sos">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
-          <Button type="button" variant="secondary" size="md" onClick={() => onDone(false)}>Cancel</Button>
-          <Button type="submit" size="md" loading={checking} disabled={!secret || (pinConfigured && secret.length < 4)}>Confirm</Button>
+          <Button type="button" variant="secondary" size="md" onClick={() => onDone(false)}>{t('Cancel')}</Button>
+          <Button type="submit" size="md" loading={checking} disabled={!secret || (pinConfigured && secret.length < 4)}>{t('Confirm')}</Button>
         </div>
       </form>
     </Sheet>

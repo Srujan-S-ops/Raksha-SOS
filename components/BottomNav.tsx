@@ -1,4 +1,5 @@
 "use client";
+import { t, tk } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,10 +10,10 @@ import { spring } from '@/lib/motion';
 import { haptic } from '@/lib/haptics';
 
 const TABS = [
-  { href: '/', label: 'Home', icon: House, match: (p: string) => p === '/' },
-  { href: '/safe-spaces', label: 'Safe places', icon: MapPin, match: (p: string) => p.startsWith('/safe-spaces') },
-  { href: '/contacts', label: 'Contacts', icon: Users, match: (p: string) => p.startsWith('/contacts') },
-  { href: '/tools', label: 'Tools', icon: LayoutGrid, match: (p: string) => ['/tools', '/walk', '/fake-call', '/smart-excuse', '/videos'].some(x => p.startsWith(x)) },
+  { href: '/', label: tk('Home'), icon: House, match: (p: string) => p === '/' },
+  { href: '/safe-spaces', label: tk('Safe places'), icon: MapPin, match: (p: string) => p.startsWith('/safe-spaces') },
+  { href: '/contacts', label: tk('Contacts'), icon: Users, match: (p: string) => p.startsWith('/contacts') },
+  { href: '/tools', label: tk('Tools'), icon: LayoutGrid, match: (p: string) => ['/tools', '/walk', '/fake-call', '/smart-excuse', '/videos'].some(x => p.startsWith(x)) },
 ];
 
 // Full-screen experiences where a tab bar would get in the way.
@@ -45,11 +46,11 @@ export default function BottomNav() {
   const typing = useTyping();
 
   if (!userId || needsVerification || HIDDEN_ON.some(p => pathname.startsWith(p))) return null;
-  const active = TABS.findIndex(t => t.match(pathname));
+  const active = TABS.findIndex(tab => tab.match(pathname));
 
   return (
     <motion.nav
-      aria-label="Main"
+      aria-label={t('Main')}
       data-haptic="none"
       className="fixed bottom-0 inset-x-0 z-40 px-4 pb-safe pointer-events-none"
       initial={false}
@@ -89,7 +90,7 @@ export default function BottomNav() {
                   </span>
                 )}
               </motion.span>
-              <span className="relative">{label}</span>
+              <span className="relative">{t(label)}</span>
             </Link>
           );
         })}

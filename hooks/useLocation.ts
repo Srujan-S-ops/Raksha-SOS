@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { useCallback, useState, useRef } from 'react';
 
 /**
@@ -11,7 +12,7 @@ export const useLocation = () => {
 
   const startTracking = useCallback(() => {
     if (!navigator.geolocation) {
-      setError('Geolocation is not supported by your browser');
+      setError(t('Geolocation is not supported by your browser'));
       return;
     }
 
@@ -27,7 +28,7 @@ export const useLocation = () => {
         setError(null);
       },
       (err) => {
-        setError(err.code === err.PERMISSION_DENIED ? 'Location permission is off.' : 'Could not get your location.');
+        setError(err.code === err.PERMISSION_DENIED ? t('Location permission is off.') : t('Could not get your location.'));
       },
       {
         enableHighAccuracy: true,

@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Fingerprint, Phone, ShieldAlert } from 'lucide-react';
@@ -43,7 +44,7 @@ function LockScreen() {
   // Fingerprint, face or the phone's screen lock, when the phone has one and it's switched on.
   const [deviceReady, setDeviceReady] = useState(false);
   const askDevice = useCallback(async () => {
-    if ((await confirmWithDevice('Unlock Raksha')) === 'ok') unlockApp();
+    if ((await confirmWithDevice(t('Unlock Raksha'))) === 'ok') unlockApp();
   }, [unlockApp]);
   const alertShowing = !!(activeAlert || incomingAlert);
   useEffect(() => {
@@ -69,8 +70,8 @@ function LockScreen() {
     if (attempt.result === 'safe') { setError(''); unlockApp(); return; }
     if (attempt.result === 'duress') { setError(''); unlockApp(); enterDuress('unlock'); return; } // looks like a normal unlock
     setError(attempt.result === 'locked'
-      ? `Too many wrong PINs. Try again in ${Math.ceil(attempt.waitMs / 1000)} seconds.`
-      : attempt.waitMs ? `Wrong PIN. Wait ${Math.ceil(attempt.waitMs / 1000)} seconds before trying again.` : 'Wrong PIN. Try again.');
+      ? t('Too many wrong PINs. Try again in {seconds} seconds.', { seconds: Math.ceil(attempt.waitMs / 1000) })
+      : attempt.waitMs ? t('Wrong PIN. Wait {seconds} seconds before trying again.', { seconds: Math.ceil(attempt.waitMs / 1000) }) : t('Wrong PIN. Try again.'));
   };
 
   const reset = async (e: React.FormEvent) => {
@@ -79,7 +80,7 @@ function LockScreen() {
     if (!user?.email || !password || checking) return;
     // Checking the password needs the internet; the PIN itself works offline.
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setError('Resetting the PIN needs an internet connection. SOS and Call 112 work without it.');
+      setError(t('Resetting the PIN needs an internet connection. SOS and Call 112 work without it.'));
       return;
     }
     setChecking(true);
@@ -92,7 +93,7 @@ function LockScreen() {
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
       setError(code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-        ? 'That password is not right. Try again, or log out and sign in again.'
+        ? t('That password is not right. Try again, or log out and sign in again.')
         : friendlyAuthError(err));
     } finally {
       setPassword('');
@@ -105,11 +106,11 @@ function LockScreen() {
       <div className="min-h-full max-w-sm mx-auto px-6 pt-safe pb-safe py-10 flex flex-col gap-6 justify-center">
         <div className="text-center">
           <RakshaLogo className="w-12 h-12 text-sos mx-auto" />
-          <h1 id="lock-title" className="text-[24px] font-bold tracking-[-0.02em] mt-3">Raksha is locked</h1>
-          {activeAlert && <p role="status" className="text-sos font-medium mt-2">Your SOS is active.</p>}
+          <h1 id="lock-title" className="text-[24px] font-bold tracking-[-0.02em] mt-3">{t('Raksha is locked')}</h1>
+          {activeAlert && <p role="status" className="text-sos font-medium mt-2">{t('Your SOS is active.')}</p>}
           {incomingAlert && (
             <p role="alert" className="mt-2 rounded-2xl bg-sos/10 text-sos font-medium py-2 px-3 flex items-center justify-center gap-2">
-              <ShieldAlert className="w-4 h-4" /> A contact needs help. Unlock to see.
+              <ShieldAlert className="w-4 h-4" /> {t('A contact needs help. Unlock to see.')}
             </p>
           )}
         </div>
@@ -117,13 +118,13 @@ function LockScreen() {
         {deviceReady && !forgot && (
           <button type="button" onClick={askDevice}
                   className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold flex items-center justify-center gap-2">
-            <Fingerprint className="w-5 h-5" /> Unlock with fingerprint or screen lock
+            <Fingerprint className="w-5 h-5" /> {t('Unlock with fingerprint or screen lock')}
           </button>
         )}
 
         {!forgot ? (
           <form onSubmit={submit} className="space-y-3">
-            <label htmlFor="lock-pin" className="block text-[14px] text-secondary text-center">Enter your Safety PIN</label>
+            <label htmlFor="lock-pin" className="block text-[14px] text-secondary text-center">{t('Enter your Safety PIN')}</label>
             <input
               id="lock-pin" ref={inputRef} type="password" inputMode="numeric" autoComplete="off" maxLength={6}
               value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -132,39 +133,38 @@ function LockScreen() {
             {error && <p role="alert" className="text-[14px] text-sos text-center">{error}</p>}
             <button type="submit" disabled={checking || pin.length < 4}
                     className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold disabled:opacity-40">
-              {checking ? 'Checking…' : 'Unlock'}
+              {checking ? t('Checking…') : t('Unlock')}
             </button>
             <button type="button" onClick={() => { setForgot(true); setError(''); }} className="w-full text-[14px] text-tertiary underline underline-offset-2">
-              Forgot PIN?
-            </button>
+              {t('Forgot PIN?')}</button>
           </form>
         ) : (
           <form onSubmit={reset} className="space-y-3">
-            <p className="text-[14px] text-secondary text-center">Enter your account password to remove your PINs. You can set new ones in Profile → Safety PIN.</p>
+            <p className="text-[14px] text-secondary text-center">{t('Enter your account password to remove your PINs. You can set new ones in Profile → Safety PIN.')}</p>
             <input
-              id="lock-password" ref={inputRef} type="password" autoComplete="current-password" aria-label="Account password"
+              id="lock-password" ref={inputRef} type="password" autoComplete="current-password" aria-label={t('Account password')}
               value={password} onChange={e => setPassword(e.target.value)}
               className="w-full field rounded-2xl px-4 py-3.5 text-[16px]"
             />
             {error && <p role="alert" className="text-[14px] text-sos text-center">{error}</p>}
             <button type="submit" disabled={checking || !password}
                     className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold disabled:opacity-40">
-              {checking ? 'Checking…' : 'Remove PINs and unlock'}
+              {checking ? t('Checking…') : t('Remove PINs and unlock')}
             </button>
             <div className="flex justify-between text-[14px] text-tertiary">
-              <button type="button" onClick={() => { setForgot(false); setError(''); }} className="underline underline-offset-2">Back</button>
-              <button type="button" onClick={logout} className="underline underline-offset-2">Log out</button>
+              <button type="button" onClick={() => { setForgot(false); setError(''); }} className="underline underline-offset-2">{t('Back')}</button>
+              <button type="button" onClick={logout} className="underline underline-offset-2">{t('Log out')}</button>
             </div>
           </form>
         )}
 
         <div className="pt-2 border-t border-line space-y-4">
           {!activeAlert && (
-            <HoldSOSButton label="SOS" onTrigger={() => triggerSOS('red')}
-                           hint="Works without the PIN. Alerts your trusted contacts with your live location." />
+            <HoldSOSButton label={t('SOS')} onTrigger={() => triggerSOS('red')}
+                           hint={t('Works without the PIN. Alerts your trusted contacts with your live location.')} />
           )}
           <a href="tel:112" className="w-full py-3.5 rounded-2xl bg-sos/10 text-sos font-semibold flex items-center justify-center gap-2">
-            <Phone className="w-4 h-4" /> Call 112
+            <Phone className="w-4 h-4" /> {t('Call 112')}
           </a>
         </div>
       </div>

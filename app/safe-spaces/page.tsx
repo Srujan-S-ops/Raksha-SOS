@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { MapPin, AlertCircle, Shield, Cross } from 'lucide-react';
@@ -34,7 +35,7 @@ export default function SafePlacesPage() {
 
   return (
     <Screen>
-      <PageHeader title="Safe places" subtitle="Help points within 2 km of you." />
+      <PageHeader title={t('Safe places')} subtitle={t('Help points within 2 km of you.')} />
       <Content className="space-y-4">
         <div className="h-[55vh] min-h-80 rounded-2xl overflow-hidden border border-line bg-surface-2 relative">
           {location ? (
@@ -42,13 +43,13 @@ export default function SafePlacesPage() {
           ) : error ? (
             <div className="h-full flex flex-col items-center justify-center p-6 text-center">
               <AlertCircle className="w-10 h-10 text-warn mb-3" />
-              <p className="font-semibold">Can&apos;t get your location</p>
-              <p className="text-secondary text-sm mt-1">Turn on location for Raksha in your phone settings, then come back.</p>
+              <p className="font-semibold">{t('Can\'t get your location')}</p>
+              <p className="text-secondary text-sm mt-1">{t('Turn on location for Raksha in your phone settings, then come back.')}</p>
             </div>
           ) : (
             <div className="h-full flex flex-col items-center justify-center text-secondary">
               <MapPin className="w-8 h-8 mb-3 animate-bounce" />
-              Finding your location…
+              {t('Finding your location…')}
             </div>
           )}
         </div>
@@ -65,14 +66,14 @@ export default function SafePlacesPage() {
           <a href={directions('police station')} target="_blank" rel="noopener noreferrer"
              className="p-4 rounded-2xl card hover:bg-fill transition">
             <Shield className="w-6 h-6 text-info mb-2" />
-            <p className="font-semibold">Nearest police</p>
-            <p className="text-xs text-secondary">Directions in Maps</p>
+            <p className="font-semibold">{t('Nearest police')}</p>
+            <p className="text-xs text-secondary">{t('Directions in Maps')}</p>
           </a>
           <a href={directions('hospital')} target="_blank" rel="noopener noreferrer"
              className="p-4 rounded-2xl card hover:bg-fill transition">
             <Cross className="w-6 h-6 text-sos mb-2" />
-            <p className="font-semibold">Nearest hospital</p>
-            <p className="text-xs text-secondary">Directions in Maps</p>
+            <p className="font-semibold">{t('Nearest hospital')}</p>
+            <p className="text-xs text-secondary">{t('Directions in Maps')}</p>
           </a>
         </div>
       </Content>

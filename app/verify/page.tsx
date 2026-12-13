@@ -1,4 +1,6 @@
 "use client";
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { sendEmailVerification } from 'firebase/auth';
@@ -84,14 +86,14 @@ export default function VerifyPage() {
     const code = (err as { code?: string })?.code;
     console.warn('Phone verification failed:', code, (err as { message?: string })?.message);
     setPhoneError(code === 'auth/instant-verification'
-      ? 'Your phone confirmed the number without an SMS, which Raksha can\u2019t use. Tap "Send code by SMS" again.'
+      ? t('Your phone confirmed the number without an SMS, which Raksha can’t use. Tap "Send code by SMS" again.')
       : friendlyAuthError(err));
   }, []);
 
   const confirmWith = useCallback(async (value: string) => {
     if (!verification.current) return;
     setPhoneError('');
-    if (!/^\d{6}$/.test(value)) { setPhoneError('Enter the 6-digit code from the SMS.'); return; }
+    if (!/^\d{6}$/.test(value)) { setPhoneError(t('Enter the 6-digit code from the SMS.')); return; }
     setPhoneBusy(true);
     try {
       await verification.current.confirm(value);
@@ -110,7 +112,7 @@ export default function VerifyPage() {
     const user = auth.currentUser;
     const digits = indianMobile(phone);
     if (!user) return;
-    if (!digits) { setPhoneError('Enter a valid 10-digit Indian mobile number.'); return; }
+    if (!digits) { setPhoneError(t('Enter a valid 10-digit Indian mobile number.')); return; }
     setPhoneBusy(true);
     try {
       verification.current?.dispose();
@@ -157,7 +159,7 @@ export default function VerifyPage() {
     setEmailMsg(null);
     try {
       await refreshAuthUser();
-      if (!auth.currentUser?.emailVerified) setEmailMsg({ tone: 'info', text: 'Not verified yet. Open the link in the email, then come back.' });
+      if (!auth.currentUser?.emailVerified) setEmailMsg({ tone: 'info', text: t('Not verified yet. Open the link in the email, then come back.') });
     } catch (err) {
       setEmailMsg({ tone: 'sos', text: friendlyAuthError(err) });
     } finally {
@@ -171,7 +173,7 @@ export default function VerifyPage() {
     setEmailMsg(null);
     try {
       await sendEmailVerification(user);
-      setEmailMsg({ tone: 'safe', text: `Sent. Check ${email}, including the spam folder.` });
+      setEmailMsg({ tone: 'safe', text: t('Sent. Check {email}, including the spam folder.', { email }) });
       setMailCooldown(60);
     } catch (err) {
       setEmailMsg({ tone: 'sos', text: friendlyAuthError(err) });
@@ -186,8 +188,8 @@ export default function VerifyPage() {
       <div className="max-w-sm mx-auto px-5 pt-10 space-y-6">
         <div className="text-center">
           <RakshaLogo className="w-12 h-12 text-sos mx-auto mb-4" />
-          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.025em]">Verify your account</h1>
-          <p className="text-secondary text-[15px] mt-1.5">So your contacts know alerts really come from you.</p>
+          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.025em]">{t('Verify your account')}</h1>
+          <p className="text-secondary text-[15px] mt-1.5">{t('So your contacts know alerts really come from you.')}</p>
         </div>
 
         {/* Step 1: phone */}
@@ -195,8 +197,8 @@ export default function VerifyPage() {
           <div className="flex items-center gap-3">
             <StepBadge n={1} done={phoneVerified} active={phoneStepActive} />
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-[16px] flex items-center gap-1.5"><Smartphone className="w-4 h-4 text-secondary" /> Mobile number</p>
-              {phoneVerified && <p className="text-[13px] text-safe">{(auth.currentUser?.phoneNumber ?? '').replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2')} verified</p>}
+              <p className="font-semibold text-[16px] flex items-center gap-1.5"><Smartphone className="w-4 h-4 text-secondary" /> {t('Mobile number')}</p>
+              {phoneVerified && <p className="text-[13px] text-safe">{t('{number} verified', { number: (auth.currentUser?.phoneNumber ?? '').replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2') })}</p>}
             </div>
           </div>
 
@@ -205,29 +207,29 @@ export default function VerifyPage() {
               {phoneError && <Notice tone="sos" role="alert">{phoneError}</Notice>}
               {!confirmation ? (
                 <form onSubmit={sendCode} className="space-y-3">
-                  <label htmlFor="phone" className="sr-only">Mobile number</label>
+                  <label htmlFor="phone" className="sr-only">{t('Mobile number')}</label>
                   <div className="flex items-center gap-2">
                     <span className="field rounded-xl px-3 py-3 text-[16px] text-secondary">+91</span>
                     <input id="phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={16}
-                      placeholder="10-digit mobile number" value={phone} onChange={e => setPhone(e.target.value)}
+                      placeholder={t('10-digit mobile number')} value={phone} onChange={e => setPhone(e.target.value)}
                       className={inputCls} required />
                   </div>
-                  <Button type="submit" disabled={phoneBusy}>{phoneBusy ? 'Sending code…' : 'Send code by SMS'}</Button>
+                  <Button type="submit" disabled={phoneBusy}>{phoneBusy ? t('Sending code…') : t('Send code by SMS')}</Button>
                 </form>
               ) : (
                 <form onSubmit={confirmCode} className="space-y-3">
                   <p className="text-[14px] text-secondary">
-                    We sent a 6-digit code to <span className="text-fg font-medium">+91 {indianMobile(phone)}</span>.{' '}
-                    <button type="button" onClick={() => { verification.current?.dispose(); verification.current = null; setConfirmation(null); setPhoneError(''); }} className="underline underline-offset-2 text-fg">Change</button>
+                    {tRich('We sent a 6-digit code to <b>{number}</b>.', { b: c => <span className="text-fg font-medium">{c}</span> }, { number: `+91 ${indianMobile(phone)}` })}{' '}
+                    <button type="button" onClick={() => { verification.current?.dispose(); verification.current = null; setConfirmation(null); setPhoneError(''); }} className="underline underline-offset-2 text-fg">{t('Change')}</button>
                   </p>
-                  <label htmlFor="code" className="sr-only">Code from SMS</label>
+                  <label htmlFor="code" className="sr-only">{t('Code from SMS')}</label>
                   <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                     placeholder="••••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                     className={`${inputCls} text-center text-[22px] tracking-[0.5em] placeholder:tracking-normal placeholder:text-[16px]`} required />
-                  <Button type="submit" disabled={phoneBusy || code.length !== 6}>{phoneBusy ? 'Checking…' : 'Verify number'}</Button>
+                  <Button type="submit" disabled={phoneBusy || code.length !== 6}>{phoneBusy ? t('Checking…') : t('Verify number')}</Button>
                   <button type="button" onClick={resendCode} disabled={smsCooldown > 0 || phoneBusy}
                     className="w-full text-[14px] text-secondary disabled:opacity-50 py-1">
-                    {smsCooldown > 0 ? `Resend code in ${smsCooldown}s` : 'Resend code'}
+                    {smsCooldown > 0 ? t('Resend code in {seconds}s', { seconds: smsCooldown }) : t('Resend code')}
                   </button>
                 </form>
               )}
@@ -242,21 +244,21 @@ export default function VerifyPage() {
           <div className="flex items-center gap-3">
             <StepBadge n={2} done={emailVerified} active={emailStepActive} />
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-[16px] flex items-center gap-1.5"><Mail className="w-4 h-4 text-secondary" /> Email</p>
-              <p className={`text-[13px] truncate ${emailVerified ? 'text-safe' : 'text-secondary'}`}>{email}{emailVerified ? ' verified' : ''}</p>
+              <p className="font-semibold text-[16px] flex items-center gap-1.5"><Mail className="w-4 h-4 text-secondary" /> {t('Email')}</p>
+              <p className={`text-[13px] truncate ${emailVerified ? 'text-safe' : 'text-secondary'}`}>{emailVerified ? t('{email} verified', { email }) : email}</p>
             </div>
           </div>
 
           {!emailVerified && (
             <div className={`mt-4 space-y-3 ${emailStepActive ? '' : 'opacity-60'}`}>
-              <p className="text-[14px] text-secondary leading-snug">We emailed you a verification link. Open it, then come back here.</p>
+              <p className="text-[14px] text-secondary leading-snug">{t('We emailed you a verification link. Open it, then come back here.')}</p>
               {emailMsg && <Notice tone={emailMsg.tone} role={emailMsg.tone === 'sos' ? 'alert' : undefined}>{emailMsg.text}</Notice>}
               <Button variant={emailStepActive ? 'primary' : 'secondary'} onClick={checkEmail} disabled={emailBusy}>
-                {emailBusy ? 'Checking…' : 'I’ve opened the link'}
+                {emailBusy ? t('Checking…') : t('I’ve opened the link')}
               </Button>
               <button type="button" onClick={resendEmail} disabled={mailCooldown > 0}
                 className="w-full text-[14px] text-secondary disabled:opacity-50 py-1">
-                {mailCooldown > 0 ? `Resend email in ${mailCooldown}s` : 'Resend email'}
+                {mailCooldown > 0 ? t('Resend email in {seconds}s', { seconds: mailCooldown }) : t('Resend email')}
               </button>
             </div>
           )}
@@ -264,8 +266,7 @@ export default function VerifyPage() {
 
         <div className="text-center text-[14px] text-tertiary space-y-3">
           <p>
-            Wrong account?{' '}
-            <button type="button" onClick={() => logout()} className="underline underline-offset-2 text-secondary">Sign out</button>
+            {tRich('Wrong account? <a>Sign out</a>', { a: c => <button type="button" onClick={() => logout()} className="underline underline-offset-2 text-secondary">{c}</button> })}
           </p>
           <DeleteAccountForm compact />
         </div>

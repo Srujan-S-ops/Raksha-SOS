@@ -9,6 +9,7 @@ import BottomNav from "@/components/BottomNav";
 import GlobalAlerts from "@/components/GlobalAlerts";
 import ThemeSync from "@/components/ThemeSync";
 import AppLock from "@/components/AppLock";
+import LangRoot from "@/components/LangRoot";
 
 export const metadata: Metadata = {
   title: "Raksha – Personal Safety",
@@ -39,10 +40,14 @@ export default function RootLayout({
       <body className="touch-manipulation">
         <AppProvider>
           <ThemeSync>
-            {children}
+            <LangRoot>
+              {children}
+              <BottomNav />
+            </LangRoot>
+            {/* Outside the language root: an alert or the lock screen must never be redrawn from
+                scratch. They read the store, so they still re-render in the new language. */}
             <GlobalAlerts />
             <AppLock />
-            <BottomNav />
             {/* Frosted strip under the phone's status bar, so the clock stays readable over scrolled content. */}
             <div aria-hidden className="status-scrim" />
           </ThemeSync>

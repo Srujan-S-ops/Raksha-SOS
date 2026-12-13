@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { EmailAuthProvider, deleteUser, reauthenticateWithCredential } from 'firebase/auth';
 import { get, ref, remove, update } from 'firebase/database';
 import { deleteObject, listAll, ref as storageRef } from 'firebase/storage';
@@ -16,7 +17,7 @@ export async function deleteAccount(password: string): Promise<void> {
   // Right after the app opens, Firebase may still be restoring the sign-in.
   await auth.authStateReady();
   const user = auth.currentUser;
-  if (!user?.email) throw new Error('Not signed in.');
+  if (!user?.email) throw new Error(t('Not signed in.'));
 
   // Firebase requires a fresh login before deleting an account.
   await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));

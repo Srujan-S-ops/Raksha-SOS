@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/Store';
-import { translations, AppLanguage } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import { ShieldAlert } from 'lucide-react';
 import { usePresence } from '@/hooks/usePresence';
 import { Button, ProgressRing } from '@/components/ui';
@@ -18,9 +19,8 @@ export default function ShakeAlertOverlay() {
 }
 
 function Countdown({ closing }: { closing: boolean }) {
-  const { setShakeAlertActive, triggerSOS, language } = useAppStore();
+  const { setShakeAlertActive, triggerSOS } = useAppStore();
   const [timeLeft, setTimeLeft] = useState(COUNTDOWN_S);
-  const t = translations[(translations[language as AppLanguage] ? language : 'en') as AppLanguage];
 
   useEffect(() => {
     // Once dismissed, the countdown must stop at once, even while the exit animation plays.
@@ -49,17 +49,16 @@ function Countdown({ closing }: { closing: boolean }) {
           <ShieldAlert className="w-9 h-9 text-warn" />
           <span className="t-hero text-[44px] mt-1 text-warn">{timeLeft}</span>
         </ProgressRing>
-        <h2 id="okay-title" className="t-title text-center mt-7">{t.areYouOkay}</h2>
+        <h2 id="okay-title" className="t-title text-center mt-7">{t('Are you okay?')}</h2>
         <p className="text-secondary text-center mt-2 mb-10 max-w-xs font-medium">
-          {t.autoSosIn} <span className="text-warn font-extrabold tabular-nums">{timeLeft}</span> {t.seconds}
+          {tRich('SOS will be sent in <n>{seconds}</n> seconds', { n: c => <span className="text-warn font-extrabold tabular-nums">{c}</span> }, { seconds: timeLeft })}
         </p>
         <div className="w-full max-w-sm space-y-3">
           <Button variant="safe" onClick={() => setShakeAlertActive(false)} className="min-h-[58px] text-[17px]">
-            {t.iAmOkay}
+            {t('I am okay')}
           </Button>
           <Button variant="danger" onClick={() => { setShakeAlertActive(false); triggerSOS('red'); }}>
-            Send SOS now
-          </Button>
+            {t('Send SOS now')}</Button>
         </div>
       </div>
     </div>

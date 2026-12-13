@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
 import { Footprints, Plus, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
@@ -97,7 +98,7 @@ export default function SafeWalkPage() {
 
   return (
     <Screen>
-      <PageHeader title="Safe walk" back />
+      <PageHeader title={t('Safe walk')} back />
       <Content className="pt-4">
         {!walk ? (
           <>
@@ -106,24 +107,23 @@ export default function SafeWalkPage() {
                 <Footprints className="w-8 h-8" />
               </div>
               <p className="text-secondary font-medium max-w-sm mx-auto leading-snug">
-                Set how long your trip should take. If you don&apos;t check in, your trusted contacts get an SOS with your location.
-              </p>
+                {t('Set how long your trip should take. If you don\'t check in, your trusted contacts get an SOS with your location.')}</p>
             </div>
 
             <Card className="p-4 space-y-5">
               <div>
-                <label htmlFor="dest" className="block text-[14px] font-semibold text-secondary mb-2">Where are you going? (optional)</label>
+                <label htmlFor="dest" className="block text-[14px] font-semibold text-secondary mb-2">{t('Where are you going? (optional)')}</label>
                 <input id="dest" value={destination} onChange={e => setDestination(e.target.value)} maxLength={60}
-                       placeholder="e.g. Home, Office"
+                       placeholder={t('e.g. Home, Office')}
                        className={inputCls} />
               </div>
               <div>
-                <p id="walk-time" className="text-[14px] font-semibold text-secondary mb-2">Expected time</p>
+                <p id="walk-time" className="text-[14px] font-semibold text-secondary mb-2">{t('Expected time')}</p>
                 <div role="radiogroup" aria-labelledby="walk-time" data-haptic="none" className="grid grid-cols-3 gap-2">
                   {PRESETS.map(m => (
                     <button key={m} role="radio" aria-checked={minutes === m} onClick={() => { if (m !== minutes) haptic.selection(); setMinutes(m); }}
                             className={`min-h-[48px] rounded-[14px] text-[15px] font-bold tabular-nums transition-colors ${minutes === m ? 'bg-ink text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_8px_18px_-10px_rgb(14_18_48/0.6)]' : 'chip'}`}>
-                      {m} min
+                      {t('{count} min', { count: m })}
                     </button>
                   ))}
                 </div>
@@ -131,19 +131,19 @@ export default function SafeWalkPage() {
             </Card>
 
             {accepted === 0 && (
-              <Notice tone="warn">No trusted contact has accepted yet, so nobody would be alerted.</Notice>
+              <Notice tone="warn">{t('No trusted contact has accepted yet, so nobody would be alerted.')}</Notice>
             )}
-            <Button variant="safe" onClick={start} disabled={!userId}>Start {minutes}-minute walk</Button>
+            <Button variant="safe" onClick={start} disabled={!userId}>{t('Start {count}-minute walk', { count: minutes })}</Button>
             <p className="text-[13px] text-tertiary text-center leading-snug">
               {nativeAvailable()
-                ? 'The timer keeps running with Raksha closed. If your phone is off or offline when time is up, Raksha\u2019s server alerts your contacts a few minutes later.'
-                : 'Keep this page open. If your phone is offline or the page is closed when time is up, Raksha\u2019s server alerts your contacts a few minutes later.'}
+                ? t('The timer keeps running with Raksha closed. If your phone is off or offline when time is up, Raksha’s server alerts your contacts a few minutes later.')
+                : t('Keep this page open. If your phone is offline or the page is closed when time is up, Raksha’s server alerts your contacts a few minutes later.')}
             </p>
           </>
         ) : inGrace ? (
           <div className="text-center pt-4">
-            <h2 className="t-title">Are you safe?</h2>
-            <p className="text-secondary font-medium mt-2">Your time is up. SOS will be sent in</p>
+            <h2 className="t-title">{t('Are you safe?')}</h2>
+            <p className="text-secondary font-medium mt-2">{t('Your time is up. SOS will be sent in')}</p>
             <div className="flex justify-center my-7">
               <ProgressRing value={graceLeft / SAFE_WALK_GRACE_MS} size={200} stroke={10} color="var(--warn)">
                 <ShieldAlert className="w-8 h-8 text-warn" />
@@ -151,13 +151,13 @@ export default function SafeWalkPage() {
               </ProgressRing>
             </div>
             <div className="space-y-3">
-              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> I&apos;m safe</Button>
-              <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> I need 5 more minutes</Button>
+              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> {t('I\'m safe')}</Button>
+              <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> {t('I need 5 more minutes')}</Button>
             </div>
           </div>
         ) : (
           <div className="text-center pt-4">
-            <p className="text-secondary font-semibold">{walk.destination ? `Walking to ${walk.destination}` : 'Safe walk in progress'}</p>
+            <p className="text-secondary font-semibold">{walk.destination ? t('Walking to {place}', { place: walk.destination }) : t('Safe walk in progress')}</p>
             <div className="flex justify-center my-7">
               {/* The ring is the real time left: it empties exactly as the deadline approaches. */}
               <ProgressRing
@@ -166,29 +166,28 @@ export default function SafeWalkPage() {
                 color={remaining < 120_000 ? 'var(--warn)' : 'var(--safe)'}
               >
                 <span role="timer" aria-live="off" className={`t-hero text-[56px] tabular-nums ${remaining < 120_000 ? 'text-warn' : 'text-safe'}`}>{fmt(remaining)}</span>
-                <span className="t-caption text-tertiary font-semibold mt-1">left to check in</span>
+                <span className="t-caption text-tertiary font-semibold mt-1">{t('left to check in')}</span>
               </ProgressRing>
             </div>
             {!exactAlarms && (
               <button onClick={() => openExactAlarmSettings()} className="t-caption font-semibold text-warn rounded-[16px] p-3.5 mb-4 w-full text-left" style={{ background: 'color-mix(in srgb, var(--warn) 12%, transparent)' }}>
-                Android may ring this timer a few minutes late while Raksha is closed. Tap to allow &quot;Alarms &amp; reminders&quot; for Raksha.
-              </button>
+                {t('Android may ring this timer a few minutes late while Raksha is closed. Tap to allow "Alarms & reminders" for Raksha.')}</button>
             )}
             <p className="text-[14px] font-medium text-tertiary mb-8">
-              {accepted > 0 ? `${accepted} contact${accepted > 1 ? 's' : ''} will be alerted if you don't check in.` : 'No contacts will be alerted.'}
+              {accepted === 1 ? t('1 contact will be alerted if you don\'t check in.') : accepted > 1 ? t('{count} contacts will be alerted if you don\'t check in.', { count: accepted }) : t('No contacts will be alerted.')}
             </p>
             <div className="space-y-3">
-              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> I&apos;ve arrived safely</Button>
-              <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> Add 5 minutes</Button>
-              <Button variant="danger" onClick={() => triggerSOS('red')}><ShieldAlert className="w-5 h-5" /> Send SOS now</Button>
+              <Button variant="safe" onClick={() => setConfirmingSafe(true)}><CheckCircle2 className="w-5 h-5" /> {t('I\'ve arrived safely')}</Button>
+              <Button variant="secondary" onClick={extend}><Plus className="w-5 h-5" /> {t('Add 5 minutes')}</Button>
+              <Button variant="danger" onClick={() => triggerSOS('red')}><ShieldAlert className="w-5 h-5" /> {t('Send SOS now')}</Button>
             </div>
           </div>
         )}
       </Content>
       <ConfirmSafeDialog
         open={confirmingSafe}
-        title="End safe walk?"
-        description="Your contacts will be told you arrived safely."
+        title={t('End safe walk?')}
+        description={t('Your contacts will be told you arrived safely.')}
         onSafe={() => { setConfirmingSafe(false); arrived(); }}
         onDuress={() => { setConfirmingSafe(false); arrivedUnderDuress(); }}
         onCancel={() => setConfirmingSafe(false)}

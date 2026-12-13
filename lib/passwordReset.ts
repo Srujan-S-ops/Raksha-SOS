@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { getApps, initializeApp } from 'firebase/app';
 import {
@@ -34,7 +35,7 @@ function getResetAuth(): Auth {
 
 export class NoAccountForNumber extends Error {
   code = 'raksha/no-account-for-number';
-  constructor() { super('No Raksha account uses this number.'); }
+  constructor() { super(t('No Raksha account uses this number.')); }
 }
 
 export interface SmsCode {

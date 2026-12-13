@@ -1,4 +1,6 @@
 "use client";
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import React, { useEffect, useState } from 'react';
 import { Vibrate } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -49,14 +51,14 @@ export default function ShakeTest({ onDone }: { onDone: () => void }) {
   const pct = Math.min(100, (now / (need * 1.25)) * 100);
 
   return (
-    <section aria-label="Shake test" className="px-4 py-4 space-y-3">
+    <section aria-label={t('Shake test')} className="px-4 py-4 space-y-3">
       <p className="text-[15px] font-medium">
-        {recognised ? 'Shake recognised' : 'Shake your phone hard, back and forth'}
+        {recognised ? t('Shake recognised') : t('Shake your phone hard, back and forth')}
       </p>
       <p className="text-sm text-secondary leading-relaxed">
         {recognised
-          ? 'In real use this starts the 10-second countdown to SOS. Nothing was sent.'
-          : `Each swing must pass the line. ${SHAKE_DEFAULTS.peaks} swings within ${SHAKE_DEFAULTS.windowMs / 1000} seconds count as a shake. Nothing is sent while testing.`}
+          ? t('In real use this starts the 10-second countdown to SOS. Nothing was sent.')
+          : t('Each swing must pass the line. {count} swings within {seconds} seconds count as a shake. Nothing is sent while testing.', { count: SHAKE_DEFAULTS.peaks, seconds: SHAKE_DEFAULTS.windowMs / 1000 })}
       </p>
       <div className="relative h-3 rounded-full bg-fill-strong overflow-hidden" aria-hidden>
         <div className={`absolute inset-y-0 left-0 rounded-full ${now >= need ? 'bg-safe' : 'bg-warn'}`} style={{ width: `${pct}%` }} />
@@ -64,13 +66,13 @@ export default function ShakeTest({ onDone }: { onDone: () => void }) {
         <div className="absolute inset-y-0 w-0.5 bg-fg/60" style={{ left: '80%' }} />
       </div>
       <div className="flex items-center justify-between text-sm">
-        <span className="flex items-center gap-1.5 text-secondary"><Vibrate className="w-4 h-4" /> Swings: <b className="text-fg tabular-nums">{Math.min(swings, SHAKE_DEFAULTS.peaks)} of {SHAKE_DEFAULTS.peaks}</b></span>
-        <span className="text-tertiary tabular-nums">Strongest: {Math.round(strongest)} m/s² (needs {need})</span>
+        <span className="flex items-center gap-1.5 text-secondary"><Vibrate className="w-4 h-4" /> {tRich('Swings: <b>{done} of {total}</b>', { b: c => <b className="text-fg tabular-nums">{c}</b> }, { done: Math.min(swings, SHAKE_DEFAULTS.peaks), total: SHAKE_DEFAULTS.peaks })}</span>
+        <span className="text-tertiary tabular-nums">{t('Strongest: {value} m/s² (needs {need})', { value: Math.round(strongest), need })}</span>
       </div>
       {noSensor && !strongest && (
-        <p className="text-sm text-warn">No movement readings from this phone yet. If this stays, shake to alert can&apos;t work on this device.</p>
+        <p className="text-sm text-warn">{t('No movement readings from this phone yet. If this stays, shake to alert can\'t work on this device.')}</p>
       )}
-      <Button variant="secondary" onClick={onDone}>Done</Button>
+      <Button variant="secondary" onClick={onDone}>{t('Done')}</Button>
     </section>
   );
 }

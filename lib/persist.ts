@@ -2,7 +2,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 /**
- * Settings that must survive the app being killed: theme, alert settings (shake, voice), Safety PIN
+ * Settings that must survive the app being killed: theme, language, alert settings (shake, voice), Safety PIN
  * hashes, app-lock choice and the wrong-PIN counter. On Android they are written to disk at once by the RakshaSettings plugin
  * (the WebView's localStorage can lose recent writes when the phone kills the app). localStorage is
  * kept in step as a fast synchronous cache, so callers can still read values synchronously.
@@ -17,7 +17,7 @@ const plugin = registerPlugin<SettingsPlugin>('RakshaSettings');
 const native = () => Capacitor.isNativePlatform();
 
 /** Keys that are kept in durable storage. */
-export const isDurableKey = (k: string) => k === 'raksha-theme' || k === 'settings' || /^(pins|pinFails|appLock|smsContacts|consentPending):[A-Za-z0-9]{1,64}$/.test(k);
+export const isDurableKey = (k: string) => k === 'raksha-theme' || k === 'settings' || k === 'language' || /^(pins|pinFails|appLock|smsContacts|consentPending):[A-Za-z0-9]{1,64}$/.test(k);
 const MIGRATED = 'persist:migrated';
 export const PERSIST_EVENT = 'raksha-persist';
 
@@ -25,8 +25,8 @@ export const PERSIST_EVENT = 'raksha-persist';
  * Keys that became durable in a later version, by version. When an update adds a key here, its
  * value is copied from localStorage once, instead of being treated as stale and removed.
  */
-const ADDED: Record<number, string[]> = { 2: ['settings'] };
-const VERSION = 2;
+const ADDED: Record<number, string[]> = { 2: ['settings'], 3: ['language'] };
+const VERSION = 3;
 
 /**
  * What to do on start-up, given durable storage (`values`) and the localStorage cache (`local`):

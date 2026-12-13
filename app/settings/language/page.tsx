@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React from 'react';
 import { Check } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
@@ -9,10 +10,10 @@ export default function LanguagePage() {
   const { language, setLanguage } = useAppStore();
   return (
     <div className="min-h-screen pb-page">
-      <PageHeader title="Language" back />
+      <PageHeader title={t('Language')} back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4">
         <Card className="divide-y divide-line overflow-hidden" >
-          <div role="radiogroup" aria-label="Language">
+          <div role="radiogroup" aria-label={t('Language')}>
             {languages.map(l => (
               <button
                 key={l.code}

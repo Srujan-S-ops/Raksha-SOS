@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useState } from 'react';
 import { useAppStore } from '@/lib/Store';
 import { usePresence } from '@/hooks/usePresence';
@@ -45,10 +46,10 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
     setPin('');
     haptic.error();
     if (attempt.result === 'locked') {
-      setError(`Too many wrong PINs. Try again in ${Math.ceil(attempt.waitMs / 1000)} seconds.`);
+      setError(t('Too many wrong PINs. Try again in {seconds} seconds.', { seconds: Math.ceil(attempt.waitMs / 1000) }));
       return;
     }
-    setError(attempt.waitMs ? `Wrong PIN. Wait ${Math.ceil(attempt.waitMs / 1000)} seconds before trying again.` : 'Wrong PIN. Try again.');
+    setError(attempt.waitMs ? t('Wrong PIN. Wait {seconds} seconds before trying again.', { seconds: Math.ceil(attempt.waitMs / 1000) }) : t('Wrong PIN. Try again.'));
   };
 
   return (
@@ -61,7 +62,7 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
 
         {pinConfigured && (
           <>
-            <label htmlFor="safe-pin" className="block text-[14px] font-semibold text-secondary mt-6 mb-2">Enter your Safety PIN</label>
+            <label htmlFor="safe-pin" className="block text-[14px] font-semibold text-secondary mt-6 mb-2">{t('Enter your Safety PIN')}</label>
             <input
               id="safe-pin"
               type="password"
@@ -81,11 +82,10 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
 
         <div className="mt-7 mb-4 space-y-3">
           <Button type="submit" variant="safe" loading={checking} disabled={pinConfigured && pin.length < 4}>
-            {checking ? 'Checking…' : "Yes, I'm safe"}
+            {checking ? t('Checking…') : t('Yes, I\'m safe')}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>
-            Cancel
-          </Button>
+            {t('Cancel')}</Button>
         </div>
       </form>
     </div>

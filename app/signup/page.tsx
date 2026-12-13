@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
@@ -70,20 +72,20 @@ export default function SignUp() {
     e.preventDefault();
     setError('');
     if (!agreed) {
-      setError('Please give every confirmation below to create your account.');
+      setError(t('Please give every confirmation below to create your account.'));
       return;
     }
     setLoading(true);
 
     const cleanName = name.trim().slice(0, 60);
     if (!cleanName) {
-      setError('Please enter your name.');
+      setError(t('Please enter your name.'));
       setLoading(false);
       return;
     }
     const mobile = indianMobile(phone);
     if (!mobile) {
-      setError('Enter a valid 10-digit Indian mobile number.');
+      setError(t('Enter a valid 10-digit Indian mobile number.'));
       setLoading(false);
       return;
     }
@@ -124,8 +126,8 @@ export default function SignUp() {
           <span className="w-[72px] h-[72px] rounded-[22px] glass-elevated flex items-center justify-center mb-5">
             <RakshaLogo className="w-10 h-10 text-sos" />
           </span>
-          <h1 className="t-title">Create your account</h1>
-          <p className="text-secondary font-medium mt-1.5">Set up Raksha in under a minute.</p>
+          <h1 className="t-title">{t('Create your account')}</h1>
+          <p className="text-secondary font-medium mt-1.5">{t('Set up Raksha in under a minute.')}</p>
         </motion.div>
 
         {error && (
@@ -134,7 +136,7 @@ export default function SignUp() {
 
         <motion.form variants={listItem} onSubmit={handleSignUp} className="glass rounded-[28px] p-5 space-y-5">
           <div className="space-y-2">
-            <label htmlFor="name" className="block text-[14px] font-semibold text-secondary">Full name</label>
+            <label htmlFor="name" className="block text-[14px] font-semibold text-secondary">{t('Full name')}</label>
             <input
               id="name"
               type="text"
@@ -144,12 +146,12 @@ export default function SignUp() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={inputCls}
-              placeholder="Jane Doe"
+              placeholder={t('Jane Doe')}
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">Email</label>
+            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">{t('Email')}</label>
             <input
               id="email"
               type="email"
@@ -163,7 +165,7 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="phone" className="block text-[14px] font-semibold text-secondary">Mobile number</label>
+            <label htmlFor="phone" className="block text-[14px] font-semibold text-secondary">{t('Mobile number')}</label>
             <div className="flex items-center gap-2">
               <span className="field rounded-2xl px-3.5 py-3.5 text-[16px] text-secondary">+91</span>
               <input
@@ -179,11 +181,11 @@ export default function SignUp() {
                 placeholder="98765 43210"
               />
             </div>
-            <p className="text-xs text-tertiary">We&apos;ll send a code by SMS to confirm it. Your number is never shown to other users.</p>
+            <p className="text-xs text-tertiary">{t('We\'ll send a code by SMS to confirm it. Your number is never shown to other users.')}</p>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">Password</label>
+            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">{t('Password')}</label>
             <input
               id="password"
               type="password"
@@ -195,26 +197,23 @@ export default function SignUp() {
               placeholder="••••••••"
               minLength={8}
             />
-            <p className="text-xs text-tertiary">At least 8 characters, with letters and numbers.</p>
+            <p className="text-xs text-tertiary">{t('At least 8 characters, with letters and numbers.')}</p>
           </div>
 
           <ConsentChecklist value={consent} onChange={setConsent} onRead={legal.open} />
 
           <Button type="submit" variant="primary" loading={loading} disabled={!agreed}>
-            {loading ? 'Creating account…' : 'Create account'}
+            {loading ? t('Creating account…') : t('Create account')}
           </Button>
         </motion.form>
 
         <motion.p variants={listItem} className="t-caption text-tertiary text-center">
-          Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
-          <button type="button" onClick={() => legal.open('terms')} className="underline underline-offset-2">Legal documents</button>
+          {t('Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.')}{' '}
+          <button type="button" onClick={() => legal.open('terms')} className="underline underline-offset-2">{t('Legal documents')}</button>
         </motion.p>
 
         <motion.p variants={listItem} className="text-center text-secondary font-medium">
-          Already have an account?{' '}
-          <Link href="/login" className="text-fg font-semibold underline underline-offset-2">
-            Sign in
-          </Link>
+          {tRich('Already have an account? <a>Sign in</a>', { a: c => <Link href="/login" className="text-fg font-semibold underline underline-offset-2">{c}</Link> })}
         </motion.p>
       </motion.div>
       {legal.reader}

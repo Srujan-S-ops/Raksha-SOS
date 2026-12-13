@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
@@ -295,6 +296,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     let live = true;
     persistReady().then(() => {
       if (!live) return;
+      const lang = persistGet('language');
+      if (lang) setLanguageState(lang);
       try { setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(persistGet('settings') || '{}') }); } catch { /* corrupt value: defaults */ }
     });
     try {
@@ -312,7 +315,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
   const setLanguage = useCallback((lang: string) => {
     setLanguageState(lang);
-    localStorage.setItem('language', lang);
+    persistSet('language', lang);
   }, []);
 
   const refreshAuthUser = useCallback(async () => {
@@ -474,9 +477,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const addContact = useCallback(async ({ id, name, phone }: { id: string; name: string; phone?: string }) => {
     const me = userIdRef.current;
     const cleanId = id.trim();
-    if (!me) throw new Error('You are signed out.');
-    if (!isValidSafetyId(cleanId)) throw new Error('That Safety ID is not valid.');
-    if (cleanId === me) throw new Error('You cannot add yourself.');
+    if (!me) throw new Error(t('You are signed out.'));
+    if (!isValidSafetyId(cleanId)) throw new Error(t('That Safety ID is not valid.'));
+    if (cleanId === me) throw new Error(t('You cannot add yourself.'));
 
     const entry: Record<string, unknown> = { name: clip(name, 60), addedAt: serverTimestamp() };
     const cleanPhone = (phone || '').replace(/[^+0-9 ()-]/g, '').slice(0, 20);
@@ -609,7 +612,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       nativeActiveRef.current = r.started;
       setBackgroundSharing(r.started);
       if (!r.started && r.reason === 'no_location_permission') {
-        setLocationError('Location permission is off. Turn it on so contacts can find you.');
+        setLocationError(t('Location permission is off. Turn it on so contacts can find you.'));
       }
     });
   }, []);
@@ -866,9 +869,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       // Android service: it keeps going with the screen locked and reports each fix here for display.
       const offLoc = onNativeLocation(f => { setLocationError(null); updateLocation(f.lat, f.lng, f.accuracy); });
       const offState = onNativeState(({ state }) => {
-        if (state === 'location_permission_missing') setLocationError('Location permission is off. Turn it on so contacts can find you.');
-        else if (state === 'signed_out') setLocationError('Sign in again so Raksha can keep sharing your location.');
-        else if (state === 'retrying') setLocationError('No connection. Your location will be sent when the phone is back online.');
+        if (state === 'location_permission_missing') setLocationError(t('Location permission is off. Turn it on so contacts can find you.'));
+        else if (state === 'signed_out') setLocationError(t('Sign in again so Raksha can keep sharing your location.'));
+        else if (state === 'retrying') setLocationError(t('No connection. Your location will be sent when the phone is back online.'));
         else if (state === 'location_sent') setLocationError(null);
         if (state === 'halted' || state === 'expired' || state === 'signed_out' || state === 'foreground_denied') {
           nativeActiveRef.current = false;
@@ -883,9 +886,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       updateLocation(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
     };
     const onErr = (e: GeolocationPositionError) => setLocationError(
-      e.code === e.PERMISSION_DENIED ? 'Location permission is off. Turn it on so contacts can find you.'
-        : e.code === e.POSITION_UNAVAILABLE ? 'Location is unavailable. Turn on Location (GPS) in your phone settings.'
-        : 'Still trying to get your location...'
+      e.code === e.PERMISSION_DENIED ? t('Location permission is off. Turn it on so contacts can find you.')
+        : e.code === e.POSITION_UNAVAILABLE ? t('Location is unavailable. Turn on Location (GPS) in your phone settings.')
+        : t('Still trying to get your location...')
     );
     // Quick first fix, then continuous updates.
     navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 });
@@ -970,7 +973,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const updateName = useCallback(async (name: string) => {
     const user = auth.currentUser;
     const clean = clip(name, 60);
-    if (!user || !clean) throw new Error('Please enter your name.');
+    if (!user || !clean) throw new Error(t('Please enter your name.'));
     await updateProfile(user, { displayName: clean });
     await set(ref(db, `users/${user.uid}/profile`), { name: clean });
     setUserName(clean);

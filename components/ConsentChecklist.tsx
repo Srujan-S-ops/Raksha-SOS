@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React from 'react';
 import { CONSENT_ORDER, CONSENT_STATEMENTS, type ConsentChoices } from '@/lib/consent';
 import { useLegalReader, type LegalDoc } from '@/components/legal/LegalReader';
@@ -49,13 +50,13 @@ export default function ConsentChecklist({ value, onChange, idPrefix = 'agree', 
   const all = items.every(i => value[i.key]);
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-secondary mb-1">Your consent</legend>
-      <p className="text-sm text-secondary">Tap a document’s name to read it. What you’ve typed stays as it is.</p>
+      <legend className="text-sm font-medium text-secondary mb-1">{t('Your consent')}</legend>
+      <p className="text-sm text-secondary">{t('Tap a document’s name to read it. What you’ve typed stays as it is.')}</p>
       <label htmlFor={`${idPrefix}-all`} className="flex items-start gap-3 text-[15px] cursor-pointer font-medium">
         <input id={`${idPrefix}-all`} type="checkbox" checked={all}
                onChange={e => onChange({ adult: e.target.checked, terms: e.target.checked, privacy: e.target.checked, notEmergency: e.target.checked })}
                className="mt-0.5 w-5 h-5 shrink-0" />
-        <span>Agree to all of the following</span>
+        <span>{t('Agree to all of the following')}</span>
       </label>
       <div className="pl-3 border-l-2 border-line space-y-3">
         {items.map(i => (

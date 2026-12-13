@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -37,12 +38,12 @@ export default function ProfilePage() {
   };
 
   const handleLogout = () => {
-    if (window.confirm('Log out? You will not receive alerts from your contacts while logged out.')) logout();
+    if (window.confirm(t('Log out? You will not receive alerts from your contacts while logged out.'))) logout();
   };
 
   return (
     <div className="min-h-screen pb-page">
-      <PageHeader title="Profile" back />
+      <PageHeader title={t('Profile')} back />
       <div className="stagger max-w-lg mx-auto px-4 pt-3 space-y-7">
 
         {/* Profile card */}
@@ -51,39 +52,39 @@ export default function ProfilePage() {
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[19px] font-semibold tracking-[-0.01em] truncate">{userName || 'User'}</p>
+            <p className="text-[19px] font-semibold tracking-[-0.01em] truncate">{userName || t('User')}</p>
             <p className="text-secondary text-[14px] truncate">{user?.email}</p>
             {user && !user.emailVerified && (
-              <p className="text-warn text-[12px] font-medium flex items-center gap-1 mt-1"><MailWarning className="w-3.5 h-3.5" /> Email not verified</p>
+              <p className="text-warn text-[12px] font-medium flex items-center gap-1 mt-1"><MailWarning className="w-3.5 h-3.5" /> {t('Email not verified')}</p>
             )}
           </div>
           <Link href="/profile/edit" className="flex items-center gap-1.5 text-[14px] font-medium px-3.5 py-2 rounded-full chip shrink-0">
-            <Pencil className="w-4 h-4" /> Edit
+            <Pencil className="w-4 h-4" /> {t('Edit')}
           </Link>
         </Card>
 
         <section>
-          <SectionTitle>Safety</SectionTitle>
+          <SectionTitle>{t('Safety')}</SectionTitle>
           <ListGroup>
             <ListRow href="/contacts" icon={<Users className="w-[18px] h-[18px]" />}
-              label="Trusted contacts"
+              label={t('Trusted contacts')}
               detail={contactRequests.length ? `${contactRequests.length} new` : `${accepted} accepted`}
               detailTone={contactRequests.length ? 'warn' : 'muted'} />
             <ListRow href="/settings/alerts" icon={<Zap className="w-[18px] h-[18px]" />}
-              label="Alert triggers" detail={triggersOn || 'Button only'} />
+              label={t('Alert triggers')} detail={triggersOn || t('Button only')} />
             <ListRow href="/settings/pin" icon={<KeyRound className="w-[18px] h-[18px]" />}
-              label="Safety PIN" detail={pinConfigured ? 'On' : 'Off'} detailTone={pinConfigured ? 'muted' : 'warn'} />
+              label={t('Safety PIN')} detail={pinConfigured ? t('On') : t('Off')} detailTone={pinConfigured ? 'muted' : 'warn'} />
             <ListRow href="/sms" icon={<MessageSquareWarning className="w-[18px] h-[18px]" />}
-              label="SMS backup message" />
+              label={t('SMS backup message')} />
             <ListRow href="/messages" icon={<Inbox className="w-[18px] h-[18px]" />}
-              label="Alert inbox" />
+              label={t('Alert inbox')} />
           </ListGroup>
         </section>
 
         <section>
-          <SectionTitle>Appearance</SectionTitle>
+          <SectionTitle>{t('Appearance')}</SectionTitle>
           <Segmented
-            label="Appearance"
+            label={t('Appearance')}
             value={pref}
             onChange={setPref}
             options={[
@@ -92,41 +93,41 @@ export default function ProfilePage() {
               { value: 'system', label: 'Auto', icon: <SunMoon className="w-4 h-4" /> },
             ]}
           />
-          <p className="text-[13px] text-tertiary px-1 mt-2">Auto follows your phone&apos;s setting.</p>
+          <p className="text-[13px] text-tertiary px-1 mt-2">{t('Auto follows your phone\'s setting.')}</p>
         </section>
 
         <section>
-          <SectionTitle>App</SectionTitle>
+          <SectionTitle>{t('App')}</SectionTitle>
           <ListGroup>
             <ListRow href="/settings/access" icon={<ShieldCheck className="w-[18px] h-[18px]" />}
-              label="App access"
-              detail={accessOk === null ? undefined : accessOk ? 'All set' : 'Needs attention'}
+              label={t('App access')}
+              detail={accessOk === null ? undefined : accessOk ? t('All set') : t('Needs attention')}
               detailTone={accessOk === false ? 'warn' : 'muted'} />
             <ListRow href="/settings/language" icon={<Languages className="w-[18px] h-[18px]" />}
-              label="Language" detail={languageName} />
+              label={t('Language')} detail={languageName} />
             <ListRow href="/privacy" icon={<Lock className="w-[18px] h-[18px]" />}
-              label="Privacy & security" />
+              label={t('Privacy & security')} />
             <ListRow href="/legal" icon={<FileText className="w-[18px] h-[18px]" />}
-              label="Legal" detail="Terms, privacy, security" />
+              label={t('Legal')} detail={t('Terms, privacy, security')} />
             <ListRow href="/about" icon={<Info className="w-[18px] h-[18px]" />}
-              label="About Raksha" />
+              label={t('About Raksha')} />
           </ListGroup>
         </section>
 
         <section>
-          <SectionTitle>Account</SectionTitle>
+          <SectionTitle>{t('Account')}</SectionTitle>
           <ListGroup>
             <ListRow onClick={copyId} icon={<Copy className="w-[18px] h-[18px]" />}
-              label="Copy my Safety ID" description="Share it only with people you trust."
-              detail={copied ? 'Copied' : undefined} />
+              label={t('Copy my Safety ID')} description={t('Share it only with people you trust.')}
+              detail={copied ? t('Copied') : undefined} />
             <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full text-left text-sos hover:bg-sos/5">
               <IconTile tone="sos"><LogOut className="w-[18px] h-[18px]" /></IconTile>
-              <span className="font-medium text-[15px]">Log out</span>
+              <span className="font-medium text-[15px]">{t('Log out')}</span>
             </button>
           </ListGroup>
         </section>
 
-        <p className="text-center text-[12px] text-tertiary">Raksha · In danger, always call 112.</p>
+        <p className="text-center text-[12px] text-tertiary">{t('Raksha · In danger, always call 112.')}</p>
       </div>
     </div>
   );

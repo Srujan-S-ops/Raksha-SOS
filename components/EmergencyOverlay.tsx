@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
@@ -15,24 +16,30 @@ const SLOW_MS = 8000;
 
 /** Headline and detail for the sender. Says only what the server has confirmed. */
 export function deliveryText(d: DeliverySummary): { title: string; detail: string; tone: 'ok' | 'wait' | 'bad' } {
-  const plural = (n: number) => `${n} contact${n === 1 ? '' : 's'}`;
+  const contacts = (n: number) => (n === 1 ? t('1 contact') : t('{count} contacts', { count: n }));
   switch (d.phase) {
-    case 'loading': return { title: 'Sending SOS…', detail: 'Loading your contacts…', tone: 'wait' };
-    case 'no-contacts': return { title: 'No one was alerted', detail: 'No trusted contact has accepted yet. Call 112 now.', tone: 'bad' };
-    case 'sending': return { title: 'Sending SOS…', detail: `Waiting for the server to confirm (${plural(d.total)}). Check your internet connection.`, tone: 'wait' };
-    case 'failed': return { title: 'SOS could not be sent', detail: 'Your contacts did not get this alert. Call 112 or send an SMS.', tone: 'bad' };
+    case 'loading': return { title: t('Sending SOS…'), detail: t('Loading your contacts…'), tone: 'wait' };
+    case 'no-contacts': return { title: t('No one was alerted'), detail: t('No trusted contact has accepted yet. Call 112 now.'), tone: 'bad' };
+    case 'sending': return { title: t('Sending SOS…'), detail: t('Waiting for the server to confirm ({contacts}). Check your internet connection.', { contacts: contacts(d.total) }), tone: 'wait' };
+    case 'failed': return { title: t('SOS could not be sent'), detail: t('Your contacts did not get this alert. Call 112 or send an SMS.'), tone: 'bad' };
     case 'partial': return {
-      title: 'SOS partly sent',
-      detail: `Reached ${d.sent} of ${plural(d.total)}${d.failed ? `; ${d.failed} failed` : ''}${d.sending ? `; ${d.sending} still sending` : ''}.`,
+      title: t('SOS partly sent'),
+      detail: [
+        t('Reached {sent} of {contacts}', { sent: d.sent, contacts: contacts(d.total) }),
+        d.failed ? t('{count} failed', { count: d.failed }) : '',
+        d.sending ? t('{count} still sending', { count: d.sending }) : '',
+      ].filter(Boolean).join('; ') + '.',
       tone: 'wait',
     };
     case 'sent': return {
-      title: 'SOS sent',
+      title: t('SOS sent'),
       // "Opened" is reported by the contact's own app when the alert was on its screen (the rules let only
       // them set it). It shows the alert was displayed, not that the person read it.
       detail: d.seen === d.total
-        ? `Opened on ${d.total === 1 ? 'your contact\u2019s phone' : `all ${d.total} contacts\u2019 phones`}.`
-        : `Delivered to Raksha for ${plural(d.total)}${d.seen ? `, opened on ${d.seen}` : ''}. Their phones are notified, but we can't confirm anyone has opened it yet.`,
+        ? (d.total === 1 ? t('Opened on your contact’s phone.') : t('Opened on all {count} contacts’ phones.', { count: d.total }))
+        : (d.seen
+          ? t('Delivered to Raksha for {contacts}, opened on {seen}. Their phones are notified, but we can\'t confirm anyone has opened it yet.', { contacts: contacts(d.total), seen: d.seen })
+          : t('Delivered to Raksha for {contacts}. Their phones are notified, but we can\'t confirm anyone has opened it yet.', { contacts: contacts(d.total) })),
       tone: 'ok',
     };
   }
@@ -61,8 +68,8 @@ export default function EmergencyOverlay() {
   const dialog = (
     <ConfirmSafeDialog
       open={confirmingSafe}
-      title="Are you safe?"
-      description="Your contacts will be told the alert has ended."
+      title={t('Are you safe?')}
+      description={t('Your contacts will be told the alert has ended.')}
       onSafe={() => { setConfirmingSafe(false); stopSOS(); }}
       onDuress={() => { setConfirmingSafe(false); enterDuress('alert'); }}
       onCancel={() => setConfirmingSafe(false)}
@@ -82,8 +89,8 @@ export default function EmergencyOverlay() {
           <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-warn" style={{ background: 'color-mix(in srgb, var(--warn) 15%, transparent)' }}>
             <MapPin className="w-[18px] h-[18px]" />
           </span>
-          <p className="flex-1 text-[15px] font-bold text-fg leading-snug">{orange ? 'Sharing your live location' : 'Contacts know you feel unsafe'}</p>
-          <button onClick={confirmStop} className="text-[15px] font-bold text-sos px-4 min-h-[44px] rounded-full hover:bg-sos/10">Stop</button>
+          <p className="flex-1 text-[15px] font-bold text-fg leading-snug">{orange ? t('Sharing your live location') : t('Contacts know you feel unsafe')}</p>
+          <button onClick={confirmStop} className="text-[15px] font-bold text-sos px-4 min-h-[44px] rounded-full hover:bg-sos/10">{t('Stop')}</button>
         </motion.div>
         {dialog}
       </div>
@@ -129,17 +136,17 @@ export default function EmergencyOverlay() {
             {alertDelivery.total > 0 && (
               // "Sent" = the server stored the alert for that contact; never more than it confirmed.
               <StatusBadge tone={status.tone === 'bad' ? 'sos' : status.tone === 'ok' ? 'safe' : 'warn'} live={status.tone === 'wait'}>
-                {alertDelivery.sent} of {alertDelivery.total} sent
+                {t('{sent} of {total} sent', { sent: alertDelivery.sent, total: alertDelivery.total })}
               </StatusBadge>
             )}
             {alertDelivery.failed > 0 && (
               <button onClick={retryAlertDelivery} className="inline-flex items-center gap-1.5 text-[14px] font-bold chip glass-interactive px-4 min-h-[40px] rounded-full">
-                <RotateCw className="w-4 h-4" /> Try again
+                <RotateCw className="w-4 h-4" /> {t('Try again')}
               </button>
             )}
           </div>
           {alertDelivery.seen > 0 && alertDelivery.seen < alertDelivery.total && (
-            <p className="mt-2.5 text-[13px] font-semibold text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> Opened on {alertDelivery.seen} phone{alertDelivery.seen === 1 ? '' : 's'}</p>
+            <p className="mt-2.5 text-[13px] font-semibold text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> {alertDelivery.seen === 1 ? t('Opened on 1 phone') : t('Opened on {count} phones', { count: alertDelivery.seen })}</p>
           )}
         </motion.div>
 
@@ -147,15 +154,15 @@ export default function EmergencyOverlay() {
           <div className="px-4 py-3.5 flex items-center gap-2.5 text-[14px] font-semibold">
             {location ? (
               approximate
-                ? <><AlertTriangle className="w-4 h-4 text-warn shrink-0" /><span>Approximate location only (±{Math.round(location.accuracy! / 100) / 10} km). Allow precise location for Raksha.</span></>
-                : <><CheckCircle2 className="w-4 h-4 text-safe shrink-0" /><span>{alertDelivery.sent > 0 ? 'Live location is being shared' : 'Location found'}</span></>
+                ? <><AlertTriangle className="w-4 h-4 text-warn shrink-0" /><span>{t('Approximate location only (±{km} km). Allow precise location for Raksha.', { km: Math.round(location.accuracy! / 100) / 10 })}</span></>
+                : <><CheckCircle2 className="w-4 h-4 text-safe shrink-0" /><span>{alertDelivery.sent > 0 ? t('Live location is being shared') : t('Location found')}</span></>
             ) : (
-              <><Loader2 className="w-4 h-4 animate-spin text-tertiary shrink-0" /><span className="text-secondary">{error || 'Finding your location…'}</span></>
+              <><Loader2 className="w-4 h-4 animate-spin text-tertiary shrink-0" /><span className="text-secondary">{error || t('Finding your location…')}</span></>
             )}
           </div>
           {location && (
             <iframe
-              title="Your live location"
+              title={t('Your live location')}
               className="w-full h-48 border-0 map-embed"
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
             />
@@ -164,22 +171,21 @@ export default function EmergencyOverlay() {
 
         <motion.div className="mt-6 space-y-3" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.gentle, delay: 0.1 }}>
           <a href="tel:112" className="glass-sos glass-interactive w-full min-h-[58px] rounded-[20px] font-extrabold text-[17px] tracking-[-0.01em] flex items-center justify-center gap-2.5">
-            <Phone className="w-5 h-5" /> Call 112
+            <Phone className="w-5 h-5" /> {t('Call 112')}
           </a>
           <button onClick={sendSms} className={`glass-interactive overflow-hidden w-full min-h-[56px] rounded-[20px] font-bold flex items-center justify-center gap-2 ${smsUrgent ? 'bg-ink text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_10px_24px_-14px_rgb(14_18_48/0.7)]' : 'chip'}`}>
-            <MessageSquare className="w-5 h-5" /> {smsUrgent ? 'Send SMS to contacts now' : 'Also send SMS to contacts'}
+            <MessageSquare className="w-5 h-5" /> {smsUrgent ? t('Send SMS to contacts now') : t('Also send SMS to contacts')}
           </button>
           <p className="t-caption text-tertiary text-center px-2">
             {backgroundSharing
-              ? 'Live location keeps updating with the screen locked or Raksha in the background. It stops if the phone is switched off, Raksha is force-stopped, or location permission is turned off.'
-              : 'Keep Raksha open on screen. If you lock the phone or switch apps, live location may pause.'}
+              ? t('Live location keeps updating with the screen locked or Raksha in the background. It stops if the phone is switched off, Raksha is force-stopped, or location permission is turned off.')
+              : t('Keep Raksha open on screen. If you lock the phone or switch apps, live location may pause.')}
           </p>
         </motion.div>
 
         <div className="flex-1" />
         <Button variant="safe" onClick={confirmStop} className="mt-10 min-h-[58px] text-[17px]">
-          I&apos;m safe now
-        </Button>
+          {t('I\'m safe now')}</Button>
       </div>
       {dialog}
     </div>

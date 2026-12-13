@@ -1,182 +1,50 @@
+import hi from './translations/hi.ts';
+import bn from './translations/bn.ts';
+import te from './translations/te.ts';
+import mr from './translations/mr.ts';
+import ta from './translations/ta.ts';
+import kn from './translations/kn.ts';
+
+/**
+ * Translations. Every phrase on screen is written in English and passed through t(), which looks
+ * it up in the chosen language and falls back to English when a phrase has no translation.
+ *
+ *   t('Send request')                       plain text
+ *   t('Request sent to {name}.', { name })  with values; the translation keeps {name}
+ *   tk('Home')                              marks a phrase defined outside a component (a list of
+ *                                            tabs, say); translate it with t(value) where it's shown
+ *
+ * Phrases with bold words or links use tRich() from lib/i18nRich.tsx. tests/unit/i18n.test.ts
+ * checks that every phrase in the code has a translation in every language.
+ *
+ * Not translated on purpose: the legal documents (English is the official version) and the alert
+ * messages sent to contacts (they may not read the sender's language).
+ */
 export type AppLanguage = 'en' | 'hi' | 'bn' | 'te' | 'mr' | 'ta' | 'kn';
 
-export const translations = {
-  en: {
-    appTitle: 'Raksha',
-    staySafe: 'Stay safe',
-    logout: 'Logout',
-    cautionAlert: 'Caution Alert',
-    logUneasyFeeling: 'Log Uneasy Feeling',
-    potentialThreat: 'Potential Threat',
-    silentGPS: 'Silent GPS Streaming',
-    sos: 'SOS',
-    immediateDanger: 'Immediate Danger',
-    police: 'Police',
-    womenHelpline: 'Women Helpline',
-    childHelpline: 'Child Helpline',
-    ambulance: 'Ambulance',
-    stopAllAlerts: 'STOP ALL ALERTS',
-    alertActive: 'Alert Active',
-    trustedNetworkReceiving: 'Your trusted network is continuously receiving your live location and threat signals.',
-    demoInfo: 'Demo Info',
-    demoText: 'Press I on keyboard to simulate an incoming alert from someone else!',
-    areYouOkay: 'Are you okay?',
-    autoSosIn: 'Auto SOS in',
-    seconds: 'seconds',
-    iAmOkay: 'I AM OKAY'
-  },
-  hi: {
-    appTitle: 'रक्षा',
-    staySafe: 'सुरक्षित रहें',
-    logout: 'लॉग आउट',
-    cautionAlert: 'चेतावनी अलर्ट',
-    logUneasyFeeling: 'असहज महसूस कर रहे हैं',
-    potentialThreat: 'संभावित खतरा',
-    silentGPS: 'मौन जीपीएस स्ट्रीमिंग',
-    sos: 'एसओएस (SOS)',
-    immediateDanger: 'तत्काल खतरा',
-    police: 'पुलिस',
-    womenHelpline: 'महिला हेल्पलाइन',
-    childHelpline: 'चाइल्ड हेल्पलाइन',
-    ambulance: 'एम्बुलेंस',
-    stopAllAlerts: 'सभी अलर्ट रोकें',
-    alertActive: 'अलर्ट सक्रिय',
-    trustedNetworkReceiving: 'आपका विश्वसनीय नेटवर्क लगातार आपकी लाइव लोकेशन और खतरे के संकेत प्राप्त कर रहा है।',
-    demoInfo: 'डेमो जानकारी',
-    demoText: 'किसी और से आने वाले अलर्ट का अनुकरण करने के लिए कीबोर्ड पर I दबाएं!',
-    areYouOkay: 'क्या आप ठीक हैं?',
-    autoSosIn: 'स्वत: SOS',
-    seconds: 'सेकंड में',
-    iAmOkay: 'मैं ठीक हूँ'
-  },
-  bn: {
-    appTitle: 'রক্ষা',
-    staySafe: 'নিরাপদে থাকুন',
-    logout: 'লগআউট',
-    cautionAlert: 'সতর্কতা অ্যালার্ট',
-    logUneasyFeeling: 'অস্বস্তিকর অনুভূতি লগ করুন',
-    potentialThreat: 'সম্ভাব্য বিপদ',
-    silentGPS: 'নীরব জিপিএস স্ট্রিমিং',
-    sos: 'এসওএস (SOS)',
-    immediateDanger: 'তাৎক্ষণিক বিপদ',
-    police: 'পুলিশ',
-    womenHelpline: 'মহিলা হেল্পলাইন',
-    childHelpline: 'চাইল্ড হেল্পলাইন',
-    ambulance: 'অ্যাম্বুলেন্স',
-    stopAllAlerts: 'সমস্ত অ্যালার্ট বন্ধ করুন',
-    alertActive: 'অ্যালার্ট সক্রিয়',
-    trustedNetworkReceiving: 'আপনার বিশ্বস্ত নেটওয়ার্ক ক্রমাগত আপনার লাইভ অবস্থান এবং হুমকির সংকেত গ্রহণ করছে।',
-    demoInfo: 'ডেমো তথ্য',
-    demoText: 'অন্য কারও কাছ থেকে আসা অ্যালার্ট অনুকরণ করতে কীবোর্ডে I চাপুন!',
-    areYouOkay: 'আপনি কি ঠিক আছেন?',
-    autoSosIn: 'স্বয়ংক্রিয় SOS',
-    seconds: 'সেকেন্ডের মধ্যে',
-    iAmOkay: 'আমি ঠিক আছি'
-  },
-  te: {
-    appTitle: 'రక్ష',
-    staySafe: 'సురక్షితంగా ఉండండి',
-    logout: 'లాగ్అవుట్',
-    cautionAlert: 'హెచ్చరిక అలర్ట్',
-    logUneasyFeeling: 'అసౌకర్య భావనను నమోదు చేయండి',
-    potentialThreat: 'సంభావ్య ముప్పు',
-    silentGPS: 'సైలెంట్ GPS స్ట్రీమింగ్',
-    sos: 'ఎస్ఓఎస్ (SOS)',
-    immediateDanger: 'తక్షణ ప్రమాదం',
-    police: 'పోలీసు',
-    womenHelpline: 'మహిళా హెల్ప్‌లైన్',
-    childHelpline: 'చైల్డ్ హెల్ప్‌లైన్',
-    ambulance: 'అంబులెన్స్',
-    stopAllAlerts: 'అన్ని అలర్ట్‌లను ఆపు',
-    alertActive: 'అలర్ట్ సక్రియం',
-    trustedNetworkReceiving: 'మీ విశ్వసనీయ నెట్‌వర్క్ మీ ప్రత్యక్ష స్థానం మరియు ముప్పు సంకేతాలను నిరంతరం స్వీకరిస్తోంది.',
-    demoInfo: 'డెమో సమాచారం',
-    demoText: 'వేరే వ్యక్తుల నుండి వచ్చే అలర్ట్‌ని అనుకరించడానికి కీబోర్డ్‌పై I నొక్కండి!',
-    areYouOkay: 'మీరు బాగున్నారా?',
-    autoSosIn: 'ఆటో SOS',
-    seconds: 'సెకన్లలో',
-    iAmOkay: 'నేను బాగున్నాను'
-  },
-  mr: {
-    appTitle: 'रक्षा',
-    staySafe: 'सुरक्षित राहा',
-    logout: 'लॉगआउट',
-    cautionAlert: 'सावधानता अलर्ट',
-    logUneasyFeeling: 'अस्वस्थ भावना नोंदवा',
-    potentialThreat: 'संभाव्य धोका',
-    silentGPS: 'सायलेंट जीपीएस स्ट्रीमिंग',
-    sos: 'एसओएस (SOS)',
-    immediateDanger: 'तात्काळ धोका',
-    police: 'पोलीस',
-    womenHelpline: 'महिला हेल्पलाइन',
-    childHelpline: 'चाइल्ड हेल्पलाइन',
-    ambulance: 'रुग्णवाहिका',
-    stopAllAlerts: 'सर्व अलर्ट थांबवा',
-    alertActive: 'अलर्ट सक्रिय',
-    trustedNetworkReceiving: 'तुमचे विश्वसनीय नेटवर्क तुमचे थेट स्थान आणि धोक्याचे संकेत सतत प्राप्त करत आहे.',
-    demoInfo: 'डेमो माहिती',
-    demoText: 'इतर कोणाकडून येणाऱ्या अलर्टचे अनुकरण करण्यासाठी कीबोर्डवर I दाबा!',
-    areYouOkay: 'तुम्ही ठीक आहात का?',
-    autoSosIn: 'ऑटो SOS',
-    seconds: 'सेकंदात',
-    iAmOkay: 'मी ठीक आहे'
-  },
-  ta: {
-    appTitle: 'ரக்‌ஷா',
-    staySafe: 'பாதுகாப்பாக இருங்கள்',
-    logout: 'வெளியேறு',
-    cautionAlert: 'எச்சரிக்கை அலர்ட்',
-    logUneasyFeeling: 'அசௌகரிய உணர்வை பதிவு செய்',
-    potentialThreat: 'சாத்தியமான அச்சுறுத்தல்',
-    silentGPS: 'அமைதியான GPS ஸ்ட்ரீமிங்',
-    sos: 'எஸ்.ஓ.எஸ் (SOS)',
-    immediateDanger: 'உடனடி ஆபத்து',
-    police: 'காவல்துறை',
-    womenHelpline: 'பெண்கள் உதவி மையம்',
-    childHelpline: 'குழந்தைகள் உதவி மையம்',
-    ambulance: 'ஆம்புலன்ஸ்',
-    stopAllAlerts: 'அனைத்து அலர்ட்களையும் நிறுத்து',
-    alertActive: 'அலர்ட் செயலில் உள்ளது',
-    trustedNetworkReceiving: 'உங்கள் நம்பகமான நெட்வொர்க் உங்கள் நேரடி இருப்பிடம் மற்றும் அச்சுறுத்தல் சிக்னல்களை தொடர்ந்து பெறுகிறது.',
-    demoInfo: 'டெமோ தகவல்',
-    demoText: 'மற்றொருவரிடமிருந்து வரும் அலர்ட்டை உருவகப்படுத்த விசைப்பலகையில் I-ஐ அழுத்தவும்!',
-    areYouOkay: 'நீங்கள் நலமா?',
-    autoSosIn: 'தானியங்கி SOS',
-    seconds: 'வினாடிகளில்',
-    iAmOkay: 'நான் நலமாக இருக்கிறேன்'
-  },
-  kn: {
-    appTitle: 'ರಕ್ಷಾ',
-    staySafe: 'ಸುರಕ್ಷಿತವಾಗಿರಿ',
-    logout: 'ಲಾಗ್ ಔಟ್',
-    cautionAlert: 'ಎಚ್ಚರಿಕೆ ಅಲರ್ಟ್',
-    logUneasyFeeling: 'ಅಸ್ವಸ್ಥತೆಯ ಭಾವನೆ',
-    potentialThreat: 'ಸಂಭಾವ್ಯ ಅಪಾಯ',
-    silentGPS: 'ಮೌನ ಜಿಪಿಎಸ್',
-    sos: 'ಎಸ್ಒಎಸ್ (SOS)',
-    immediateDanger: 'ತಕ್ಷಣದ ಅಪಾಯ',
-    police: 'ಪೊಲೀಸ್',
-    womenHelpline: 'ಮಹಿಳಾ ಸಹಾಯವಾಣಿ',
-    childHelpline: 'ಮಕ್ಕಳ ಸಹಾಯವಾಣಿ',
-    ambulance: 'ಆಂಬ್ಯುಲೆನ್ಸ್',
-    stopAllAlerts: 'ಎಲ್ಲಾ ಅಲರ್ಟ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ',
-    alertActive: 'ಅಲರ್ಟ್ ಸಕ್ರಿಯವಾಗಿದೆ',
-    trustedNetworkReceiving: 'ನಿಮ್ಮ ವಿಶ್ವಾಸಾರ್ಹ ನೆಟ್‌ವರ್ಕ್ ನಿಮ್ಮ ಲೈವ್ ಸ್ಥಳ ಮತ್ತು ಅಪಾಯದ ಸಂಕೇತಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತಿದೆ.',
-    demoInfo: 'ಡೆಮೊ ಮಾಹಿತಿ',
-    demoText: 'ಬೇರೆಯವರಿಂದ ಬರುವ ಅಲರ್ಟ್ ಅನ್ನು ಅನುಕರಿಸಲು ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ I ಒತ್ತಿರಿ!',
-    areYouOkay: 'ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ?',
-    autoSosIn: 'ಸ್ವಯಂ SOS',
-    seconds: 'ಸೆಕೆಂಡುಗಳಲ್ಲಿ',
-    iAmOkay: 'ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ'
-  }
-};
-
-export const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'hi', name: 'हिन्दी' },
-  { code: 'bn', name: 'বাংলা' },
-  { code: 'te', name: 'తెలుగు' },
-  { code: 'mr', name: 'मराठी' },
-  { code: 'ta', name: 'தமிழ்' },
-  { code: 'kn', name: 'ಕನ್ನಡ' }
+export const languages: { code: AppLanguage; name: string; english: string }[] = [
+  { code: 'en', name: 'English', english: 'English' },
+  { code: 'hi', name: 'हिन्दी', english: 'Hindi' },
+  { code: 'bn', name: 'বাংলা', english: 'Bengali' },
+  { code: 'te', name: 'తెలుగు', english: 'Telugu' },
+  { code: 'mr', name: 'मराठी', english: 'Marathi' },
+  { code: 'ta', name: 'தமிழ்', english: 'Tamil' },
+  { code: 'kn', name: 'ಕನ್ನಡ', english: 'Kannada' },
 ];
+
+export const DICTIONARIES: Record<Exclude<AppLanguage, 'en'>, Record<string, string>> = { hi, bn, te, mr, ta, kn };
+
+export const isLanguage = (x: unknown): x is AppLanguage => languages.some(l => l.code === x);
+
+let active: AppLanguage = 'en';
+/** Set by LangRoot before the app renders, and again whenever the language changes. */
+export function setActiveLanguage(lang: string) { active = isLanguage(lang) ? lang : 'en'; }
+export const activeLanguage = () => active;
+
+export function t(en: string, vars?: Record<string, string | number>): string {
+  const s = active === 'en' ? en : (DICTIONARIES[active][en] ?? en);
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;
+}
+
+/** Marks a phrase for translation without translating it yet (see above). */
+export const tk = <T extends string>(en: T): T => en;

@@ -458,4 +458,43 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - Moving roughly 700–900 phrases into the translation file and translating them into Hindi, Bengali, Telugu, Marathi, Tamil and Kannada.
   - Safety instructions and legal documents should be checked by native speakers.
   - Legal documents should probably stay in English as the binding version.
-- **Status:** waiting for a decision on how to do it.
+- **Status:** done in §13.
+
+## 13. The whole app in six Indian languages (13 December 2026)
+
+### 13.1 What changed
+- **Before:** choosing a language changed only the SOS button and a few lines on Home (about 25 phrases).
+- **Now:** every screen follows the chosen language: Hindi, Bengali, Telugu, Marathi, Tamil or Kannada. That covers the tab bar, every page, dialogs, error messages, the lock screen, incoming alerts and the SOS status.
+- **Phrases:** 557 phrases in the code now go through translation, each translated into all six languages (3,342 translations).
+- **How it works:**
+  - The English phrase is the key (`t('…')` in `lib/i18n.ts`). A missing translation falls back to English, never to a blank.
+  - Sentences with links or bold words use `tRich` (`lib/i18nRich.tsx`), so each language can put them in its own word order.
+  - Counts have separate phrases for one and for many.
+- **Language redraws everything:** the screens sit inside `LangRoot`, which redraws them when the language changes. The lock screen and incoming alerts sit outside it, so an alert on screen is never interrupted.
+- **Remembered:** the chosen language is now kept in durable storage, like the alert settings, so an update or restart keeps it (persist version 3).
+- **Three screens moved to the device:** About, Delete account and the Legal list now render on the phone, so they can follow the language. Their page titles are unchanged.
+
+### 13.2 Kept in English on purpose
+- **Legal documents and the consent statements at sign-up.** English is the binding version.
+- **Messages sent to contacts,** including the default SMS text and walk updates. The recipient may not read the sender's language. The SMS text can still be edited.
+- **Video titles and channel names.**
+
+### 13.3 Review needed before release
+- **Machine-assisted translations:** a native speaker should check each language, starting with the safety instructions and the SOS screens. Each translation file says this at the top.
+- **Hindi and Marathi wording:** both address the user in gender-neutral forms. Only the user's own buttons ("I'm safe") and the exit scripts use a woman's voice.
+
+### 13.4 Tests
+- **Translation check (new, `tests/unit/i18n.test.ts`):**
+  - Reads the code and finds every phrase passed to `t`, `tk` or `tRich`.
+  - Checks that each language has a non-empty translation for every phrase, with the same `{placeholders}` and tags, and no leftover phrases the code no longer uses.
+  - It failed before the translations were written ("557 phrases have no … translation") and passes now: 19 of 19.
+- **Language kept across updates:** a new unit test in `persist.test.ts`.
+- **End-to-end (new, `tests/e2e/language.spec.ts`, emulators):**
+  - Switches to Hindi and checks Home, all four tabs and Profile.
+  - Reloads to check the choice is remembered.
+  - Switches to Kannada, then back to English.
+  - Passes.
+- **Unit tests:** 67 of 67 pass.
+- **Full end-to-end suite (emulators):** 82 passed, 3 skipped. The skipped tests are the screenshot jobs, which run only when asked for.
+- **Build:** `npm run build`, `npx cap sync android`, Android unit tests, release bundle and debug APK all succeeded.
+- **Phone:** the debug APK is installed on the test phone. The new languages haven't been tried on the phone yet: choose one under Profile → Language.

@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Phone } from 'lucide-react';
@@ -28,7 +29,7 @@ export default function ConsentGate() {
     setSaving(true);
     setError('');
     try { await acceptConsent(consent); }
-    catch { setError('Could not save. Check your connection and try again.'); }
+    catch { setError(t('Could not save. Check your connection and try again.')); }
     finally { setSaving(false); }
   };
 
@@ -38,24 +39,24 @@ export default function ConsentGate() {
       <div className="min-h-full max-w-sm mx-auto px-6 py-10 flex flex-col justify-center gap-6">
         <RakshaLogo className="w-14 h-14 text-sos mx-auto" />
         <div className="text-center">
-          <h1 id="consent-title" className="text-[26px] font-bold tracking-[-0.02em]">Before you continue</h1>
-          <p className="text-secondary mt-2 text-[15px]">Our Terms of Service and Privacy Policy have been updated (version {LEGAL.termsVersion}). Please read them and confirm to continue. Your confirmation is recorded with the date.</p>
+          <h1 id="consent-title" className="text-[26px] font-bold tracking-[-0.02em]">{t('Before you continue')}</h1>
+          <p className="text-secondary mt-2 text-[15px]">{t('Our Terms of Service and Privacy Policy have been updated (version {version}). Please read them and confirm to continue. Your confirmation is recorded with the date.', { version: LEGAL.termsVersion })}</p>
         </div>
         <ul className="text-[15px] text-secondary space-y-2 list-disc pl-5 card rounded-[20px] py-4 pr-4 pl-9">
-          <li>Raksha is not an emergency service. In danger, call 112 first.</li>
-          <li>Alerts can&apos;t be guaranteed to arrive, for example if a contact&apos;s app is closed.</li>
-          <li>Raksha is for people aged {LEGAL.minAge} and over.</li>
+          <li>{t('Raksha is not an emergency service. In danger, call 112 first.')}</li>
+          <li>{t('Alerts can\'t be guaranteed to arrive, for example if a contact\'s app is closed.')}</li>
+          <li>{t('Raksha is for people aged {age} and over.', { age: LEGAL.minAge })}</li>
         </ul>
         <ConsentChecklist value={consent} onChange={setConsent} idPrefix="consent" />
         {error && <p role="alert" className="text-[14px] text-sos">{error}</p>}
         <button type="button" onClick={accept} disabled={!agreed || saving}
                 className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold disabled:opacity-40">
-          {saving ? 'Saving…' : 'Continue'}
+          {saving ? t('Saving…') : t('Continue')}
         </button>
         <a href="tel:112" className="w-full py-3.5 rounded-2xl bg-sos/10 text-sos font-semibold flex items-center justify-center gap-2">
-          <Phone className="w-4 h-4" /> Emergency? Call 112
+          <Phone className="w-4 h-4" /> {t('Emergency? Call 112')}
         </a>
-        <button type="button" onClick={logout} className="text-[14px] text-tertiary underline underline-offset-2">Log out instead</button>
+        <button type="button" onClick={logout} className="text-[14px] text-tertiary underline underline-offset-2">{t('Log out instead')}</button>
       </div>
     </div>
   );

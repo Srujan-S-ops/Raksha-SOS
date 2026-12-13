@@ -11,17 +11,17 @@ import { deliveryText } from '@/components/EmergencyOverlay';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card, GlassCard, SectionTitle, Button, IconTile, IconButton } from '@/components/ui';
 import { spring, appear, list, listItem } from '@/lib/motion';
-import { translations, AppLanguage } from '@/lib/i18n';
+import { t, tk } from '@/lib/i18n';
 
 const HELPLINES = [
-  { number: '100', key: 'police' as const },
-  { number: '1091', key: 'womenHelpline' as const },
-  { number: '108', key: 'ambulance' as const },
+  { number: '100', label: tk('Police') },
+  { number: '1091', label: tk('Women Helpline') },
+  { number: '108', label: tk('Ambulance') },
 ];
 
 export default function Home() {
   const {
-    triggerSOS, stopSOS, activeAlert, userName, language, contacts, contactRequests, authReady,
+    triggerSOS, stopSOS, activeAlert, userName, contacts, contactRequests, authReady,
     setDisguiseActive, enterDuress, alertDelivery,
   } = useAppStore();
   const [showCalculator, setShowCalculator] = useState(false);
@@ -29,8 +29,6 @@ export default function Home() {
   const accepted = contacts.filter(c => c.status === 'accepted').length;
   const firstName = (userName || '').split(' ')[0];
 
-  const langKey = (translations[language as AppLanguage] ? language : 'en') as AppLanguage;
-  const t = translations[langKey];
 
   const openCalculator = () => { setDisguiseActive(true); setShowCalculator(true); };
   const closeCalculator = () => { setDisguiseActive(false); setShowCalculator(false); };
@@ -56,16 +54,16 @@ export default function Home() {
           className="max-w-lg mx-auto px-5 pt-7 pb-2 flex items-center justify-between gap-3"
         >
           <div className="min-w-0">
-            <p className="text-secondary text-[15px] font-semibold">{t.staySafe}{firstName ? ',' : ''}</p>
-            <h1 className="t-title truncate">{firstName || 'Raksha'}</h1>
+            <p className="text-secondary text-[15px] font-semibold">{t('Stay safe')}{firstName ? ',' : ''}</p>
+            <h1 className="t-title truncate">{firstName || t('Raksha')}</h1>
           </div>
           <div className="flex items-center gap-2.5">
-            <IconButton label="Open calculator disguise" onClick={openCalculator} className="text-secondary">
+            <IconButton label={t('Open calculator disguise')} onClick={openCalculator} className="text-secondary">
               <Calculator className="w-[19px] h-[19px]" />
             </IconButton>
             <Link
               href="/profile"
-              aria-label="Profile"
+              aria-label={t('Profile')}
               className="relative w-11 h-11 rounded-full bg-ink text-on-ink flex items-center justify-center font-bold text-[16px] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_16px_-8px_rgb(14_18_48/0.6)]"
             >
               {(userName || 'U').trim().charAt(0).toUpperCase()}
@@ -88,13 +86,13 @@ export default function Home() {
                   <span className="absolute inset-0 rounded-full bg-safe opacity-60 animate-ping ambient-loop" />
                   <span className="relative w-2 h-2 rounded-full bg-safe" />
                 </span>
-                Protected · {accepted} contact{accepted > 1 ? 's' : ''} will be alerted
+                {accepted === 1 ? t('Protected · 1 contact will be alerted') : t('Protected · {count} contacts will be alerted', { count: accepted })}
               </motion.div>
             ) : (
               <motion.div key="unprotected" variants={appear} initial="hidden" animate="show" exit="exit">
                 <Link href="/contacts" className="glass-tinted glass-interactive flex items-center gap-3 rounded-[20px] px-4 py-3.5 text-warn" style={{ ['--tint' as string]: 'var(--warn)' }}>
                   <ShieldAlert className="w-5 h-5 shrink-0" />
-                  <span className="flex-1 text-[14px] font-bold leading-snug">No contact has accepted yet, so SOS won&apos;t reach anyone.</span>
+                  <span className="flex-1 text-[14px] font-bold leading-snug">{t('No contact has accepted yet, so SOS won\'t reach anyone.')}</span>
                   <ChevronRight className="w-4 h-4 shrink-0" />
                 </Link>
               </motion.div>
@@ -107,7 +105,7 @@ export default function Home() {
             <motion.div key="requests" variants={appear} initial="hidden" animate="show" exit="exit">
               <Link href="/contacts" className="glass-tinted glass-interactive flex items-center gap-3 rounded-[20px] px-4 py-3.5 text-info" style={{ ['--tint' as string]: 'var(--info)' }}>
                 <UserPlus className="w-5 h-5 shrink-0" />
-                <span className="flex-1 text-[14px] font-bold">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact</span>
+                <span className="flex-1 text-[14px] font-bold">{contactRequests.length === 1 ? t('1 person wants you as a trusted contact') : t('{count} people want you as a trusted contact', { count: contactRequests.length })}</span>
                 <ChevronRight className="w-4 h-4 shrink-0" />
               </Link>
             </motion.div>
@@ -130,20 +128,20 @@ export default function Home() {
                   </span>
                 </div>
                 <p className="t-headline">
-                  {activeAlert.level === 'red' ? 'SOS is active' : activeAlert.level === 'orange' ? 'Sharing your live location' : 'Contacts know you feel unsafe'}
+                  {activeAlert.level === 'red' ? t('SOS is active') : activeAlert.level === 'orange' ? t('Sharing your live location') : t('Contacts know you feel unsafe')}
                 </p>
                 <p role="status" className="text-[15px] text-secondary mt-1.5 mb-6 leading-snug">{deliveryText(alertDelivery).detail}</p>
-                <Button variant="safe" onClick={confirmStop}>I&apos;m safe now</Button>
+                <Button variant="safe" onClick={confirmStop}>{t('I\'m safe now')}</Button>
               </GlassCard>
             </motion.div>
           ) : (
             <motion.section key="idle" className="pt-1" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={spring.gentle}>
               <HoldSOSButton
-                label={t.sos}
+                label={t('SOS')}
                 onTrigger={() => triggerSOS('red')}
                 hint={accepted > 0
-                  ? `Alerts ${accepted} trusted contact${accepted > 1 ? 's' : ''} with your live location and records a short clip.`
-                  : 'Add a trusted contact so your SOS reaches someone.'}
+                  ? (accepted === 1 ? t('Alerts 1 trusted contact with your live location and records a short clip.') : t('Alerts {count} trusted contacts with your live location and records a short clip.', { count: accepted }))
+                  : t('Add a trusted contact so your SOS reaches someone.')}
               />
             </motion.section>
           )}
@@ -154,13 +152,13 @@ export default function Home() {
           <motion.div className="grid grid-cols-2 gap-3" variants={list} initial="hidden" animate="show">
             <motion.button variants={listItem} onClick={() => triggerSOS('orange')} className="card glass-interactive overflow-hidden text-left p-4 min-h-[124px] rounded-[24px] hover:bg-surface-2">
               <IconTile tone="info"><MapPin className="w-[18px] h-[18px]" /></IconTile>
-              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">Share location</p>
-              <p className="t-caption text-secondary mt-0.5">Contacts follow you live</p>
+              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">{t('Share location')}</p>
+              <p className="t-caption text-secondary mt-0.5">{t('Contacts follow you live')}</p>
             </motion.button>
             <motion.button variants={listItem} onClick={() => triggerSOS('yellow')} className="card glass-interactive overflow-hidden text-left p-4 min-h-[124px] rounded-[24px] hover:bg-surface-2">
               <IconTile tone="warn"><Eye className="w-[18px] h-[18px]" /></IconTile>
-              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">I feel unsafe</p>
-              <p className="t-caption text-secondary mt-0.5">Quietly let them know</p>
+              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">{t('I feel unsafe')}</p>
+              <p className="t-caption text-secondary mt-0.5">{t('Quietly let them know')}</p>
             </motion.button>
           </motion.div>
         )}
@@ -169,13 +167,13 @@ export default function Home() {
 
         {/* Emergency numbers */}
         <section>
-          <SectionTitle>Emergency numbers</SectionTitle>
+          <SectionTitle>{t('Emergency numbers')}</SectionTitle>
           <Card className="overflow-hidden">
             <a href="tel:112" className="flex items-center gap-4 px-4 py-4 hover:bg-fill active:bg-fill-strong data-[pressed]:bg-fill-strong">
               <span className="w-12 h-12 rounded-full glass-sos flex items-center justify-center"><Phone className="w-5 h-5" /></span>
               <span className="flex-1">
                 <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums leading-tight">112</span>
-                <span className="block t-caption text-secondary">All emergencies · Police, fire, ambulance</span>
+                <span className="block t-caption text-secondary">{t('All emergencies · Police, fire, ambulance')}</span>
               </span>
               <ChevronRight className="w-4 h-4 text-tertiary" strokeWidth={2.4} />
             </a>
@@ -183,7 +181,7 @@ export default function Home() {
               {HELPLINES.map(h => (
                 <a key={h.number} href={`tel:${h.number}`} className="py-3.5 min-h-[64px] hover:bg-fill active:bg-fill-strong data-[pressed]:bg-fill-strong text-center">
                   <span className="block text-[18px] font-bold tabular-nums tracking-[-0.01em]">{h.number}</span>
-                  <span className="block text-[12px] text-secondary mt-0.5 leading-tight px-1 font-medium">{t[h.key]}</span>
+                  <span className="block text-[12px] text-secondary mt-0.5 leading-tight px-1 font-medium">{t(h.label)}</span>
                 </a>
               ))}
             </div>
@@ -193,8 +191,8 @@ export default function Home() {
 
       <ConfirmSafeDialog
         open={confirmingSafe}
-        title="Are you safe?"
-        description="Your contacts will be told the alert has ended."
+        title={t('Are you safe?')}
+        description={t('Your contacts will be told the alert has ended.')}
         onSafe={() => { setConfirmingSafe(false); stopSOS(); }}
         onDuress={() => { setConfirmingSafe(false); enterDuress('alert'); }}
         onCancel={() => setConfirmingSafe(false)}

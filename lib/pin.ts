@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 /**
  * Safety PIN / duress PIN, stored only on this device as salted SHA-256 hashes.
  * The PIN never leaves the phone and is never stored in plain text.
@@ -34,7 +35,7 @@ export function loadPins(uid: string): PinHashes | null {
 
 export async function storePins(uid: string, pins: PinHashes | null) {
   // Never save under an empty account: the PIN would silently never be asked for.
-  if (!uid) throw new Error('Not signed in yet.');
+  if (!uid) throw new Error(t('Not signed in yet.'));
   await persistSet(key(uid), pins ? JSON.stringify(pins) : null);
   if (!pins) await persistSet(failsKey(uid), null);
 }

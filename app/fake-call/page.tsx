@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useState, useEffect } from 'react';
 import { useRingtone } from '@/hooks/useRingtone';
 import { Phone, PhoneOff, MicOff, Grid, Volume2, Plus, Video, User } from 'lucide-react';
@@ -50,7 +51,7 @@ export default function FakeCallPage() {
   if (status === 'ended') {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <p className="text-neutral-500 font-semibold text-xl">Call Ended</p>
+        <p className="text-neutral-500 font-semibold text-xl">{t('Call Ended')}</p>
       </div>
     );
   }
@@ -58,20 +59,18 @@ export default function FakeCallPage() {
   if (status === 'idle') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-        <Link href="/tools" className="absolute left-4 px-3 py-2 rounded-full chip text-[15px] font-medium" style={{ top: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 1rem)' }}>Close</Link>
+        <Link href="/tools" className="absolute left-4 px-3 py-2 rounded-full chip text-[15px] font-medium" style={{ top: 'calc(var(--safe-area-inset-top, env(safe-area-inset-top)) + 1rem)' }}>{t('Close')}</Link>
         <div className="w-20 h-20 bg-safe/12 rounded-full flex items-center justify-center mb-7">
           <Phone className="w-9 h-9 text-safe" />
         </div>
-        <h1 className="text-[30px] font-bold mb-3 tracking-[-0.025em]">Fake incoming call</h1>
+        <h1 className="text-[30px] font-bold mb-3 tracking-[-0.025em]">{t('Fake incoming call')}</h1>
         <p className="text-secondary mb-10 max-w-xs leading-relaxed">
-          Your phone will show an incoming call and ring, giving you a reason to step away.
-        </p>
+          {t('Your phone will show an incoming call and ring, giving you a reason to step away.')}</p>
         <button
           onClick={triggerCall}
           className="bg-safe-fill text-white font-semibold py-4 px-10 rounded-full text-[17px] w-full max-w-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
         >
-          Ring my phone
-        </button>
+          {t('Ring my phone')}</button>
       </div>
     );
   }
@@ -95,37 +94,37 @@ export default function FakeCallPage() {
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <MicOff className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/80">mute</span>
+              <span className="text-[13px] text-white/80">{t('mute')}</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Grid className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/80">keypad</span>
+              <span className="text-[13px] text-white/80">{t('keypad')}</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Volume2 className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/80">speaker</span>
+              <span className="text-[13px] text-white/80">{t('speaker')}</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <Plus className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/80">add call</span>
+              <span className="text-[13px] text-white/80">{t('add call')}</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white/40 transition">
                 <Video className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/40">FaceTime</span>
+              <span className="text-[13px] text-white/40">{t('FaceTime')}</span>
             </div>
             <div className="flex flex-col items-center gap-2 group cursor-pointer">
               <button className="w-[72px] h-[72px] rounded-full bg-white/15 flex items-center justify-center text-white active:bg-white active:text-black transition">
                 <User className="w-7 h-7" />
               </button>
-              <span className="text-[13px] text-white/80">contacts</span>
+              <span className="text-[13px] text-white/80">{t('contacts')}</span>
             </div>
           </div>
         </div>
@@ -143,7 +142,7 @@ export default function FakeCallPage() {
               >
                 <PhoneOff className="w-9 h-9 text-white" />
               </button>
-              <span className="text-white text-sm">Decline</span>
+              <span className="text-white text-sm">{t('Decline')}</span>
             </div>
             <div className="flex flex-col items-center gap-3">
               <button 
@@ -152,7 +151,7 @@ export default function FakeCallPage() {
               >
                 <Phone className="w-9 h-9 text-white animate-pulse" />
               </button>
-              <span className="text-white text-sm">Accept</span>
+              <span className="text-white text-sm">{t('Accept')}</span>
             </div>
           </>
         ) : (

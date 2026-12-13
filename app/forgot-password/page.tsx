@@ -1,5 +1,7 @@
 "use client";
 
+import { t } from '@/lib/i18n';
+import { tRich } from '@/lib/i18nRich';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -41,15 +43,15 @@ export default function ForgotPassword() {
 
   const failed = useCallback((err: unknown) => {
     const c = (err as { code?: string })?.code;
-    if (err instanceof NoAccountForNumber) setError('No Raksha account uses this number. Check it, or email yourself a reset link instead.');
-    else if (c === 'auth/instant-verification') setError('Your phone confirmed the number without an SMS, which Raksha can’t use. Tap "Resend code".');
+    if (err instanceof NoAccountForNumber) setError(t('No Raksha account uses this number. Check it, or email yourself a reset link instead.'));
+    else if (c === 'auth/instant-verification') setError(t('Your phone confirmed the number without an SMS, which Raksha can’t use. Tap "Resend code".'));
     else setError(friendlyAuthError(err));
   }, []);
 
   const checkCode = useCallback(async (value: string) => {
     if (!sms.current) return;
     setError('');
-    if (!/^\d{6}$/.test(value)) { setError('Enter the 6-digit code from the SMS.'); return; }
+    if (!/^\d{6}$/.test(value)) { setError(t('Enter the 6-digit code from the SMS.')); return; }
     setBusy(true);
     try {
       account.current = await sms.current.check(value);
@@ -67,7 +69,7 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
     const digits = indianMobile(phone);
-    if (!digits) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
+    if (!digits) { setError(t('Enter a valid 10-digit Indian mobile number.')); return; }
     setBusy(true);
     try {
       sms.current?.dispose();
@@ -105,7 +107,7 @@ export default function ForgotPassword() {
     setError('');
     const problem = passwordProblem(password);
     if (problem) { setError(problem); return; }
-    if (password !== repeat) { setError('The two passwords don’t match.'); return; }
+    if (password !== repeat) { setError(t('The two passwords don’t match.')); return; }
     if (!account.current) { setStep('phone'); return; }
     setBusy(true);
     try {
@@ -123,7 +125,7 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
     setInfo('');
-    if (!mail.trim()) { setError('Enter your email.'); return; }
+    if (!mail.trim()) { setError(t('Enter your email.')); return; }
     setBusy(true);
     try {
       await sendPasswordResetEmail(auth, mail.trim());
@@ -132,15 +134,15 @@ export default function ForgotPassword() {
     } finally {
       setBusy(false);
     }
-    setInfo('If an account exists for that email, a reset link is on its way. Open it, choose a new password, then sign in.');
+    setInfo(t('If an account exists for that email, a reset link is on its way. Open it, choose a new password, then sign in.'));
   };
 
   const Icon = step === 'password' ? KeyRound : step === 'email' ? Mail : Smartphone;
   const intro = {
-    phone: 'We’ll text a code to the mobile number on your account.',
-    code: `Enter the 6-digit code we sent to +91 ${indianMobile(phone) ?? ''}.`,
-    password: 'Choose a new password for your account.',
-    email: 'We’ll email you a link to choose a new password.',
+    phone: t('We’ll text a code to the mobile number on your account.'),
+    code: t('Enter the 6-digit code we sent to {number}.', { number: `+91 ${indianMobile(phone) ?? ''}` }),
+    password: t('Choose a new password for your account.'),
+    email: t('We’ll email you a link to choose a new password.'),
   }[step];
 
   return (
@@ -150,7 +152,7 @@ export default function ForgotPassword() {
           <span className="w-[72px] h-[72px] rounded-[22px] glass-elevated flex items-center justify-center mb-5">
             <Icon className="w-9 h-9 text-sos" aria-hidden />
           </span>
-          <h1 className="t-title">Reset your password</h1>
+          <h1 className="t-title">{t('Reset your password')}</h1>
           <p className="text-secondary font-medium mt-1.5">{intro}</p>
         </motion.div>
 
@@ -161,29 +163,29 @@ export default function ForgotPassword() {
           {step === 'phone' && (
             <form onSubmit={send} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="reset-phone" className="block text-[14px] font-semibold text-secondary">Mobile number</label>
+                <label htmlFor="reset-phone" className="block text-[14px] font-semibold text-secondary">{t('Mobile number')}</label>
                 <div className="flex items-center gap-2">
                   <span className="field rounded-2xl px-3.5 py-3.5 text-[16px] text-secondary">+91</span>
                   <input id="reset-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={16} required
                          placeholder="98765 43210" value={phone} onChange={e => setPhone(e.target.value)} className={inputCls} />
                 </div>
               </div>
-              <Button type="submit" variant="primary" loading={busy}>{busy ? 'Sending code…' : 'Send code by SMS'}</Button>
+              <Button type="submit" variant="primary" loading={busy}>{busy ? t('Sending code…') : t('Send code by SMS')}</Button>
             </form>
           )}
 
           {step === 'code' && (
             <form onSubmit={(e) => { e.preventDefault(); checkCode(code); }} className="space-y-4">
-              <label htmlFor="reset-code" className="sr-only">Code from SMS</label>
+              <label htmlFor="reset-code" className="sr-only">{t('Code from SMS')}</label>
               <input id="reset-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required
                      placeholder="••••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
                      className={`${inputCls} text-center text-[22px] tracking-[0.5em] placeholder:tracking-normal placeholder:text-[16px]`} />
-              <Button type="submit" variant="primary" loading={busy} disabled={code.length !== 6}>{busy ? 'Checking…' : 'Check code'}</Button>
+              <Button type="submit" variant="primary" loading={busy} disabled={code.length !== 6}>{busy ? t('Checking…') : t('Check code')}</Button>
               <div className="flex justify-between text-[14px] text-secondary">
                 <button type="button" onClick={() => { sms.current?.dispose(); sms.current = null; setStep('phone'); setError(''); }}
-                        className="underline underline-offset-2 min-h-[44px]">Change number</button>
+                        className="underline underline-offset-2 min-h-[44px]">{t('Change number')}</button>
                 <button type="button" onClick={resend} disabled={cooldown > 0 || busy} className="disabled:opacity-50 min-h-[44px]">
-                  {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                  {cooldown > 0 ? t('Resend code in {seconds}s', { seconds: cooldown }) : t('Resend code')}
                 </button>
               </div>
             </form>
@@ -192,28 +194,28 @@ export default function ForgotPassword() {
           {step === 'password' && (
             <form onSubmit={save} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="new-password" className="block text-[14px] font-semibold text-secondary">New password</label>
+                <label htmlFor="new-password" className="block text-[14px] font-semibold text-secondary">{t('New password')}</label>
                 <input id="new-password" type="password" autoComplete="new-password" required
                        value={password} onChange={e => setPassword(e.target.value)} className={inputCls} placeholder="••••••••" />
-                <p className="text-xs text-tertiary">At least 8 characters, with letters and numbers.</p>
+                <p className="text-xs text-tertiary">{t('At least 8 characters, with letters and numbers.')}</p>
               </div>
               <div className="space-y-2">
-                <label htmlFor="repeat-password" className="block text-[14px] font-semibold text-secondary">Type it again</label>
+                <label htmlFor="repeat-password" className="block text-[14px] font-semibold text-secondary">{t('Type it again')}</label>
                 <input id="repeat-password" type="password" autoComplete="new-password" required
                        value={repeat} onChange={e => setRepeat(e.target.value)} className={inputCls} placeholder="••••••••" />
               </div>
-              <Button type="submit" variant="primary" loading={busy}>{busy ? 'Saving…' : 'Save new password'}</Button>
+              <Button type="submit" variant="primary" loading={busy}>{busy ? t('Saving…') : t('Save new password')}</Button>
             </form>
           )}
 
           {step === 'email' && (
             <form onSubmit={emailLink} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="reset-email" className="block text-[14px] font-semibold text-secondary">Email</label>
+                <label htmlFor="reset-email" className="block text-[14px] font-semibold text-secondary">{t('Email')}</label>
                 <input id="reset-email" type="email" autoComplete="email" required
                        value={mail} onChange={e => setMail(e.target.value)} className={inputCls} placeholder="you@example.com" />
               </div>
-              <Button type="submit" variant="primary" loading={busy}>{busy ? 'Sending…' : 'Send reset link'}</Button>
+              <Button type="submit" variant="primary" loading={busy}>{busy ? t('Sending…') : t('Send reset link')}</Button>
             </form>
           )}
           {/* Invisible reCAPTCHA that Firebase uses to stop SMS abuse (website only). */}
@@ -223,15 +225,14 @@ export default function ForgotPassword() {
         <motion.div variants={listItem} className="text-center space-y-2 text-[15px] font-medium text-secondary">
           {(step === 'phone' || step === 'code') && (
             <button type="button" onClick={() => { sms.current?.dispose(); sms.current = null; setError(''); setStep('email'); }}
-                    className="underline underline-offset-2 min-h-[44px]">Email me a reset link instead</button>
+                    className="underline underline-offset-2 min-h-[44px]">{t('Email me a reset link instead')}</button>
           )}
           {step === 'email' && (
             <button type="button" onClick={() => { setError(''); setInfo(''); setStep('phone'); }}
-                    className="underline underline-offset-2 min-h-[44px]">Use an SMS code instead</button>
+                    className="underline underline-offset-2 min-h-[44px]">{t('Use an SMS code instead')}</button>
           )}
           <p>
-            Remembered it?{' '}
-            <Link href="/login" className="text-fg font-semibold underline underline-offset-2">Sign in</Link>
+            {tRich('Remembered it? <a>Sign in</a>', { a: c => <Link href="/login" className="text-fg font-semibold underline underline-offset-2">{c}</Link> })}
           </p>
         </motion.div>
       </motion.div>

@@ -1,3 +1,4 @@
+import { tk } from '@/lib/i18n';
 /** Helpers for the device permissions Raksha relies on during an emergency. */
 import { getCapabilities } from '@/lib/nativeEmergency';
 
@@ -36,9 +37,9 @@ export type AccessKey = 'geolocation' | 'camera' | 'microphone';
 
 /** Why Raksha needs each one: shown on the first-run request and on Profile → App access. */
 export const ACCESS_REASONS: { key: AccessKey; label: string; why: string }[] = [
-  { key: 'geolocation', label: 'Location', why: 'Shared with your accepted contacts during an alert or safe walk. During an SOS it keeps updating with the screen locked (a notification shows while it does), and stops when you end the alert.' },
-  { key: 'camera', label: 'Camera', why: 'Records a short evidence clip during a red SOS.' },
-  { key: 'microphone', label: 'Microphone', why: 'Records sound with the clip, and for voice alerts if you turn them on.' },
+  { key: 'geolocation', label: tk('Location'), why: tk('Shared with your accepted contacts during an alert or safe walk. During an SOS it keeps updating with the screen locked (a notification shows while it does), and stops when you end the alert.') },
+  { key: 'camera', label: tk('Camera'), why: tk('Records a short evidence clip during a red SOS.') },
+  { key: 'microphone', label: tk('Microphone'), why: tk('Records sound with the clip, and for voice alerts if you turn them on.') },
 ];
 
 /** The first-run access request is shown once per account on each phone. */

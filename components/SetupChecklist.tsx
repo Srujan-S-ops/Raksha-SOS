@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronRight } from 'lucide-react';
@@ -33,16 +34,16 @@ export default function SetupChecklist() {
 
   type Step = { done: boolean; label: string; href?: string; onClick?: () => void };
   const steps: Step[] = [
-    { done: hasContact, label: 'Add a trusted contact who accepts', href: '/contacts' },
-    { done: location !== false && (!caps || caps.fineLocation || caps.coarseLocation), label: 'Allow location access', href: '/settings/access' },
-    { done: camera !== false, label: 'Allow camera and microphone', href: '/settings/access' },
-    { done: verified, label: 'Verify your email', href: '/profile/edit' },
+    { done: hasContact, label: t('Add a trusted contact who accepts'), href: '/contacts' },
+    { done: location !== false && (!caps || caps.fineLocation || caps.coarseLocation), label: t('Allow location access'), href: '/settings/access' },
+    { done: camera !== false, label: t('Allow camera and microphone'), href: '/settings/access' },
+    { done: verified, label: t('Verify your email'), href: '/profile/edit' },
   ];
   if (caps) {
     steps.push(
-      { done: caps.notifications, label: 'Allow notifications (to hear your contacts\u2019 SOS)', href: '/settings/alerts' },
-      { done: caps.exactAlarms, label: 'Allow "Alarms & reminders" (on-time safe walk)', onClick: () => openExactAlarmSettings() },
-      { done: !caps.backgroundRestricted, label: 'Allow Raksha to run in the background', onClick: () => openAppSettings() },
+      { done: caps.notifications, label: t('Allow notifications (to hear your contacts’ SOS)'), href: '/settings/alerts' },
+      { done: caps.exactAlarms, label: t('Allow "Alarms & reminders" (on-time safe walk)'), onClick: () => openExactAlarmSettings() },
+      { done: !caps.backgroundRestricted, label: t('Allow Raksha to run in the background'), onClick: () => openAppSettings() },
     );
   }
   const doneCount = steps.filter(s => s.done).length;
@@ -52,8 +53,8 @@ export default function SetupChecklist() {
     <Card className="overflow-hidden">
       <div className="px-4 pt-4 pb-3">
         <div className="flex items-baseline justify-between">
-          <p className="font-semibold text-[16px]">Finish setting up</p>
-          <p className="text-[13px] text-tertiary tabular-nums">{doneCount} of {steps.length}</p>
+          <p className="font-semibold text-[16px]">{t('Finish setting up')}</p>
+          <p className="text-[13px] text-tertiary tabular-nums">{t('{done} of {total}', { done: doneCount, total: steps.length })}</p>
         </div>
         <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-hidden>
           {steps.map((s, i) => <span key={i} className={`h-1 rounded-full ${s.done ? 'bg-safe' : 'bg-fill-strong'}`} />)}

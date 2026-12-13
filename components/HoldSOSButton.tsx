@@ -1,4 +1,5 @@
 "use client";
+import { t } from '@/lib/i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { haptic } from '@/lib/haptics';
@@ -161,7 +162,7 @@ export default function HoldSOSButton({ onTrigger, label, hint }: { onTrigger: (
           <span className="relative flex flex-col items-center justify-center h-full text-white drop-shadow-[0_1px_2px_rgb(0_0_0/0.25)]">
             <span className="text-[50px] leading-none font-extrabold tracking-[0.02em]">{label}</span>
             <span className="text-[13px] font-semibold text-white/90 mt-2.5 tracking-[0.01em]">
-              {holding ? 'Keep holding…' : 'Hold for 2 seconds'}
+              {holding ? t('Keep holding…') : t('Hold for 2 seconds')}
             </span>
           </span>
         </button>
