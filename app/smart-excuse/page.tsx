@@ -51,7 +51,7 @@ export default function SmartExcusePage() {
   ];
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Exit scripts" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-3 space-y-6">
         <p className="text-secondary text-[15px] leading-relaxed px-1">

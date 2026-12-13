@@ -2,17 +2,19 @@
 import React, { useEffect, useState } from 'react';
 import { Calculator, Hand } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
-import { PageHeader, Card, SectionTitle, Toggle } from '@/components/ui';
+import { PageHeader, Card, SectionTitle, Toggle, Button } from '@/components/ui';
+import ShakeTest from '@/components/ShakeTest';
 import { hapticsEnabled, setHapticsEnabled, haptic } from '@/lib/haptics';
 
 export default function AlertTriggersPage() {
   const { settings, updateSettings } = useAppStore();
   const [haptics, setHaptics] = useState(true);
+  const [testingShake, setTestingShake] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved preference after mount
   useEffect(() => setHaptics(hapticsEnabled()), []);
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Alert triggers" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-6">
         <section>
@@ -48,6 +50,14 @@ export default function AlertTriggersPage() {
               checked={settings.shakeToAlert}
               onChange={(v) => updateSettings({ shakeToAlert: v })}
             />
+            {testingShake ? (
+              <ShakeTest onDone={() => setTestingShake(false)} />
+            ) : (
+              <div className="px-4 py-3">
+                <Button variant="secondary" onClick={() => setTestingShake(true)}>Test shake</Button>
+                <p className="t-caption text-tertiary mt-2">Works while Raksha is open on screen. Nothing is sent while testing.</p>
+              </div>
+            )}
             <Toggle
               label='Say "help" to alert'
               description="Listens for help / bachao while Raksha is open, then starts the same countdown. Uses the microphone and more battery."

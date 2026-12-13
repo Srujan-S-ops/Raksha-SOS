@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from 'react';
-import { createGravityFilter, createShakeDetector } from '@/lib/shake';
+import { createGravityFilter, createShakeDetector, motionOf, shakeTesting } from '@/lib/shake';
 import { useAppStore } from '@/lib/Store';
 
 type SpeechRecognitionLike = {
@@ -32,18 +32,9 @@ export const useSensors = () => {
     // Ignore the first moments after turning on (picking the phone up, opening the app).
     const readyAt = performance.now() + 1500;
     const handleMotion = (e: DeviceMotionEvent) => {
-      let x: number, y: number, z: number;
-      const a = e.acceleration;
-      if (a && a.x !== null && a.y !== null && a.z !== null) {
-        [x, y, z] = [a.x, a.y, a.z];
-      } else {
-        // Some phones only report readings that include gravity: take it out first.
-        const g = e.accelerationIncludingGravity;
-        if (!g || g.x === null || g.y === null || g.z === null) return;
-        [x, y, z] = removeGravity(g.x, g.y, g.z);
-      }
-      if (e.timeStamp < readyAt) return;
-      if (detect(e.timeStamp, x, y, z)) setShakeAlertActive(true);
+      const m = motionOf(e, removeGravity);
+      if (!m || e.timeStamp < readyAt || shakeTesting()) return;
+      if (detect(e.timeStamp, ...m)) setShakeAlertActive(true);
     };
     window.addEventListener('devicemotion', handleMotion);
     return () => window.removeEventListener('devicemotion', handleMotion);

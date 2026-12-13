@@ -182,7 +182,7 @@ export default function VerifyPage() {
   const emailStepActive = phoneVerified && !emailVerified;
 
   return (
-    <div className="min-h-screen pt-safe pb-12">
+    <div className="min-h-screen pt-safe pb-page">
       <div className="max-w-sm mx-auto px-5 pt-10 space-y-6">
         <div className="text-center">
           <RakshaLogo className="w-12 h-12 text-sos mx-auto mb-4" />

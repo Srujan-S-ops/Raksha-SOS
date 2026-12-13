@@ -14,11 +14,11 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8, §9 and §10 (the routes test gained a case) |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. After §10: `67 passed, 3 skipped (8.6m)`; this run included the new theme test, and the logo component changed from an earlier draft to the Kolam while it ran (no test checks the logo's shape; types and lint pass on the final file). Every other run had 0 failed |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8, §9 and §10 (the routes test gained a case); after §11: `tests 43 · pass 43 · fail 0` |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. After §10: `67 passed, 3 skipped (8.6m)`; this run included the new theme test, and the logo component changed from an earlier draft to the Kolam while it ran (no test checks the logo's shape; types and lint pass on the final file). After §11: `78 passed, 3 skipped (8.6m)`. Every other run had 0 failed |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9). After §10: 6,553,417 bytes, `jar verified`, SHA-256 `f635b958dff56aa9ab9977b541e13e2b080bc0de81989d75a96746440234c102` |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9). After §10: 6,553,417 bytes, `jar verified`, SHA-256 `f635b958dff56aa9ab9977b541e13e2b080bc0de81989d75a96746440234c102`. After §11: 6,555,251 bytes, `jar verified`, SHA-256 `a05d45254f90cf547321d7cf464fe07874ba0e6af6a9a978162d65554f5a3096` |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
@@ -356,7 +356,7 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
 - **Artwork:** `design/logo/final/`.
   - `raksha-mark.svg` is one path with real holes (even-odd fill), no strokes, no white fills. The skill's SVG audit scores it 100/100.
   - Black, red (`#D4283A`) and white versions; square, rounded and circle app icons; a favicon tile.
-  - `build_mark.py` draws the mark and writes the files below. `render_assets.cjs` renders the PNGs with `sharp`.
+  - `build_mark.py` draws the mark and writes the files below. `render_assets.mjs` renders the PNGs with `sharp`.
 - **Where it replaced the shield:**
   - In the app: `components/RakshaLogo.tsx`, one path in the current colour. Every screen that showed the shield (sign-in, sign-up, verify, app lock, consent, About) now shows the kolam without other changes.
   - Android launcher:
@@ -375,3 +375,44 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
 - **Cause:** `THEME_SCRIPT` lived in `lib/theme.ts`, a `"use client"` module. A plain string exported from a client module reaches a server component (`app/layout.tsx`) as a stub function, not the text. The page therefore held the stub's source in place of the script.
 - **Fix:** the script and its storage key moved to `lib/themeScript.ts`, which is not client-only. `lib/theme.ts` imports the key from there. A semicolon now ends the script, so joining it to the low-end-phone script can't run them together.
 - **Test:** `tests/e2e/theme-boot.spec.ts` blocks all of the app's JavaScript and checks that the saved theme (dark, then light) is still applied with no page errors. It failed before the fix (`Expected: "dark"`, `Received: "light"`) and passed after.
+
+## 11. Red delete button, page ends clear the tab bar, first-run access request, shake fixes (13 December 2026)
+
+### 11.1 Delete your account in red
+- **Edit profile:** "Delete my account" is now a solid red button with white text. Before, it was pale pink with red text. All `danger` buttons share the style: Remove PINs, the safe walk's Send SOS now, and the shake countdown's Send SOS now.
+- **About:** the "Delete your account" row has a red icon and label (`ListRow` gained `destructive`).
+
+### 11.2 The last item could sit under the tab bar
+- **Cause:** each page had a fixed bottom gap (`pb-16`, `pb-32` or `pb-36`) that ignored the phone's gesture or 3-button bar. The floating tab bar sits above that bar, so on a phone with a tall bar the end of a page ran underneath it.
+- **Fix:** one utility, `pb-page`, used by every page, clears the tab bar plus the phone's bar plus a margin. `/verify` uses it too.
+- **Test:** `tests/e2e/scroll.spec.ts` simulates a 48px phone bar and checks that the lowest item on four pages ends at least 12px above the tab bar once scrolled to the bottom.
+  - **Before the fix:** Edit profile 4px above the bar, Profile 4px, About 58px *under* it.
+  - **After:** all four pass.
+
+### 11.3 Asking for location, camera and microphone at the start
+- **New `components/AccessPrimer.tsx`:** once the account is verified (after sign-up, or after signing in on a new phone), a screen explains why Raksha needs location, camera and microphone. "Allow access" then shows Android's own prompts one after another.
+  - **"Not now":** respected. Access can still be given from Profile → App access and the Home checklist.
+  - **Shown once** per account on each phone, and never when everything is already allowed.
+  - **Never covers** sign-up, verification, legal or consent screens.
+  - **Notifications:** already requested at sign-in, as before.
+- **Shared text:** the reasons are shared with Profile → App access (`ACCESS_REASONS` in `lib/permissions.ts`).
+- **Test setup:** the end-to-end tests now start as someone who has already allowed camera and microphone, as well as location as before. The new `tests/e2e/permissions.spec.ts` withdraws them to test the screen. Four tests; the three that check the screen appears failed before the change.
+- **Not checked on the phone:** Android's prompts themselves. Your phone already has these allowed, so it won't show the screen. A new account on a fresh install would.
+
+### 11.4 Shake to alert
+- **What the phone showed:** the setting was off again (`shakeToAlert: false`), and Raksha was signed out. Shake listens only while signed in, with the setting on and Raksha open on screen.
+- **Bug fixed:** the alert settings (shake, voice) were saved only in the in-app browser's storage. Android can drop recent writes there when it closes the app, so a switch turned on shortly before could come back off. They are now saved to durable storage like the theme and PINs (`lib/persist.ts`, `lib/Store.tsx`).
+- **New "Test shake"** in Settings → Alerts:
+  - It shows the force of each swing against the force needed, counts swings, and says when a shake is recognised.
+  - Nothing is sent, and the real countdown is paused while it's open.
+  - It also says if the phone gives no motion readings at all.
+- **Sensitivity unchanged:** 20 m/s², 4 alternating swings in 1.5 s. The test screen shows the real numbers from your hand, so it can be tuned from real readings instead of guesses.
+- **Tests:**
+  - New `tests/e2e/shake.spec.ts`, driven by the same motion events a phone sends:
+    - a hard shake opens the countdown;
+    - with the setting off nothing happens;
+    - the test screen recognises a shake without starting a countdown, and the real listener works again once the test closes.
+    - The test-screen test failed before the change. The first two passed before it too: they confirm detection already worked whenever the setting was on.
+  - New unit test: the alert settings are kept in durable storage. It failed before the change.
+- **Not verified:** a real shake on the phone.
+- **Lint fix:** the logo render script from §10 used `require()`, which the project's lint forbids. It is now `render_assets.mjs` with imports, and its output is unchanged.

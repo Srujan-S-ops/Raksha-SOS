@@ -84,7 +84,7 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Edit profile" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-8">
 

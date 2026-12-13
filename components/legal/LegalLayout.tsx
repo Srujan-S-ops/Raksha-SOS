@@ -19,7 +19,7 @@ export function List({ children }: { children: React.ReactNode }) {
 /** Page frame shared by every legal document. */
 export function LegalPage({ title, version, children }: { title: string; version: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-page">
       <PageHeader title={title} back />
       <main className="stagger max-w-lg mx-auto px-4 pt-4 space-y-7">
         <p className="text-sm text-secondary">

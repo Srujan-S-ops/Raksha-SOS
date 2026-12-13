@@ -48,7 +48,7 @@ export default function Home() {
   const confirmStop = () => setConfirmingSafe(true);
 
   return (
-    <div className="min-h-screen pb-36">
+    <div className="min-h-screen pb-page">
       {/* Header */}
       <header className="pt-safe">
         <motion.div

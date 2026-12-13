@@ -33,7 +33,7 @@ function useScrolled(threshold = 8) {
 
 /** Standard screen wrapper: room for the floating tab bar. */
 export function Screen({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`min-h-screen pb-36 ${className}`}>{children}</div>;
+  return <div className={`min-h-screen pb-page ${className}`}>{children}</div>;
 }
 
 /**
@@ -134,15 +134,17 @@ export function IconTile({ children, tone = 'neutral', size = 'md' }: { children
 }
 
 /** Tappable list row with icon, label, optional description and chevron. */
-export function ListRow({ href, onClick, icon, tone = 'neutral', label, description, detail, detailTone = 'muted', external }: {
+export function ListRow({ href, onClick, icon, tone = 'neutral', label, description, detail, detailTone = 'muted', external, destructive }: {
   href?: string; onClick?: () => void; icon: React.ReactNode; tone?: Tone; label: string; description?: string;
   detail?: string; detailTone?: 'muted' | 'warn'; external?: boolean;
+  /** Red label, for an action that removes something for good (deleting the account). */
+  destructive?: boolean;
 }) {
   const inner = (
     <>
       <IconTile tone={tone}>{icon}</IconTile>
       <span className="flex-1 min-w-0">
-        <span className="block font-semibold text-[15px] tracking-[-0.005em]">{label}</span>
+        <span className={`block font-semibold text-[15px] tracking-[-0.005em] ${destructive ? 'text-sos' : ''}`}>{label}</span>
         {description && <span className="block t-caption text-secondary mt-0.5">{description}</span>}
       </span>
       {detail && <span className={`text-[15px] shrink-0 ${detailTone === 'warn' ? 'text-warn font-semibold' : 'text-tertiary'}`}>{detail}</span>}
@@ -171,7 +173,7 @@ export const buttonStyles: Record<ButtonVariant, string> = {
   secondary: 'glass-interactive chip',
   sos: 'glass-interactive glass-sos hover:brightness-110',
   safe: 'glass-interactive bg-safe-fill text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-6px_14px_rgb(0_0_0/0.12),0_12px_26px_-14px_var(--safe)] hover:brightness-110',
-  danger: 'glass-interactive bg-sos/10 text-sos shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sos)_18%,transparent)] hover:bg-sos/15',
+  danger: 'glass-interactive bg-sos-fill text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-6px_14px_rgb(0_0_0/0.12),0_12px_26px_-14px_var(--sos)] hover:brightness-110',
   plain: 'text-fg hover:bg-fill',
   glass: 'glass glass-interactive text-fg',
 };

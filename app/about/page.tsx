@@ -8,7 +8,7 @@ export const metadata = { title: 'About Raksha' };
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-page">
       <PageHeader title="About" back />
       <main className="stagger max-w-lg mx-auto px-4 pt-6 space-y-7">
         <section className="text-center">
@@ -38,7 +38,7 @@ export default function AboutPage() {
           <SectionTitle>Legal</SectionTitle>
           <ListGroup>
             <ListRow href="/legal" icon={<FileText className="w-5 h-5 text-secondary" />} label="Legal: terms, privacy and security" />
-            <ListRow href="/delete-account" icon={<Trash2 className="w-5 h-5 text-secondary" />} label="Delete your account" />
+            <ListRow href="/delete-account" tone="sos" icon={<Trash2 className="w-5 h-5" />} label="Delete your account" destructive />
           </ListGroup>
         </section>
 

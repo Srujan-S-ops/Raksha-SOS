@@ -2,8 +2,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 /**
- * Settings that must survive the app being killed: theme, Safety PIN hashes, app-lock choice and the
- * wrong-PIN counter. On Android they are written to disk at once by the RakshaSettings plugin
+ * Settings that must survive the app being killed: theme, alert settings (shake, voice), Safety PIN
+ * hashes, app-lock choice and the wrong-PIN counter. On Android they are written to disk at once by the RakshaSettings plugin
  * (the WebView's localStorage can lose recent writes when the phone kills the app). localStorage is
  * kept in step as a fast synchronous cache, so callers can still read values synchronously.
  * On the website localStorage is the only store.
@@ -17,7 +17,7 @@ const plugin = registerPlugin<SettingsPlugin>('RakshaSettings');
 const native = () => Capacitor.isNativePlatform();
 
 /** Keys that are kept in durable storage. */
-export const isDurableKey = (k: string) => k === 'raksha-theme' || /^(pins|pinFails|appLock|smsContacts|consentPending):[A-Za-z0-9]{1,64}$/.test(k);
+export const isDurableKey = (k: string) => k === 'raksha-theme' || k === 'settings' || /^(pins|pinFails|appLock|smsContacts|consentPending):[A-Za-z0-9]{1,64}$/.test(k);
 const MIGRATED = 'persist:migrated';
 export const PERSIST_EVENT = 'raksha-persist';
 

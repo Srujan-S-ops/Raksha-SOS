@@ -28,7 +28,7 @@ export default function DefenseVideosPage() {
   ];
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Self-defence videos" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-2 space-y-6">
 

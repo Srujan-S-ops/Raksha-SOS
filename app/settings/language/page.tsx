@@ -8,7 +8,7 @@ import { PageHeader, Card } from '@/components/ui';
 export default function LanguagePage() {
   const { language, setLanguage } = useAppStore();
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Language" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4">
         <Card className="divide-y divide-line overflow-hidden" >

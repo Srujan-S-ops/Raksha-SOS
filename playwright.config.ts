@@ -16,7 +16,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
     geolocation: { latitude: 12.9716, longitude: 77.5946 },
-    permissions: ['geolocation'],
+    // Like a person who has already allowed these; tests/e2e/permissions.spec.ts starts without them.
+    permissions: ['geolocation', 'camera', 'microphone'],
     launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
     trace: 'retain-on-failure',
   },

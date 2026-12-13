@@ -72,7 +72,7 @@ export default function PinSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Safety PIN" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-6">
         <Card className="p-4 space-y-3 text-sm text-secondary leading-relaxed">

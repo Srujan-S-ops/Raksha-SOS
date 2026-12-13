@@ -41,7 +41,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Profile" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-3 space-y-7">
 

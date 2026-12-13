@@ -290,17 +290,22 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const saved = localStorage.getItem('language');
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of device preferences
     if (saved) setLanguageState(saved);
+    // Alert settings live in durable storage on Android: read them once it has loaded.
+    let live = true;
+    persistReady().then(() => {
+      if (!live) return;
+      try { setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(persistGet('settings') || '{}') }); } catch { /* corrupt value: defaults */ }
+    });
     try {
-      const savedSettings = JSON.parse(localStorage.getItem('settings') || '{}');
-      setSettings({ ...DEFAULT_SETTINGS, ...savedSettings });
       const dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]');
       if (Array.isArray(dismissed)) setDismissedAlertIds(new Set(dismissed.filter(x => typeof x === 'string')));
     } catch { /* ignore corrupt value */ }
+    return () => { live = false; };
   }, []);
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings(prev => {
       const next = { ...prev, ...patch };
-      localStorage.setItem('settings', JSON.stringify(next));
+      persistSet('settings', JSON.stringify(next));
       return next;
     });
   }, []);

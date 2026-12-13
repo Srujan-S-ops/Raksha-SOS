@@ -1,6 +1,7 @@
-// Renders the Raksha (kolam) icon assets from design/logo/final with sharp. Run from the repo root: node design/logo/final/render_assets.cjs
-const sharp = require(require.resolve('sharp', { paths: [process.cwd()] }));
-const fs = require('fs'); const path = require('path');
+// Renders the Raksha (kolam) icon assets from design/logo/final with sharp. Run from the repo root: node design/logo/final/render_assets.mjs
+import sharp from 'sharp';
+import fs from 'node:fs';
+import path from 'node:path';
 const fin = 'design/logo/final', res = 'android/app/src/main/res';
 const svg = (n) => fs.readFileSync(path.join(fin, n));
 const dens = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };

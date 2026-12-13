@@ -10,7 +10,7 @@ export const metadata = { title: 'Delete your Raksha account' };
  */
 export default function DeleteAccountPage() {
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-page">
       <PageHeader title="Delete your account" back />
       <main className="stagger max-w-lg mx-auto px-4 pt-4 space-y-7 text-[15px] leading-relaxed">
         <p className="text-secondary">

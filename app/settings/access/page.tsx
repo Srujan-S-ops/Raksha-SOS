@@ -2,15 +2,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { MapPin, Camera, Mic, CheckCircle2, AlertCircle } from 'lucide-react';
 import { PageHeader, Card } from '@/components/ui';
-import { checkPermission, requestLocation, requestCameraAndMic, PermState } from '@/lib/permissions';
+import { checkPermission, requestLocation, requestCameraAndMic, ACCESS_REASONS, type AccessKey, type PermState } from '@/lib/permissions';
 
-type Item = { key: 'geolocation' | 'camera' | 'microphone'; label: string; why: string; icon: React.ReactNode };
+type Item = { key: AccessKey; label: string; why: string; icon: React.ReactNode };
 
-const ITEMS: Item[] = [
-  { key: 'geolocation', label: 'Location', why: 'Shared with your accepted contacts during an alert or safe walk. During an SOS it keeps updating with the screen locked (a notification shows while it does), and stops when you end the alert.', icon: <MapPin className="w-5 h-5 text-info" /> },
-  { key: 'camera', label: 'Camera', why: 'Records a short evidence clip during a red SOS.', icon: <Camera className="w-5 h-5" /> },
-  { key: 'microphone', label: 'Microphone', why: 'Records sound with the clip, and for voice alerts if you turn them on.', icon: <Mic className="w-5 h-5 text-warn" /> },
-];
+const ICONS: Record<AccessKey, React.ReactNode> = {
+  geolocation: <MapPin className="w-5 h-5 text-info" />,
+  camera: <Camera className="w-5 h-5" />,
+  microphone: <Mic className="w-5 h-5 text-warn" />,
+};
+const ITEMS: Item[] = ACCESS_REASONS.map(r => ({ ...r, icon: ICONS[r.key] }));
 
 export default function AccessPage() {
   const [states, setStates] = useState<Record<string, PermState>>({});
@@ -37,7 +38,7 @@ export default function AccessPage() {
   const anyDenied = Object.values(states).includes('denied');
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-page">
       <PageHeader title="App access" back />
       <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-4">
         <p className="text-sm text-secondary px-1">

@@ -7,6 +7,7 @@ import { useSafeWalkWatchdog } from '@/hooks/useSafeWalkWatchdog';
 import EmergencyOverlay from '@/components/EmergencyOverlay';
 import IncomingAlert from '@/components/IncomingAlert';
 import ShakeAlertOverlay from '@/components/ShakeAlertOverlay';
+import AccessPrimer from '@/components/AccessPrimer';
 import ConsentGate from '@/components/ConsentGate';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
@@ -49,6 +50,7 @@ export default function GlobalAlerts() {
   return (
     <>
       <ConsentGate />
+      <AccessPrimer />
       <EmergencyOverlay />
       <IncomingAlert />
       <ShakeAlertOverlay />

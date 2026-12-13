@@ -425,6 +425,14 @@ html[data-theme-switching] *::after {
 @utility pb-safe {
   padding-bottom: max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem);
 }
+/*
+ * Bottom of a scrolling page: clears the floating tab bar (54px tabs + 10px padding + 10px gap)
+ * and the phone's gesture or 3-button bar, with room to spare, so the last item can always be
+ * scrolled fully into view.
+ */
+@utility pb-page {
+  padding-bottom: calc(max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem) + 7.5rem);
+}
 @utility pt-safe {
   padding-top: var(--safe-area-inset-top, env(safe-area-inset-top));
 }

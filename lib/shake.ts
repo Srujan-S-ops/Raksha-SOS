@@ -6,7 +6,11 @@
  * opposite way to the one before, within `windowMs`. Putting the phone down, dropping it on a
  * bed, walking or a single jolt gives one or two peaks, not four alternating ones.
  */
-export type ShakeOptions = { threshold: number; peaks: number; windowMs: number; minGapMs: number; cooldownMs: number };
+export type ShakeOptions = {
+  threshold: number; peaks: number; windowMs: number; minGapMs: number; cooldownMs: number;
+  /** Called with the number of counted swings so far (for the "Test shake" screen). */
+  onPeak?: (count: number) => void;
+};
 export const SHAKE_DEFAULTS: ShakeOptions = { threshold: 20, peaks: 4, windowMs: 1500, minGapMs: 90, cooldownMs: 10_000 };
 
 export function createShakeDetector(opts: Partial<ShakeOptions> = {}) {
@@ -30,6 +34,7 @@ export function createShakeDetector(opts: Partial<ShakeOptions> = {}) {
     peaks = [...peaks.filter(p => t - p <= o.windowMs), t];
     lastSign = sign;
     lastAxis = axis;
+    o.onPeak?.(peaks.length);
     if (peaks.length >= o.peaks) {
       peaks = [];
       lastSign = 0;
@@ -49,3 +54,21 @@ export function createGravityFilter(alpha = 0.8) {
     return [x - g[0], y - g[1], z - g[2]];
   };
 }
+
+/**
+ * Movement with gravity taken out, from one devicemotion event, or null if the phone gives none.
+ * Pass the same gravity filter each time (it needs the earlier readings).
+ */
+export function motionOf(e: DeviceMotionEvent, removeGravity: ReturnType<typeof createGravityFilter>): [number, number, number] | null {
+  const a = e.acceleration;
+  if (a && a.x !== null && a.y !== null && a.z !== null) return [a.x, a.y, a.z];
+  // Some phones only report readings that include gravity: take it out first.
+  const g = e.accelerationIncludingGravity;
+  if (!g || g.x === null || g.y === null || g.z === null) return null;
+  return removeGravity(g.x, g.y, g.z);
+}
+
+/** While the "Test shake" screen is open, a shake must not start the real countdown. */
+let testing = false;
+export const setShakeTesting = (on: boolean) => { testing = on; };
+export const shakeTesting = () => testing;
