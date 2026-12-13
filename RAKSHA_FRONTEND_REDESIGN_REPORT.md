@@ -14,11 +14,11 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8 and §9 (the routes test gained a case) |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. Every other run had 0 failed |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8, §9 and §10 (the routes test gained a case) |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. After §10: `67 passed, 3 skipped (8.6m)`; this run included the new theme test, and the logo component changed from an earlier draft to the Kolam while it ran (no test checks the logo's shape; types and lint pass on the final file). Every other run had 0 failed |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9) |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9). After §10: 6,553,417 bytes, `jar verified`, SHA-256 `f635b958dff56aa9ab9977b541e13e2b080bc0de81989d75a96746440234c102` |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
@@ -348,3 +348,30 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - The email link is offered with the same answer for any email.
 - **`tests/unit/routes.test.ts`:** `/forgot-password` is open while signed out.
 - **Test fix, not a weakening:** `role="alert"` also matched Next.js's hidden route announcer, so the selector excludes it.
+
+## 10. New logo (Kolam); theme script fixed (13 December 2026)
+
+### 10.1 The logo
+- **Chosen: concept 8, Kolam.** It is one unbroken line drawn round four dots, like the kolam drawn at a doorstep to guard a home. It was picked from ten concepts drawn from scratch.
+- **Artwork:** `design/logo/final/`.
+  - `raksha-mark.svg` is one path with real holes (even-odd fill), no strokes, no white fills. The skill's SVG audit scores it 100/100.
+  - Black, red (`#D4283A`) and white versions; square, rounded and circle app icons; a favicon tile.
+  - `build_mark.py` draws the mark and writes the files below. `render_assets.cjs` renders the PNGs with `sharp`.
+- **Where it replaced the shield:**
+  - In the app: `components/RakshaLogo.tsx`, one path in the current colour. Every screen that showed the shield (sign-in, sign-up, verify, app lock, consent, About) now shows the kolam without other changes.
+  - Android launcher:
+    - The adaptive icon is a white kolam on red, with a themed (monochrome) layer for Android 13+.
+    - `drawable/ic_launcher_mark.xml` is a vector, so it is sharp at every density.
+    - The legacy and round PNGs are redrawn for every density.
+    - The old Capacitor foreground files are removed; nothing referenced them.
+  - Status-bar notification icon: `ic_stat_raksha.xml`, a white kolam.
+  - Splash screens (Android 11 and older), all 11 sizes: the round icon on the dark background. Android 12+ draws its splash from the launcher icon.
+  - Browser tab: `app/favicon.ico` at 16, 32 and 48 px.
+  - Play listing icon: `store/play-icon-512.png`. It is not uploaded; that is yours to do in Play Console.
+- **Not checked:** trademark clearance (a professional search is advised before launch), and how each phone maker's launcher crops the adaptive icon. The new icon on the phone's home screen was not looked at: the debug build was installed while the phone was in use, and the app was not opened.
+
+### 10.2 Theme script on start-up
+- **Bug:** the script that applies the saved theme before the first frame never ran. Every page logged `SyntaxError: Function statements require a function name`. The app corrected the theme a moment later, once its JavaScript loaded, so a dark-theme user could see a light flash on start-up.
+- **Cause:** `THEME_SCRIPT` lived in `lib/theme.ts`, a `"use client"` module. A plain string exported from a client module reaches a server component (`app/layout.tsx`) as a stub function, not the text. The page therefore held the stub's source in place of the script.
+- **Fix:** the script and its storage key moved to `lib/themeScript.ts`, which is not client-only. `lib/theme.ts` imports the key from there. A semicolon now ends the script, so joining it to the low-end-phone script can't run them together.
+- **Test:** `tests/e2e/theme-boot.spec.ts` blocks all of the app's JavaScript and checks that the saved theme (dark, then light) is still applied with no page errors. It failed before the fix (`Expected: "dark"`, `Received: "light"`) and passed after.

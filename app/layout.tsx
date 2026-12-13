@@ -3,7 +3,7 @@ import "@fontsource-variable/manrope";
 import "./globals.css";
 import 'leaflet/dist/leaflet.css';
 import { AppProvider } from "@/lib/Store";
-import { THEME_SCRIPT } from "@/lib/theme";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 import { FX_SCRIPT } from "@/lib/fxScript";
 import BottomNav from "@/components/BottomNav";
 import GlobalAlerts from "@/components/GlobalAlerts";

@@ -2,19 +2,13 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { PERSIST_EVENT, persistReady, persistSet } from '@/lib/persist';
+import { DARK_QUERY, THEME_KEY } from '@/lib/themeScript';
 
 /** What the person chose. "system" follows the phone's light/dark setting. */
 export type ThemePref = 'system' | 'light' | 'dark';
 export type Theme = 'light' | 'dark';
 
-const KEY = 'raksha-theme';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-/**
- * Runs in <head> before first paint, so the right theme shows with no flash.
- * Keep it in step with resolve() below.
- */
-export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("${KEY}")||"system";var d=p==="dark"||(p!=="light"&&matchMedia("${DARK_QUERY}").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()`;
+const KEY = THEME_KEY;
 
 const readPref = (): ThemePref => {
   try {
