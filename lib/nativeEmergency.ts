@@ -23,6 +23,8 @@ export type NativeSession = {
 export type NativeWalk = { uid: string; deadline: number; graceMs: number; destination: string; fired: boolean; contacts: string[] };
 export type Capabilities = {
   sdk: number; fineLocation: boolean; coarseLocation: boolean; notifications: boolean; exactAlarms: boolean;
+  /** Missing in app versions before camera and microphone were reported. */
+  camera?: boolean; microphone?: boolean;
   backgroundRestricted: boolean; batterySaver: boolean; ignoringBatteryOptimizations: boolean;
 };
 

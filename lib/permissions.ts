@@ -1,4 +1,5 @@
 /** Helpers for the device permissions Raksha relies on during an emergency. */
+import { getCapabilities } from '@/lib/nativeEmergency';
 
 export type PermState = 'granted' | 'denied' | 'prompt' | 'unknown';
 
@@ -44,3 +45,22 @@ export const ACCESS_REASONS: { key: AccessKey; label: string; why: string }[] = 
 const askedKey = (uid: string) => `accessAsked:${uid}`;
 export const accessAsked = (uid: string) => { try { return localStorage.getItem(askedKey(uid)) === '1'; } catch { return true; } };
 export const markAccessAsked = (uid: string) => { try { localStorage.setItem(askedKey(uid), '1'); } catch { /* private mode */ } };
+
+/**
+ * Which of location, camera and microphone Raksha doesn't have yet. In the Android app this asks
+ * Android itself: the in-app browser reports "prompt" even when Android has already granted them.
+ */
+export async function missingAccess(): Promise<AccessKey[]> {
+  const caps = await getCapabilities();
+  if (caps && caps.camera !== undefined && caps.microphone !== undefined) {
+    const have: Record<AccessKey, boolean> = {
+      geolocation: caps.fineLocation || caps.coarseLocation, camera: caps.camera, microphone: caps.microphone,
+    };
+    return ACCESS_REASONS.map(r => r.key).filter(k => !have[k]);
+  }
+  const states = await Promise.all(ACCESS_REASONS.map(async r => [r.key, await checkPermission(r.key)] as const));
+  return states.filter(([, st]) => st !== 'granted').map(([k]) => k);
+}
+
+/** Signing out forgets the answer, so the next sign-in asks again if anything is still missing. */
+export const forgetAccessAsked = (uid: string) => { try { localStorage.removeItem(askedKey(uid)); } catch { /* blocked */ } };

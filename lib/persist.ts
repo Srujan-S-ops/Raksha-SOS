@@ -21,6 +21,32 @@ export const isDurableKey = (k: string) => k === 'raksha-theme' || k === 'settin
 const MIGRATED = 'persist:migrated';
 export const PERSIST_EVENT = 'raksha-persist';
 
+/**
+ * Keys that became durable in a later version, by version. When an update adds a key here, its
+ * value is copied from localStorage once, instead of being treated as stale and removed.
+ */
+const ADDED: Record<number, string[]> = { 2: ['settings'] };
+const VERSION = 2;
+
+/**
+ * What to do on start-up, given durable storage (`values`) and the localStorage cache (`local`):
+ * values to copy into durable storage, cache keys to remove, and cache values to refresh.
+ * Durable storage wins, so a value removed there (e.g. a cleared PIN) can't come back from the cache.
+ */
+export function planSync(values: Record<string, string>, local: Record<string, string>) {
+  const copy: Record<string, string> = {};
+  const done = Number(values[MIGRATED] || 0);
+  const adopt = (k: string) => { if (isDurableKey(k) && local[k] !== undefined && values[k] === undefined) copy[k] = local[k]; };
+  if (!done) Object.keys(local).forEach(adopt);
+  else for (let v = done + 1; v <= VERSION; v++) (ADDED[v] ?? []).forEach(adopt);
+  if (done < VERSION) copy[MIGRATED] = String(VERSION);
+  const merged = { ...values, ...copy };
+  const remove = Object.keys(local).filter(k => isDurableKey(k) && merged[k] === undefined);
+  const cache: Record<string, string> = {};
+  for (const [k, v] of Object.entries(merged)) if (isDurableKey(k) && local[k] !== v) cache[k] = v;
+  return { copy, remove, cache };
+}
+
 let readyPromise: Promise<void> | null = null;
 
 /**
@@ -34,22 +60,12 @@ export function persistReady(): Promise<void> {
   readyPromise ??= (async () => {
     try {
       const { values } = await plugin.getAll();
-      if (!values[MIGRATED]) {
-        for (const k of Object.keys(localStorage)) {
-          const v = localStorage.getItem(k);
-          if (isDurableKey(k) && v !== null && values[k] === undefined) {
-            await plugin.set({ key: k, value: v });
-            values[k] = v;
-          }
-        }
-        await plugin.set({ key: MIGRATED, value: '1' });
-      }
-      for (const k of Object.keys(localStorage)) {
-        if (isDurableKey(k) && values[k] === undefined) localStorage.removeItem(k);
-      }
-      for (const [k, v] of Object.entries(values)) {
-        if (isDurableKey(k) && localStorage.getItem(k) !== v) localStorage.setItem(k, v);
-      }
+      const local: Record<string, string> = {};
+      for (const k of Object.keys(localStorage)) { const v = localStorage.getItem(k); if (v !== null) local[k] = v; }
+      const { copy, remove, cache } = planSync(values, local);
+      for (const [k, v] of Object.entries(copy)) { await plugin.set({ key: k, value: v }); values[k] = v; }
+      for (const k of remove) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(cache)) localStorage.setItem(k, v);
     } catch {
       /* plugin unavailable: fall back to localStorage only */
     }

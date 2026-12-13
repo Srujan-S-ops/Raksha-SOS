@@ -14,11 +14,11 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8, §9 and §10 (the routes test gained a case); after §11: `tests 43 · pass 43 · fail 0` |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. After §10: `67 passed, 3 skipped (8.6m)`; this run included the new theme test, and the logo component changed from an earlier draft to the Kolam while it ran (no test checks the logo's shape; types and lint pass on the final file). After §11: `78 passed, 3 skipped (8.6m)`. Every other run had 0 failed |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8, §9 and §10 (the routes test gained a case); after §11: `tests 43 · pass 43 · fail 0`; after §12: `tests 47 · pass 47 · fail 0` |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. After §10: `67 passed, 3 skipped (8.6m)`; this run included the new theme test, and the logo component changed from an earlier draft to the Kolam while it ran (no test checks the logo's shape; types and lint pass on the final file). After §11: `78 passed, 3 skipped (8.6m)`. After §12: `81 passed, 3 skipped (11.2m)`. Every other run had 0 failed |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9). After §10: 6,553,417 bytes, `jar verified`, SHA-256 `f635b958dff56aa9ab9977b541e13e2b080bc0de81989d75a96746440234c102`. After §11: 6,555,251 bytes, `jar verified`, SHA-256 `a05d45254f90cf547321d7cf464fe07874ba0e6af6a9a978162d65554f5a3096` |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9). After §10: 6,553,417 bytes, `jar verified`, SHA-256 `f635b958dff56aa9ab9977b541e13e2b080bc0de81989d75a96746440234c102`. After §11: 6,555,251 bytes, `jar verified`, SHA-256 `a05d45254f90cf547321d7cf464fe07874ba0e6af6a9a978162d65554f5a3096`. After §12: 6,555,903 bytes, `jar verified`, SHA-256 `51bb37d5fc36a98fca595aaed6225c400fb4fe8a2ef0f088fc9a4871c55be94a`; native unit tests 34 run, 0 failed |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
@@ -416,3 +416,46 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - New unit test: the alert settings are kept in durable storage. It failed before the change.
 - **Not verified:** a real shake on the phone.
 - **Lint fix:** the logo render script from §10 used `require()`, which the project's lint forbids. It is now `render_assets.mjs` with imports, and its output is unchanged.
+
+## 12. Hidden Safety ID, Android's real permission state, team order, settings kept across updates (13 December 2026)
+
+### 12.1 Safety ID hidden behind the phone's lock
+- **Contacts:** the Safety ID shows as dots. **View** asks for the fingerprint, face or screen lock (Android's own prompt, the same check used before sending a contact request). Only then are the ID and **Copy** shown.
+- **Hidden again** after a minute, or on leaving the screen.
+- **Fallback:** on a phone with no screen lock, or in a browser, the Safety PIN or the account password is asked instead, as for contact requests.
+- **On the test phone,** the fingerprint check reports `available: true, biometric: true`. Adding a contact already asks for it, after **Send request**.
+- **Tests:** `tests/e2e/safety-id.spec.ts` (new; failed before the change):
+  - the ID is hidden;
+  - Cancel and a wrong password keep it hidden;
+  - the right one shows it, and Copy puts it on the clipboard;
+  - it is hidden again on return.
+- **Test helpers:** they now reveal the ID through the same check. `openContacts` waits for the screen to load, as the old wait on the visible ID did.
+
+### 12.2 Permission prompts
+- **Why no Android dialog appeared on the test phone:** Android had already granted location, camera, microphone and notifications (`dumpsys package`). Android shows its Allow / Don't allow dialog only for permissions not yet granted. No app can show it for one that is.
+- **Bug fixed:**
+  - **Cause:** inside the app, the browser's permission check reports "prompt" for all three even when Android has granted them. So the access screen appeared, and its button then did nothing visible.
+  - **Fix:** the screen now asks Android directly, through `getCapabilities` (which now also reports camera and microphone).
+- **Asked at each sign-in:** signing out now forgets that the screen was shown. The next sign-in asks again if anything is still missing.
+- **New test:** "signing out and in again asks again if access is still missing" failed before the change.
+- **To see Android's dialogs on the test phone:** remove the permissions in Settings → Apps → Raksha → Permissions, then sign out and in. A fresh install also works.
+
+### 12.3 About: team in alphabetical order
+- **Order:** Ashi Pathak, Diya Shivakumar, Srujan S. The list is also sorted on screen.
+- **Test:** new; failed before the change.
+
+### 12.4 Settings kept across updates
+- **Bug, introduced in §11:** making the alert settings durable treated the existing saved value as stale and removed it on the first start after the update. On the test phone, `settings` was gone, so shake fell back to its default (on).
+- **Fix:** start-up sync is now a tested function, `planSync` in `lib/persist.ts`. It has a version number: a key that becomes durable in an update is copied once from the cache instead of removed. After that, durable storage still wins, so a cleared PIN can't come back.
+- **Tests:** four unit tests. They were written after the fix, so they don't show a before/after failure on the old logic.
+
+### 12.5 Language: not done
+- **Found:**
+  - Only about 25 phrases have translations (`lib/i18n.ts`), used on Home and the shake countdown.
+  - Every other screen is written directly in English, so changing the language can't change it.
+  - The Indian-script text uses the phone's own fonts, because the app's font has only Latin letters.
+- **What fixing it means:**
+  - Moving roughly 700–900 phrases into the translation file and translating them into Hindi, Bengali, Telugu, Marathi, Tamil and Kannada.
+  - Safety instructions and legal documents should be checked by native speakers.
+  - Legal documents should probably stay in English as the binding version.
+- **Status:** waiting for a decision on how to do it.

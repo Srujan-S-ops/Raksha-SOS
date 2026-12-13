@@ -246,6 +246,8 @@ public class EmergencyPlugin extends Plugin implements EmergencyService.Listener
         out.put("sdk", Build.VERSION.SDK_INT);
         out.put("fineLocation", ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED);
         out.put("coarseLocation", ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED);
+        out.put("camera", ContextCompat.checkSelfPermission(c, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED);
+        out.put("microphone", ContextCompat.checkSelfPermission(c, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
         out.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
         out.put("exactAlarms", SafeWalkScheduler.exactAllowed(c));
         boolean restricted = false;

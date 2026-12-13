@@ -1,9 +1,9 @@
 "use client";
 import { Screen, PageHeader, Content, Card, SectionTitle, Button, Notice, inputCls } from '@/components/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
 import { useConfirmIdentity } from '@/components/ConfirmIdentity';
-import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
+import { UserPlus, Trash2, Copy, Check, Clock, Fingerprint, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
 
 export default function ContactsPage() {
   const {
@@ -19,6 +19,21 @@ export default function ContactsPage() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const { confirm, sheet } = useConfirmIdentity();
+
+  // Shown only after the owner confirms it's them; hidden again on leaving the screen or after a minute.
+  const [idShown, setIdShown] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  useEffect(() => {
+    if (!idShown) return;
+    const t = setTimeout(() => setIdShown(false), 60_000);
+    return () => clearTimeout(t);
+  }, [idShown]);
+  const handleShowId = async () => {
+    setRevealing(true);
+    const ok = await confirm('Show your Safety ID, so you can copy it.');
+    setRevealing(false);
+    if (ok) setIdShown(true);
+  };
 
   const handleCopyId = async () => {
     try {
@@ -105,21 +120,39 @@ export default function ContactsPage() {
         </section>
       )}
 
-      {/* Share ID */}
-      <section>
+      {/* Share ID: hidden until the phone's owner confirms it's them */}
+      <section aria-label="Your Safety ID">
         <SectionTitle>Your Safety ID</SectionTitle>
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <code className="flex-1 min-w-0 font-mono text-[14px] break-all select-all">{userId || 'Loading…'}</code>
-            <button
-              onClick={handleCopyId}
-              className="shrink-0 chip px-3.5 py-2 rounded-full text-[14px] font-semibold flex items-center gap-1.5"
-            >
-              {copied ? <Check className="w-4 h-4 text-safe" /> : <Copy className="w-4 h-4" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+            {idShown ? (
+              <code className="flex-1 min-w-0 font-mono text-[14px] break-all select-all">{userId}</code>
+            ) : (
+              <span className="flex-1 min-w-0 font-mono text-[18px] tracking-[0.15em] text-tertiary select-none" aria-label="Hidden">••••••••••••</span>
+            )}
+            {idShown ? (
+              <button
+                onClick={handleCopyId}
+                className="shrink-0 chip px-3.5 py-2 rounded-full text-[14px] font-semibold flex items-center gap-1.5"
+              >
+                {copied ? <Check className="w-4 h-4 text-safe" /> : <Copy className="w-4 h-4" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            ) : (
+              <button
+                onClick={handleShowId}
+                disabled={!userId || revealing}
+                className="shrink-0 chip px-3.5 py-2 rounded-full text-[14px] font-semibold flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Fingerprint className="w-4 h-4" /> View
+              </button>
+            )}
           </div>
-          <p className="text-tertiary text-[13px] mt-3 leading-snug">Only share this with people you trust. Nobody can alert you unless you accept their request.</p>
+          <p className="text-tertiary text-[13px] mt-3 leading-snug">
+            {idShown
+              ? 'Only share this with people you trust. Nobody can alert you unless you accept their request.'
+              : 'Hidden so nobody else holding your phone can copy it. View asks for your fingerprint, face or screen lock.'}
+          </p>
         </Card>
       </section>
 

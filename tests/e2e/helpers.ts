@@ -75,10 +75,20 @@ export async function signUp(browser: Browser, name: string) {
   return { ...acct, uid };
 }
 
-export async function safetyId(page: Page) {
+/** Opens Contacts and waits until the signed-in account has loaded. */
+export async function openContacts(page: Page) {
   await page.goto('/contacts');
-  const code = page.locator('code').first();
-  await expect(code).not.toHaveText(/Loading/);
+  await expect(page.getByRole('region', { name: 'Your Safety ID' }).getByRole('button', { name: /^(View|Copy)$/ })).toBeEnabled();
+}
+
+/** Reads this account's Safety ID: it is hidden until "View" and the identity check (password here). */
+export async function safetyId(page: Page) {
+  await openContacts(page);
+  const card = page.getByRole('region', { name: 'Your Safety ID' });
+  await card.getByRole('button', { name: 'View' }).click();
+  await confirmIdentity(page);
+  const code = card.locator('code');
+  await expect(code).toBeVisible();
   return (await code.textContent())!.trim();
 }
 
@@ -92,12 +102,12 @@ export async function confirmIdentity(page: Page, pin?: string) {
 
 /** `from` asks `to` to be a trusted contact (confirming it's them); `to` accepts. */
 export async function link(from: { page: Page; pin?: string }, to: { page: Page; uid: string }, nickname: string) {
-  await safetyId(from.page); // opens /contacts and waits until the sign-in has loaded
+  await openContacts(from.page);
   await from.page.locator('#friendId').fill(to.uid);
   await from.page.locator('#nickname').fill(nickname);
   await from.page.getByRole('button', { name: 'Send request' }).click();
   await confirmIdentity(from.page, from.pin);
-  await safetyId(to.page);
+  await openContacts(to.page);
   await to.page.getByRole('button', { name: 'Accept' }).click();
   await expect(from.page.getByText('Accepted, will receive alerts')).toBeVisible();
 }

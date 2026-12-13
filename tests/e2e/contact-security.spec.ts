@@ -14,7 +14,8 @@ import { signUp, setPins, unlock, adminGet, PASSWORD } from './helpers';
 
 async function startRequest(page: Page, toUid: string, nickname: string) {
   if (!page.url().endsWith('/contacts')) await page.goto('/contacts');
-  await expect(page.locator('code').first()).not.toHaveText(/Loading/);
+  // wait until the account has loaded (the hidden Safety ID's View button turns on)
+  await expect(page.getByRole('region', { name: 'Your Safety ID' }).getByRole('button', { name: /^(View|Copy)$/ })).toBeEnabled();
   await page.locator('#friendId').fill(toUid);
   await page.locator('#nickname').fill(nickname);
   await page.getByRole('button', { name: 'Send request' }).click();

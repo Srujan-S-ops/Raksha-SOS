@@ -8,6 +8,7 @@ import { consentIsCurrent, flushPendingConsent, hasPendingCurrentConsent, record
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { appLockEnabled, checkPin, loadPins, PinResult } from '@/lib/pin';
 import { persistClearUser, persistGet, persistReady, persistSet } from '@/lib/persist';
+import { forgetAccessAsked } from '@/lib/permissions';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { disablePush } from '@/lib/push';
@@ -1036,6 +1037,8 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     await disablePush(me);
     // Forget their contacts' numbers on this phone (PIN and app lock stay, for when they sign in again).
     await persistClearUser(me, k => k.startsWith('smsContacts:'));
+    // Ask for location, camera and microphone again at the next sign-in if any is still missing.
+    if (me) forgetAccessAsked(me);
     signOut(auth);
   }, [sendAppMessage]);
 

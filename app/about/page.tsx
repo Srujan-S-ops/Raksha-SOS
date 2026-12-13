@@ -21,10 +21,10 @@ export default function AboutPage() {
         </section>
 
         {LEGAL.team.length > 0 && (
-          <section>
+          <section aria-label="Made by">
             <SectionTitle>Made by</SectionTitle>
             <Card className="divide-y divide-line">
-              {LEGAL.team.map(m => (
+              {[...LEGAL.team].sort((a, b) => a.name.localeCompare(b.name)).map(m => (
                 <div key={m.name} className="px-4 py-3.5 flex items-baseline justify-between gap-3">
                   <span className="font-medium truncate">{m.name}</span>
                   {m.role && <span className="text-sm text-secondary shrink-0">{m.role}</span>}

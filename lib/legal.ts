@@ -24,9 +24,9 @@ export const LEGAL = {
   governingLaw: 'India',
   /** Shown on the About screen. Leave empty to hide the team section. */
   team: [
-    { name: 'Srujan S' },
     { name: 'Ashi Pathak' },
     { name: 'Diya Shivakumar' },
+    { name: 'Srujan S' },
   ] as ReadonlyArray<{ name: string; role?: string }>,
   version: '1.0',
 };

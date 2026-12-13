@@ -6,7 +6,7 @@ import { useAppStore } from '@/lib/Store';
 import { isOpenBeforeVerification } from '@/lib/routes';
 import { Button } from '@/components/ui';
 import {
-  ACCESS_REASONS, accessAsked, markAccessAsked, checkPermission, requestLocation, requestCameraAndMic, type AccessKey,
+  ACCESS_REASONS, accessAsked, markAccessAsked, missingAccess, requestLocation, requestCameraAndMic, type AccessKey,
 } from '@/lib/permissions';
 
 const ICONS: Record<AccessKey, React.ReactNode> = {
@@ -16,7 +16,7 @@ const ICONS: Record<AccessKey, React.ReactNode> = {
 };
 
 /**
- * Asked once, right after a new account is set up or someone signs in on a new phone: explains why
+ * Asked once per sign-in, right after a new account is set up or someone signs in: explains why
  * Raksha needs location, camera and microphone, then shows Android's own popups one after another.
  * Doing it now means no popup stands between the person and an alert later. "Not now" is respected;
  * access can still be given from Profile → App access or the Home checklist.
@@ -31,9 +31,9 @@ export default function AccessPrimer() {
   useEffect(() => {
     if (!ready || !userId || accessAsked(userId)) return;
     let live = true;
-    Promise.all(ACCESS_REASONS.map(r => checkPermission(r.key))).then(states => {
+    missingAccess().then(missing => {
       if (!live) return;
-      if (states.every(s => s === 'granted')) markAccessAsked(userId); // nothing to ask for
+      if (missing.length === 0) markAccessAsked(userId); // nothing to ask for
       else setShow(true);
     });
     return () => { live = false; };
