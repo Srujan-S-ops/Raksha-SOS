@@ -36,8 +36,19 @@ android {
             if (keystorePropsFile.exists()) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8: removes unused code and resources and obfuscates the rest. Capacitor and its plugins
+            // ship their own keep rules; app classes use no reflection (see proguard-rules.pro).
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // For testing only, never uploaded: the release build (R8 on) signed with the debug key and
+        // inspectable, so it installs over a debug build and each native plugin can be checked on a phone.
+        releaseCheck {
+            initWith release
+            signingConfig signingConfigs.debug
+            debuggable true
+            matchingFallbacks = ['release']
         }
     }
 }
