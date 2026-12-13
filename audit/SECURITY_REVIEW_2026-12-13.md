@@ -155,3 +155,15 @@ Not covered here: the physical-device checklist M1–M38 (including the new fing
 | Database and Storage rules tests | not re-run (no rules changed) |
 
 Not covered: the phone (no new build installed), and anything on the live project beyond the billing change above.
+
+### Full re-run from 3cd708f (13 Dec 2026, late evening, emulators only, nothing edited during the run)
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint | clean |
+| Unit / Cloud Functions / Database rules / Storage rules | 79/79, 27/27, 61/61, 7/7 |
+| End-to-end | 82 passed, 3 skipped (screen tour and two screenshot jobs, opt-in) |
+| Web build, `cap sync`, debug APK, signed release bundle | ok; bundle `jarsigner`: verified; only the two public Firebase keys inside |
+| Secrets in tracked files, git history, web build, APK, bundle | only the two public Firebase keys |
+| Anonymous live reads (RTDB paths and rules, Storage list, Firestore) | all refused |
+| Website pages for Play (home, privacy policy, account deletion) | HTTP 200; security headers present |
