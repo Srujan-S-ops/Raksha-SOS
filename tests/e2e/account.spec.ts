@@ -105,6 +105,64 @@ test.describe('consent', () => {
     }
     await expect(page.getByText(/Grievance Officer/).first()).toBeVisible();
   });
+
+  // The test above loads each page and checks it straight away, before Firebase has said whether
+  // anyone is signed in, so it can't see the sign-in redirect that follows. It passed while every
+  // /legal page was sending signed-out visitors to the sign-in screen.
+  test('the documents sign-up asks you to agree to stay open while signed out', async ({ page }) => {
+    // Every page the tab shows, in-app navigations included, so a redirect can't slip between checks.
+    const paths: string[] = [];
+    page.on('framenavigated', frame => { if (frame === page.mainFrame()) paths.push(new URL(frame.url()).pathname); });
+
+    // A private page still sends a signed-out visitor to sign in. Reaching /login also proves the
+    // sign-in check has run, so from here on it judges each page the moment it opens.
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
+    expect(paths).toContain('/login');
+    await page.getByRole('link', { name: 'Sign up', exact: true }).click();
+    await expect(page).toHaveURL(/\/signup$/);
+    paths.length = 0;
+
+    const consent = page.getByRole('group', { name: 'Your consent' });
+    for (const title of ['Terms of Service', 'Privacy Policy', 'Security & Data Protection']) {
+      await consent.getByRole('link', { name: title, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Back' }).click();
+      await expect(page).toHaveURL(/\/signup$/);
+    }
+    await page.getByRole('link', { name: 'Legal documents', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Legal', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: /^Security & Data Protection/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Security & Data Protection', exact: true })).toBeVisible();
+
+    expect(paths).not.toContain('/login');
+    expect(paths).toEqual(expect.arrayContaining(['/legal/terms', '/legal/privacy', '/legal/security', '/legal']));
+  });
+
+  test('reading a document from sign-up keeps what you typed, but never stores the password', async ({ page }) => {
+    await page.goto('/signup');
+    await page.locator('#name').fill('Meera');
+    await page.locator('#email').fill('meera@example.test');
+    await page.locator('#phone').fill('98765 43210');
+    await page.locator('#password').fill(PASSWORD);
+    await page.locator('#agree-adult').check();
+    await page.locator('#agree-terms').check();
+
+    await page.getByRole('group', { name: 'Your consent' }).getByRole('link', { name: 'Terms of Service', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service', exact: true })).toBeVisible();
+    const stored = await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }]));
+    expect(stored).not.toContain(PASSWORD);
+    await page.getByRole('button', { name: 'Back' }).click();
+
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.locator('#name')).toHaveValue('Meera');
+    await expect(page.locator('#email')).toHaveValue('meera@example.test');
+    await expect(page.locator('#phone')).toHaveValue('98765 43210');
+    await expect(page.locator('#agree-adult')).toBeChecked();
+    await expect(page.locator('#agree-terms')).toBeChecked();
+    await expect(page.locator('#agree-privacy')).not.toBeChecked();
+    await expect(page.locator('#password')).toHaveValue('');
+  });
 });
 
 test.describe('app lock', () => {

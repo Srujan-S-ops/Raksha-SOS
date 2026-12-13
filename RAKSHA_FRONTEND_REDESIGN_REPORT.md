@@ -14,16 +14,16 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0` |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. 0 failed in both runs |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0` |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. 0 failed in every run |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,654,936 bytes, `jar verified` (rebuilt after the phone fixes) |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,655,125 bytes, `jar verified` (rebuilt after the legal-pages fix) |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
 - **The e2e passes match the pre-redesign baseline.** 57 before; 58 now, because the new scroll regression test (§6) was added. No test was changed, weakened or removed. The other test-folder addition is the opt-in screenshot spec.
-- **AAB.** SHA-256 `76993a99d6f209d6e242c4fa5fd7d7a5258d85af6d3529105cfacce2d2cab54f`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the second commit records, including the phone fixes. `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
+- **AAB.** SHA-256 `db88d05b35ec0db418987751ebba91bd07db81a81fe4f4889af0d2aa8e28e579`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the third commit records, including the phone fixes and the legal-pages fix. `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
 - **Not run this round:** the rules, storage and functions suites. No rules, functions or database code changed.
 
 ## 2. Screenshots
@@ -211,9 +211,8 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - A `pointerdown` then `pointercancel` was dispatched on the Safe walk row (359 × 85 px), so no click fired. It measured 0.969 scale while pressed, 0.989 halfway through the spring-back, then back to normal, with the pressed state cleared.
   - Haptics on the device were not checked.
 
-### 6.4 Found, not fixed
-- **The legal pages can't be opened while signed out.** `lib/Store.tsx` lets signed-out users reach only `PUBLIC_PATHS`, an exact-match list without `/legal/*`. The test browser, signed out, was sent from `/legal/privacy` to the sign-in screen.
-- **Effect:** during sign-up, the "Terms of Service", "Privacy Policy", "Security & Data Protection" and "Legal documents" links lead to the sign-in screen, so people can't read what they are asked to agree to.
+### 6.4 Found, then fixed
+- **The legal pages couldn't be opened while signed out.** Fixed afterwards; see §7.
 
 ### 6.5 Files in this change
 - **Modified:**
@@ -225,3 +224,46 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - `components/ui.tsx`, `components/HoldSOSButton.tsx`, `components/BottomNav.tsx`, `components/SetupChecklist.tsx`, `app/page.tsx`, `app/profile/page.tsx`: opt-outs removed, press tint added;
   - 15 screen wrappers: `stagger` added.
 - **Added:** `tests/e2e/scroll.spec.ts`.
+
+## 7. Legal documents while signed out (13 December 2026)
+
+### 7.1 The bug
+- During sign-up, the "Terms of Service", "Privacy Policy" and "Security & Data Protection" links in the consent checklist, and "Legal documents" below the form, opened the sign-in screen instead of the document. People couldn't read what they were asked to agree to.
+- On the website, the links from `/privacy` and `/terms` to the other legal documents did the same for signed-out visitors. `/privacy` itself, the Play privacy-policy URL, was not affected.
+- By reading the code: a signed-in account that hasn't confirmed its email and phone was sent to `/verify` from the same pages. The unit test below covers this case; no end-to-end test does.
+
+### 7.2 Cause
+- The sign-in guard in `lib/Store.tsx` allowed signed-out visitors only an exact list of pages: `/login`, `/signup`, `/privacy`, `/terms`, `/delete-account` and `/about`.
+- The `/legal` section was added later, with the consent records, and never added to that list. The app lock and the consent screen already skip `/legal`; only the guard didn't.
+- **Why the tests missed it.** The existing test "the legal pages open without signing in" loads each page and checks its heading at once. The guard acts only after Firebase reports that no one is signed in, a moment later, so the test had already moved on. It passed the whole time.
+
+### 7.3 Fix
+- **Page rules in one place.** The new `lib/routes.ts` holds them, and the guard calls `isPublicPath()` and `isOpenBeforeVerification()`.
+  - `/legal` and every page under it now open for anyone.
+  - Matching is by whole path segment, so a look-alike such as `/legalese` stays private.
+  - Every other page is still behind sign-in.
+- **Sign-up keeps what was typed.** Reading a document means leaving the sign-up page, which used to empty the form.
+  - The page now keeps a draft of the name, email, mobile number and ticked confirmations in `sessionStorage` for the session.
+  - The draft is restored on return and deleted once the account is created.
+  - The password is never stored; it has to be typed again.
+
+### 7.4 Tests (each one failed before the fix)
+- **`tests/unit/routes.test.ts`** (4 tests): which pages are public and which are open before verification, including `/legal/`, `/legalese` and `/login/x`.
+  - Before the fix it failed on `/legal` (`actual: false, expected: true`).
+- **`account.spec.ts` › "the documents sign-up asks you to agree to stay open while signed out":**
+  - It first proves the guard is active (`/` goes to `/login`).
+  - Then it opens each consent link and the legal index by tapping, recording every page the tab shows, and fails if `/login` ever appears.
+  - Before the fix, the page after tapping "Terms of Service" was the sign-in screen.
+- **`account.spec.ts` › "reading a document from sign-up keeps what you typed, but never stores the password":**
+  - It fills the form, opens the Terms, and checks that neither `sessionStorage` nor `localStorage` contains the password.
+  - Then it goes back and checks the fields and ticks; the password field must be empty.
+  - Before the fix, `#name` was `""`.
+- The old test is unchanged. A comment above the new test explains its blind spot.
+- **Not checked on the phone:** it is signed in to your real account, and testing this would mean signing out.
+
+### 7.5 Files
+- **Added:** `lib/routes.ts`, `tests/unit/routes.test.ts`.
+- **Modified:**
+  - `lib/Store.tsx`: the guard uses the new rules;
+  - `app/signup/page.tsx`: the draft;
+  - `tests/e2e/account.spec.ts`: two tests.

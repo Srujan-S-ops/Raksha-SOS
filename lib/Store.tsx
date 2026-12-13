@@ -11,6 +11,7 @@ import { persistClearUser, persistGet, persistReady, persistSet } from '@/lib/pe
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { disablePush } from '@/lib/push';
+import { isPublicPath, isOpenBeforeVerification } from '@/lib/routes';
 import {
   startNativeSession, stopNativeSession, updateNativeContacts, haltNative, getNativeState,
   onNativeLocation, onNativeState, nativeAvailable,
@@ -165,10 +166,6 @@ interface AppContextType {
 export type SosOptions = { silent?: boolean; hidden?: boolean; evidenceMs?: number; alertId?: string };
 
 const AppContext = createContext<AppContextType | null>(null);
-
-const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account', '/about'];
-/** Pages an unverified account may still open. */
-const VERIFY_PATHS = ['/verify', ...PUBLIC_PATHS];
 
 /** Alerts older than this are treated as over (e.g. the sender's phone died before they could stop it). */
 export const ALERT_TTL_MS = 12 * 60 * 60 * 1000;
@@ -326,9 +323,9 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   // --- Route guard. ---
   useEffect(() => {
     if (!authReady) return;
-    if (!userId && !PUBLIC_PATHS.includes(pathname)) {
+    if (!userId && !isPublicPath(pathname)) {
       router.replace('/login');
-    } else if (needsVerification && !VERIFY_PATHS.includes(pathname)) {
+    } else if (needsVerification && !isOpenBeforeVerification(pathname)) {
       router.replace('/verify');
     }
   }, [authReady, userId, needsVerification, pathname, router]);

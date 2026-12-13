@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { ref, set } from 'firebase/database';
@@ -12,7 +12,26 @@ import { Button, Notice, inputCls } from '@/components/ui';
 import { list, listItem } from '@/lib/motion';
 import Link from 'next/link';
 import ConsentChecklist from '@/components/ConsentChecklist';
-import { NO_CONSENT, allGiven, recordConsent, type ConsentChoices } from '@/lib/consent';
+import { CONSENT_ORDER, NO_CONSENT, allGiven, recordConsent, type ConsentChoices } from '@/lib/consent';
+
+/**
+ * What's typed here, kept for this session so that reading a legal document and coming back
+ * doesn't empty the form. Never the password: that is typed again.
+ */
+const DRAFT_KEY = 'signupDraft';
+type Draft = { name: string; email: string; phone: string; consent: ConsentChoices };
+
+function readDraft(): Draft | null {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+    if (!d || typeof d.name !== 'string' || typeof d.email !== 'string' || typeof d.phone !== 'string') return null;
+    const consent = { ...NO_CONSENT };
+    for (const key of CONSENT_ORDER) consent[key] = d.consent?.[key] === true;
+    return { name: d.name, email: d.email, phone: d.phone, consent };
+  } catch {
+    return null; // storage blocked or unreadable: start with an empty form
+  }
+}
 
 export default function SignUp() {
   const [name, setName] = useState('');
@@ -24,6 +43,26 @@ export default function SignUp() {
   const [consent, setConsent] = useState<ConsentChoices>(NO_CONSENT);
   const agreed = allGiven(consent);
   const router = useRouter();
+
+  // Restore the draft once the page has mounted (the pre-rendered form starts empty), then keep it current.
+  const [draftRead, setDraftRead] = useState(false);
+  useEffect(() => {
+    const draft = readDraft();
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from this session's draft */
+    if (draft) {
+      setName(draft.name);
+      setEmail(draft.email);
+      setPhone(draft.phone);
+      setConsent(draft.consent);
+    }
+    setDraftRead(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => {
+    if (!draftRead) return;
+    const draft: Draft = { name, email, phone, consent };
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage blocked: the form just isn't kept */ }
+  }, [draftRead, name, email, phone, consent]);
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +103,10 @@ export default function SignUp() {
       await Promise.race([synced, new Promise(r => setTimeout(r, 8000))]);
       sendEmailVerification(user).catch(() => { /* can be resent from /verify */ });
       // The number is confirmed by SMS on the next screen.
-      try { sessionStorage.setItem(PENDING_PHONE_KEY, mobile); } catch { /* storage blocked: typed again there */ }
+      try {
+        sessionStorage.setItem(PENDING_PHONE_KEY, mobile);
+        sessionStorage.removeItem(DRAFT_KEY); // the account exists now
+      } catch { /* storage blocked: the number is typed again there */ }
       router.replace('/verify');
     } catch (err) {
       setError(friendlyAuthError(err));
