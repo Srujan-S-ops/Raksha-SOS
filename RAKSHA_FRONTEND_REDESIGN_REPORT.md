@@ -317,6 +317,8 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
 - The sign-in screen has a "Terms & privacy" link to `/legal`.
 
 ### 9.2 Forgot password
+> **Changed later on 13 December 2026 (S-05 in `audit/SECURITY_REVIEW_2026-12-13.md`):** the SMS route below was removed, because a code to the number alone let whoever took over the number (a SIM swap) take the account. `/forgot-password` now only emails Firebase's reset link, and `lib/passwordReset.ts` is gone. The rest of this section describes the earlier version.
+
 - "Forgot password?" on the sign-in screen opens `/forgot-password`.
 - **Chosen: an SMS code to the account's mobile number.** Every account's number is confirmed by SMS at sign-up, which links it to the account, so a code to that number proves the person holds it. Firebase can only email a reset *link*; a typed email code would need a new server and an email-sending service (a paid change, not made).
 - **Flow:** number → 6-digit code (Android can fill it in from the SMS) → new password twice → signed in and taken home.

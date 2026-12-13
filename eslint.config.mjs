@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     "android/**",
     "functions/**",
     "brag-output/**",
+    "brag-output-*/**",
     // Agent worktrees and audit output are not app code.
     ".claude/**",
     "audit/**",

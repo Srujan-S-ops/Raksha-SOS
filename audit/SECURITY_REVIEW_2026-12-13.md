@@ -77,7 +77,7 @@ Read in full, or diffed against the reviewed version, for everything that change
 | HTML injection | Only one inline script, a fixed constant (theme start-up). No `eval`, no HTML built from user data. React escapes all text. |
 | Links | `tel:` and `sms:` links use the user's own validated contact numbers. Maps embed only numbers. YouTube uses the no-cookie domain with fixed video IDs. |
 | Logging | No `console.log` of personal data in the app. Function logs carry outcome codes only. |
-| SMS password reset (new) | Checks the code on a separate in-memory connection. Refuses numbers without a password account and deletes the temporary account Firebase creates for an unknown number. Can't be used to find out who has an account without the SMS code. See S-05 for the design risk. |
+| Password reset | A link emailed to the account's address; only that link sets a new password. The page gives the same answer for any email, so it can't be used to find accounts. The SMS route was removed (S-05). |
 | Identity confirmation and fingerprint (new) | The native plugin only reports pass/fail. Android's BiometricPrompt does the check, bound to a hardware key. Falls back to the Safety PIN or the password. See S-04 (fixed). |
 | App lock and PIN | Salted hashes. Lockout after 5 wrong tries, increasing. The duress PIN works during lockout. Reset requires the account password online. |
 | Account deletion | Asks for the password again. Removes the user's data, evidence clips, links and requests in other people's records, and ends any live alert first. |
@@ -88,11 +88,11 @@ Read in full, or diffed against the reviewed version, for everything that change
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| S-01 | **Medium** (availability) | A ₹100 monthly **spend cap on Cloud Run** ("Raksha spend cap 100 INR"). Cloud Functions run on Cloud Run. If the cap is reached (growth, or someone spamming alerts), Google pauses the functions until the next month. SOS push notifications and the server safe-walk backstop would stop. The SOS itself and in-app delivery keep working. | **Your decision:** raise the cap well above expected use, or replace it with alerts only (the ₹100 project budget already alerts at 50/90/100%). |
+| S-01 | **Medium** (availability) | A ₹100 monthly **spend cap on Cloud Run** ("Raksha spend cap 100 INR"). Cloud Functions run on Cloud Run. If the cap is reached (growth, or someone spamming alerts), Google pauses the functions until the next month. SOS push notifications and the server safe-walk backstop would stop. The SOS itself and in-app delivery keep working. | **Fixed (13 Dec 2026, owner's decision):** the spend-cap budget was deleted. The ₹100 monthly project budget stays and still emails at 50/90/100%. |
 | S-02 | **Medium** (availability) | Billing is a **free trial ending 13 March 2027**. When it ends, Google stops the project's paid resources (functions, SMS beyond the free tier). | **Your decision:** upgrade to a paid billing account before launch. Billing identity verification is due 11 April 2027. |
 | S-03 | **Medium** | **App Check is not set up** (no app registered; nothing enforced). The rules still protect all data. But scripts using the public key can create accounts, request SMS codes (limited by India-only, 1,000/day and reCAPTCHA or Play Integrity), and use storage within the rules. | Open since the last audit (F-20). Needs your console access: register Play Integrity, add the client code, monitor, then enforce. |
 | S-04 | **Medium** (abuse) | **"Unlock with fingerprint or screen lock" was on by default.** It also accepted the phone's screen-lock PIN. Anyone who knows the phone's PIN (a partner or family member, a common risk for this app's users) could open Raksha and read alerts and contacts without the Safety PIN. | **Fixed (decided 13 Dec 2026).** Fingerprint or face only (Android strong biometrics; the phone's PIN, pattern or password is never accepted). Off until the owner switches it on, which asks for the Safety PIN. Switching it on ties a key in the phone's secure hardware to the fingerprints and faces enrolled at that moment; Android destroys the key when one is added, and Raksha then turns the option off and asks for the Safety PIN. Existing installs start with it off. Unit tests in `tests/unit/pin.test.ts` and `tests/unit/deviceAuth.test.ts`; the native prompt still needs a check on a physical phone. |
-| S-05 | **Low–Medium** | **Password reset by SMS alone.** Whoever controls the number (for example after a SIM swap) can take over the account, and the user isn't told. | **Your decision.** Options: also send an email when the password changes, or require the email link too. |
+| S-05 | **Low–Medium** | **Password reset by SMS alone.** Whoever controls the number (for example after a SIM swap) can take over the account, and the user isn't told. | **Fixed (13 Dec 2026, owner's decision):** the SMS reset was removed; a password can be reset only with the link emailed to the account. `tests/e2e/forgot-password.spec.ts` rewritten first and seen failing. See S-13 for what remains. |
 | S-06 | **Low** | An **evidence clip link** was shown if it started with `https://firebasestorage.googleapis.com/`. That host is shared by every Firebase project, so an accepted contact could point a clip at a bucket they own and learn the receiver's IP address when it played. | **Fixed in the app:** `isEvidenceUrl` (lib/sosLogic.ts) now accepts only Raksha's bucket, the sender's own folder and an alert file name. 4 new unit tests, written first and seen failing. Optional: the same check in the database rules (needs a deploy). |
 | S-07 | Low | `localhost` is an authorized sign-in domain. It's only needed for local development. | Your decision: remove it before the public release. |
 | S-08 | Low | An **empty, unused Firestore database** exists (asia-south1). It's locked (anonymous read refused). | Optional: delete it (destructive, needs your approval). |
@@ -100,6 +100,7 @@ Read in full, or diffed against the reviewed version, for everything that change
 | S-10 | Info | Release code isn't shrunk or obfuscated (`minifyEnabled false`). No secrets are in the code, so this is not a security gap. Enabling R8 would make the app smaller but needs testing. | Optional. |
 | S-11 | Info | The file provider (Capacitor's default) covers the whole external storage path. It isn't exported and no plugin uses it. | Optional: narrow it. |
 | S-12 | Info | Still open from the last audit and unchanged: lock-screen text of an alert notification (F-41), confirming contacts' SMS numbers (F-43), evidence clip retention. | As before. |
+| S-13 | **Low–Medium** | **The phone number is a sign-in method.** Each account's number is confirmed by SMS and linked to it, and Firebase lets that number sign in through its own API (not through Raksha's screens). Whoever controls the number (a SIM swap) could sign in that way, read what the account can read and change the password. Found while fixing S-05. | **Your decision, after launch:** closing it needs Identity Platform (an upgrade that can't be undone) with a sign-in blocking function, and a mail service for a "new sign-in" email. |
 
 ## Tests run for this review
 
@@ -137,3 +138,20 @@ All run from the same commit; emulator project `demo-raksha` for every test, not
 | Phone (iQOO I2127) | clean install of this build at 20:26; no manual tests run on it in this check |
 
 Not covered here: the physical-device checklist M1–M38 (including the new fingerprint prompt), authenticated attacks against the live project, and open findings S-01, S-02, S-03, S-05, S-07 to S-12 above.
+
+## S-01 and S-05 fixed (13 Dec 2026, late evening)
+
+- **S-01:** the "Raksha spend cap 100 INR" budget (a spend cap on Cloud Run) was deleted in the Billing console with the owner's approval. The ₹100 monthly project budget is unchanged and still emails at 50, 90 and 100%. Nothing else in billing was changed.
+- **S-05:** `/forgot-password` now only emails Firebase's reset link. The SMS code, the separate reset connection and `lib/passwordReset.ts` are removed, along with their 13 translated strings in each of the six languages. `tests/e2e/forgot-password.spec.ts` was rewritten first and all three tests failed against the old page (it opened on the SMS step).
+- **S-13 (new):** found while fixing S-05; see the findings table.
+
+| Check (emulator project `demo-raksha`) | Result |
+|---|---|
+| TypeScript, ESLint | clean |
+| Unit tests | 79/79 (the translation test caught one leftover string, which was then removed) |
+| Cloud Functions tests | 27/27 |
+| `forgot-password.spec.ts` | 3/3 |
+| Full end-to-end run | 81 passed, 3 skipped (opt-in tour and screenshot jobs), 1 failed: "the theme choice is kept after reopening" timed out at sign-up with the password box empty. Translation files were being edited during the run, and the dev server reloads changed code; on its own re-run `account.spec.ts` passed 14/14, that test included. |
+| Database and Storage rules tests | not re-run (no rules changed) |
+
+Not covered: the phone (no new build installed), and anything on the live project beyond the billing change above.
