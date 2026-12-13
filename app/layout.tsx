@@ -10,6 +10,7 @@ import GlobalAlerts from "@/components/GlobalAlerts";
 import ThemeSync from "@/components/ThemeSync";
 import AppLock from "@/components/AppLock";
 import LangRoot from "@/components/LangRoot";
+import AuthGate from "@/components/AuthGate";
 
 export const metadata: Metadata = {
   title: "Raksha – Personal Safety",
@@ -41,8 +42,11 @@ export default function RootLayout({
         <AppProvider>
           <ThemeSync>
             <LangRoot>
-              {children}
-              <BottomNav />
+              {/* Nothing of the app is drawn until the sign-in is known to allow it. */}
+              <AuthGate>
+                {children}
+                <BottomNav />
+              </AuthGate>
             </LangRoot>
             {/* Outside the language root: an alert or the lock screen must never be redrawn from
                 scratch. They read the store, so they still re-render in the new language. */}
