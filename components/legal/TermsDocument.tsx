@@ -48,7 +48,8 @@ export default function TermsDocument() {
           <li>your contacts&apos; phones being on, online and able to show notifications;</li>
           <li>third-party services such as Google Firebase, Google Play services and mobile networks.</li>
         </List>
-        <p>Raksha does not contact the police, ambulance or any authority for you. <b>Do not rely on Raksha as your only way to get help.</b></p>
+        <p>Raksha does not contact the police, ambulance or any authority for you. <b>Do not rely on Raksha as your only way to get help. In an emergency in India, call 112.</b></p>
+        <p>A red SOS records a short clip with your camera and microphone. Android may show a camera or microphone indicator while it records, including during a hidden SOS.</p>
       </Section>
 
       <Section id="contacts" title="4. Trusted contacts">
@@ -75,7 +76,8 @@ export default function TermsDocument() {
           <li>send false alerts, impersonate another person, or misuse emergency numbers;</li>
           <li>upload or send content that is unlawful, obscene, defamatory, invades privacy, infringes intellectual property, or harms children (see Rule 3(1)(b) of the IT Rules, 2021);</li>
           <li>create accounts automatically, abuse SMS verification, or get around rate limits;</li>
-          <li>probe, scan, reverse-engineer, overload or interfere with the Service, or access another person&apos;s data.</li>
+          <li>probe, scan, reverse-engineer, overload or interfere with the Service, or access another person&apos;s data;</li>
+          <li>use evidence clips for anything other than your safety and lawful purposes. A clip may capture other people; you are responsible for how you share it beyond your trusted contacts.</li>
         </List>
         <p>We may remove content, suspend or delete accounts, and report to authorities where required by law, if these rules are broken.</p>
       </Section>

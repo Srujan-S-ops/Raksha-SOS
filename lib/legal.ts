@@ -13,9 +13,9 @@ export const LEGAL = {
    * Bump when a document changes materially. Signed-in users who accepted an older version are asked to
    * accept again (ConsentGate), and each acceptance is recorded per user (users/{uid}/consent + consentLog).
    */
-  termsVersion: '2026-12-12-v2',
-  privacyVersion: '2026-12-12-v2',
-  lastUpdated: '12 December 2026',
+  termsVersion: '2026-12-14-v3',
+  privacyVersion: '2026-12-14-v3',
+  lastUpdated: '14 December 2026',
   /** Postal address for legal notices. Fill in before publishing; hidden while empty. */
   postalAddress: '',
   /** Grievance Officer (IT Rules 2011 / DPDP Act 2023). Defaults to the operator. */
