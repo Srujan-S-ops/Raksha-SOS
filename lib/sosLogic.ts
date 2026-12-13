@@ -116,3 +116,15 @@ export function safeWalkPhase(deadline: number, now: number): 'walking' | 'grace
   if (now - deadline > SAFE_WALK_STALE_MS) return 'stale';
   return 'fire';
 }
+
+/**
+ * An evidence clip may only be shown if it is in Raksha's own Storage bucket, in the sender's own
+ * folder, named like one of their alerts. The database rules only check the host, which every Firebase
+ * project shares, so without this a contact could point the clip at a bucket they own and learn the
+ * receiver's IP address when the video loads.
+ */
+export function isEvidenceUrl(url: unknown, bucket: string, ownerUid: string): url is string {
+  if (typeof url !== 'string' || !bucket || !isValidSafetyId(ownerUid)) return false;
+  const base = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/evidence%2F${ownerUid}%2F`;
+  return url.startsWith(base) && /^alert_[A-Za-z0-9]{20,64}_[0-9]{10,16}\.(webm|mp4)(\?|$)/.test(url.slice(base.length));
+}

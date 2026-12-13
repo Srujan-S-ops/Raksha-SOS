@@ -1,4 +1,6 @@
 "use client";
+import { isEvidenceUrl } from '@/lib/sosLogic';
+import { config } from '@/lib/firebase';
 import { t } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui';
 import React from 'react';
@@ -49,7 +51,7 @@ export default function MessagesPage() {
                 <p className="text-secondary leading-relaxed text-sm break-words">
                   {msg.text || t('Silent Action')}
                 </p>
-                {msg.evidenceUrl && msg.evidenceUrl.startsWith('https://firebasestorage.googleapis.com/') && (
+                {isEvidenceUrl(msg.evidenceUrl, config.storageBucket, msg.senderId) && (
                   <div className="mt-2 w-full rounded-xl overflow-hidden border border-sos/30">
                     <video src={msg.evidenceUrl} controls preload="metadata" className="w-full max-h-[200px] object-cover bg-surface-2" />
                   </div>

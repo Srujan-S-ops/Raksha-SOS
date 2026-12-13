@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isValidSafetyId, summarizeDelivery, shouldSendLocation, distanceMeters, isValidCoordinate,
-  locationAge, pinLockoutMs, PIN_FREE_ATTEMPTS, safeWalkPhase, SAFE_WALK_GRACE_MS, SAFE_WALK_STALE_MS,
+  locationAge, pinLockoutMs, isEvidenceUrl, PIN_FREE_ATTEMPTS, safeWalkPhase, SAFE_WALK_GRACE_MS, SAFE_WALK_STALE_MS,
   LOCATION_MIN_INTERVAL_MS, LOCATION_HEARTBEAT_MS,
 } from '../../lib/sosLogic.ts';
 
@@ -116,5 +116,26 @@ describe('safeWalkPhase', () => {
     assert.equal(safeWalkPhase(1000, 1000), 'grace');
     assert.equal(safeWalkPhase(1000, 1000 + SAFE_WALK_GRACE_MS), 'fire');
     assert.equal(safeWalkPhase(1000, 1000 + SAFE_WALK_STALE_MS + 1), 'stale');
+  });
+});
+
+describe('isEvidenceUrl', () => {
+  const bucket = 'safety-for-women-762c5.firebasestorage.app';
+  const owner = 'gaBrsSvGn4OC96Ooyzz3ekR2pStT';
+  const base = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/evidence%2F${owner}%2F`;
+  it('accepts a clip in the sender\'s own folder of Raksha\'s bucket', () => {
+    assert.equal(isEvidenceUrl(`${base}alert_${owner}_1797165678929.webm?alt=media&token=abc`, bucket, owner), true);
+  });
+  it('rejects a clip in another Firebase project\'s bucket', () => {
+    assert.equal(isEvidenceUrl(`https://firebasestorage.googleapis.com/v0/b/attacker.appspot.com/o/evidence%2F${owner}%2Fx.webm`, bucket, owner), false);
+  });
+  it('rejects a clip in someone else\'s folder', () => {
+    assert.equal(isEvidenceUrl(base.replace(owner, 'ofJji5yseXzUwAH0kLzDqCvIoOIQ') + 'x.webm', bucket, owner), false);
+  });
+  it('rejects look-alike hosts, other schemes and non-strings', () => {
+    for (const bad of [`https://firebasestorage.googleapis.com.evil.test/v0/b/${bucket}/o/evidence%2F${owner}%2Fx.webm`,
+      base.replace('https:', 'http:') + 'x.webm', `${base}..%2F..%2Fx.webm`, '', undefined, 42]) {
+      assert.equal(isEvidenceUrl(bad as string, bucket, owner), false, String(bad));
+    }
   });
 });

@@ -7,10 +7,10 @@ import { AlertTriangle, Navigation, Phone, Volume2, VolumeX, X, MapPin, Loader2 
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui';
 import { spring } from '@/lib/motion';
-import { locationAge } from '@/lib/sosLogic';
+import { isEvidenceUrl, locationAge } from '@/lib/sosLogic';
+import { config } from '@/lib/firebase';
 import type { AlertLocation } from '@/lib/Store';
 
-const isStorageUrl = (u?: string) => !!u && u.startsWith('https://firebasestorage.googleapis.com/');
 const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const atTime = (ts: number) => t('at {time}', { time: new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) });
 
@@ -128,7 +128,7 @@ export default function IncomingAlert() {
           </p>
         )}
 
-        {isStorageUrl(evidenceUrl) && (
+        {isEvidenceUrl(evidenceUrl, config.storageBucket, fromUser) && (
           <div className="mt-4 rounded-[24px] overflow-hidden card">
             <p className="t-label text-secondary px-4 pt-3 pb-2">{t('Evidence clip')}</p>
             <video src={evidenceUrl} controls playsInline className="w-full max-h-72 bg-black" />
