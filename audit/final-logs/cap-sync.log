@@ -1,0 +1,11 @@
+√ Copying web assets from out to android\app\src\main\assets\public in 124.68ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.07ms
+√ copy android in 161.36ms
+√ Updating Android plugins in 8.83ms
+[info] Found 4 Capacitor plugins for android:
+       @capacitor-firebase/authentication@8.7.0
+       @capacitor/app@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/push-notifications@8.1.3
+√ update android in 170.62ms
+[info] Sync finished in 0.385s

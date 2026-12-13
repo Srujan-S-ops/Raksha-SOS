@@ -1,0 +1,29 @@
+
+> safety-women@0.1.0 test:functions-db
+> firebase emulators:exec --only database --project demo-raksha "node --test functions/test-emulator/*.test.js"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: database
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-raksha", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  database:[22m[39m Database Emulator logging to [1mdatabase-debug.log[22m
+[36m[1mi [22m[39m Running script: [1mnode --test functions/test-emulator/*.test.js[22m
+▶ safe walk backstop on a real database
+  ✔ fires a missed check-in once, even behind more than a page of already-fired walks (631.8008ms)
+  ✔ a walk checked in (deleted) before the run is not fired (14.1264ms)
+✔ safe walk backstop on a real database (646.7094ms)
+▶ alert push on a real database
+  ✔ reads the link and tokens, applies the rate limit, and sends (186.8895ms)
+✔ alert push on a real database (187.1597ms)
+ℹ tests 3
+ℹ suites 2
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1075.3673
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  database:[22m[39m Stopping Database Emulator
+[33m[1m! [22m[39m Database Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

@@ -1,0 +1,17 @@
+unit exit=0
+rules exit=0
+storage exit=0
+functions exit=0
+functions-db exit=0
+tsc exit=0
+eslint exit=0
+audit-root exit=0
+audit-functions exit=0
+e2e exit=0
+web-build exit=0
+cap-sync exit=0
+android-test exit=0
+android-lint exit=0
+apk-debug exit=0
+aab-release exit=0
+apk-releasecheck exit=0

@@ -1,0 +1,183 @@
+
+> safety-women@0.1.0 test:unit
+> node --test "tests/unit/*.test.ts"
+
+(node:11600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/authErrors.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ indianMobile
+  ✔ normalises common formats (1.1992ms)
+  ✔ rejects invalid numbers (0.6774ms)
+✔ indianMobile (3.4508ms)
+▶ passwordProblem
+  ✔ requires 8+ chars with letters and digits (0.4063ms)
+✔ passwordProblem (0.5683ms)
+▶ friendlyAuthError does not leak account existence
+  ✔ maps wrong password and unknown user to the same text (0.2979ms)
+  ✔ never echoes raw error messages (0.163ms)
+✔ friendlyAuthError does not leak account existence (0.6389ms)
+(node:27792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/deviceAuth.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ proving it is the owner with a fingerprint or face
+  ✔ never asks the phone while the person has not switched it on (0.9006ms)
+  ✔ passes when the phone confirms an enrolled fingerprint or face (0.3768ms)
+  ✔ switches itself off when a fingerprint or face was added since it was turned on (0.3108ms)
+  ✔ falls back to the Safety PIN or password when the phone cannot check, or the person asks for it (0.2595ms)
+  ✔ stops when the person closes the prompt (0.2301ms)
+✔ proving it is the owner with a fingerprint or face (6.9129ms)
+(node:26764) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/i18n.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ translations
+  ✔ finds the phrases in the code (0.988ms)
+  ✔ hi: every phrase on screen has a translation (1.1074ms)
+  ✔ hi: translations keep every {value} and <tag> (2.0038ms)
+  ✔ hi: holds no phrases the code no longer uses (0.2803ms)
+  ✔ bn: every phrase on screen has a translation (0.1728ms)
+  ✔ bn: translations keep every {value} and <tag> (1.3878ms)
+  ✔ bn: holds no phrases the code no longer uses (0.2008ms)
+  ✔ te: every phrase on screen has a translation (0.1791ms)
+  ✔ te: translations keep every {value} and <tag> (1.7464ms)
+  ✔ te: holds no phrases the code no longer uses (0.3376ms)
+  ✔ mr: every phrase on screen has a translation (0.5015ms)
+  ✔ mr: translations keep every {value} and <tag> (2.0099ms)
+  ✔ mr: holds no phrases the code no longer uses (0.2206ms)
+  ✔ ta: every phrase on screen has a translation (0.2965ms)
+  ✔ ta: translations keep every {value} and <tag> (1.3189ms)
+  ✔ ta: holds no phrases the code no longer uses (0.1297ms)
+  ✔ kn: every phrase on screen has a translation (0.124ms)
+  ✔ kn: translations keep every {value} and <tag> (1.1857ms)
+  ✔ kn: holds no phrases the code no longer uses (0.1554ms)
+✔ translations (16.0663ms)
+(node:26392) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/persist.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ durable settings
+  ✔ keeps the alert settings (shake, voice) in durable storage (0.7308ms)
+  ✔ keeps the chosen language too (0.1772ms)
+  ✔ still keeps the theme and per-account PINs, and nothing unrelated (0.2686ms)
+✔ durable settings (2.9314ms)
+▶ start-up sync between durable storage and the cache
+  ✔ first run copies every durable value from the cache (1.5424ms)
+  ✔ an update that makes settings durable keeps the saved value instead of wiping it (0.4407ms)
+  ✔ after that, durable storage wins: a cleared PIN does not come back from the cache (0.4114ms)
+  ✔ refreshes the cache from durable storage (0.265ms)
+✔ start-up sync between durable storage and the cache (2.9881ms)
+(node:34196) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/pin.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ unlock with fingerprint or face
+  ✔ is off until the person switches it on (0.8174ms)
+  ✔ turns on and off with the switch (0.3282ms)
+  ✔ stays off for people who had it from the old default and never chose it (0.1798ms)
+✔ unlock with fingerprint or face (2.4484ms)
+▶ Safety PIN storage (salted, slow, bound to this phone)
+  ✔ stores a random salt and a slow hash, never the PIN or the old fast hash (98.0557ms)
+  ✔ checks the Safety PIN and the duress PIN (316.0585ms)
+  ✔ on a phone with a hardware key, the hash is useless on any other phone (172.5301ms)
+  ✔ old PINs keep working and are upgraded the first time they are typed (248.2897ms)
+  ✔ a damaged stored value never counts as a match (0.6316ms)
+✔ Safety PIN storage (salted, slow, bound to this phone) (836.317ms)
+(node:32508) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/routes.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ isPublicPath
+  ✔ opens sign-in, sign-up and every legal document without an account (0.9454ms)
+  ✔ keeps the rest of the app behind sign-in, including look-alike paths (0.2621ms)
+✔ isPublicPath (2.5625ms)
+▶ isOpenBeforeVerification
+  ✔ allows the verify screen and every public page, legal documents included (0.2804ms)
+  ✔ keeps the app itself closed until the email and phone are confirmed (0.202ms)
+✔ isOpenBeforeVerification (0.7284ms)
+▶ mayShowScreen
+  ✔ never draws the app for someone signed out, before or after the session has loaded (1.2128ms)
+  ✔ always draws the public pages, so sign-in appears at once (0.2067ms)
+  ✔ draws the app at once for an account that was signed in and verified on this phone last time (0.1784ms)
+  ✔ trusts the real session over the hint once it has loaded (0.1931ms)
+  ✔ keeps the app closed for an unverified account, but opens the verify screen (0.1874ms)
+✔ mayShowScreen (2.3635ms)
+(node:38460) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/safeMath.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ evaluateExpression (disguise calculator, no eval)
+  ✔ does arithmetic with precedence and parentheses (2.166ms)
+  ✔ rejects code, junk, division by zero and huge input (1.4671ms)
+✔ evaluateExpression (disguise calculator, no eval) (5.8586ms)
+(node:32648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/shake.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ shake detection
+  ✔ a deliberate hard shake triggers once (2.185ms)
+  ✔ putting the phone down or dropping it on a bed does not trigger (1.222ms)
+  ✔ walking and small movements do not trigger (1.5009ms)
+  ✔ a gentle shake below the force threshold does not trigger (0.2951ms)
+  ✔ two separate jolts far apart do not add up to a shake (0.4199ms)
+  ✔ the same direction pushed repeatedly is not a shake (e.g. tapping the phone) (0.3222ms)
+  ✔ waits 10 seconds before another shake can trigger (0.2646ms)
+✔ shake detection (7.7378ms)
+▶ gravity filter
+  ✔ removes a steady 9.8 m/s² pull (0.4907ms)
+✔ gravity filter (0.7252ms)
+(node:29404) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/salma/Vs%20code/safety-women/tests/unit/sosLogic.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\salma\Vs code\safety-women\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ isValidSafetyId
+  ✔ accepts Firebase-style UIDs (1.2796ms)
+  ✔ rejects short, long, empty and exotic IDs (0.3579ms)
+✔ isValidSafetyId (2.7999ms)
+▶ summarizeDelivery: never claims more than the server confirmed
+  ✔ no accepted contacts after loading -> no-contacts (0.3304ms)
+  ✔ contacts still loading -> loading, not "no one" (0.1317ms)
+  ✔ nothing confirmed yet -> sending (1.2153ms)
+  ✔ some confirmed -> partial with counts (0.3797ms)
+  ✔ all refused -> failed (0.1675ms)
+  ✔ all confirmed -> sent; seen counts as sent (0.2241ms)
+  ✔ a state for someone no longer accepted is ignored (0.2512ms)
+✔ summarizeDelivery: never claims more than the server confirmed (3.3372ms)
+▶ coordinates
+  ✔ validates ranges and finiteness (0.474ms)
+  ✔ distance is roughly right (0.2894ms)
+✔ coordinates (0.9453ms)
+▶ shouldSendLocation (throttling live location writes)
+  ✔ sends the first fix (0.4427ms)
+  ✔ drops invalid fixes (0.1013ms)
+  ✔ does not send twice within the minimum interval, even after moving (0.1508ms)
+  ✔ sends after the interval when the phone moved (0.1181ms)
+  ✔ does not send for GPS jitter of a few metres (0.1029ms)
+  ✔ sends when accuracy improves a lot (approximate -> precise) (0.0921ms)
+  ✔ sends a heartbeat even when standing still (0.0878ms)
+  ✔ one fix per second for 10 minutes standing still -> about 10 writes, not 600 (0.688ms)
+✔ shouldSendLocation (throttling live location writes) (2.0115ms)
+▶ locationAge
+  ✔ reports minutes and staleness (0.2902ms)
+✔ locationAge (0.4003ms)
+▶ pinLockoutMs
+  ✔ free attempts, then doubling, capped (0.1606ms)
+✔ pinLockoutMs (0.239ms)
+▶ safeWalkPhase
+  ✔ walking -> grace -> fire -> stale (0.1718ms)
+✔ safeWalkPhase (0.2559ms)
+▶ isEvidenceUrl
+  ✔ accepts a clip in the sender's own folder of Raksha's bucket (0.2768ms)
+  ✔ rejects a clip in another Firebase project's bucket (0.1038ms)
+  ✔ rejects a clip in someone else's folder (0.0964ms)
+  ✔ rejects look-alike hosts, other schemes and non-strings (0.2265ms)
+✔ isEvidenceUrl (0.8832ms)
+ℹ tests 89
+ℹ suites 23
+ℹ pass 89
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1128.3373
