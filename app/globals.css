@@ -35,6 +35,14 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* While the theme changes (lib/theme.ts), nothing transitions: the new colours land in one frame. */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 :root,
 [data-theme="light"] {
   color-scheme: light;

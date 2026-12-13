@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat;
 import com.getcapacitor.BridgeActivity;
 import com.raksha.sos.emergency.EmergencyPlugin;
 import com.raksha.sos.emergency.SettingsPlugin;
+import com.raksha.sos.security.DeviceAuthPlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -16,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         // App-local plugins (native emergency service, durable settings); registered before the bridge starts.
         registerPlugin(EmergencyPlugin.class);
         registerPlugin(SettingsPlugin.class);
+        registerPlugin(DeviceAuthPlugin.class);
         super.onCreate(savedInstanceState);
         drawBehindSystemBars();
     }

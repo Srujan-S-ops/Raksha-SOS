@@ -82,12 +82,21 @@ export async function safetyId(page: Page) {
   return (await code.textContent())!.trim();
 }
 
-/** `from` asks `to` to be a trusted contact; `to` accepts. */
-export async function link(from: { page: Page }, to: { page: Page; uid: string }, nickname: string) {
+/** Answers "Confirm it's you" after Send request: the Safety PIN if `pin` is given, else the password. */
+export async function confirmIdentity(page: Page, pin?: string) {
+  const dialog = page.getByRole('dialog', { name: 'Confirm it’s you' });
+  await dialog.locator(pin ? '#confirm-pin' : '#confirm-password').fill(pin ?? PASSWORD);
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** `from` asks `to` to be a trusted contact (confirming it's them); `to` accepts. */
+export async function link(from: { page: Page; pin?: string }, to: { page: Page; uid: string }, nickname: string) {
   await safetyId(from.page); // opens /contacts and waits until the sign-in has loaded
   await from.page.locator('#friendId').fill(to.uid);
   await from.page.locator('#nickname').fill(nickname);
   await from.page.getByRole('button', { name: 'Send request' }).click();
+  await confirmIdentity(from.page, from.pin);
   await safetyId(to.page);
   await to.page.getByRole('button', { name: 'Accept' }).click();
   await expect(from.page.getByText('Accepted, will receive alerts')).toBeVisible();

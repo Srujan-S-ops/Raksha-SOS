@@ -32,9 +32,24 @@ const syncSystemBars = (theme: Theme) => {
   SystemBars.setStyle({ style: theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
 };
 
+/**
+ * Swaps the theme in a single frame. Left alone, every control's colour transition (and the
+ * page's) would start at once and repaint each frame: measured at about 15 dropped frames per
+ * switch with the CPU slowed 4x, against 2-3 with transitions paused. They come back two frames
+ * later, once the new colours are on screen.
+ */
+const withoutTransitions = (swap: () => void) => {
+  const root = document.documentElement;
+  root.setAttribute('data-theme-switching', '');
+  swap();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-theme-switching')));
+};
+
 const apply = (pref: ThemePref) => {
   const theme = resolve(pref);
-  document.documentElement.setAttribute('data-theme', theme);
+  if (document.documentElement.getAttribute('data-theme') !== theme) {
+    withoutTransitions(() => document.documentElement.setAttribute('data-theme', theme));
+  }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070915' : '#f2f3f8');
   syncSystemBars(theme);
 };

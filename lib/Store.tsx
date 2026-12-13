@@ -134,7 +134,7 @@ interface AppContextType {
   refreshPinState: () => void;
   verifyPin: (pin: string) => Promise<PinResult>;
   /** Duress PIN entered: hide the alert on screen but keep it running, and warn contacts. */
-  enterDuress: (context: 'alert' | 'walk' | 'unlock') => void;
+  enterDuress: (context: 'alert' | 'walk' | 'unlock' | 'contact') => void;
   locationError: string | null;
   stopSOS: () => void;
   incomingAlert: AlertEvent | null;
@@ -773,13 +773,15 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   const verifyPin = useCallback((pin: string) => checkPin(userIdRef.current, pin), []);
 
-  const enterDuress = useCallback((context: 'alert' | 'walk' | 'unlock') => {
+  const enterDuress = useCallback((context: 'alert' | 'walk' | 'unlock' | 'contact') => {
     const me = userIdRef.current;
     if (!me) return;
     const name = clip(userNameRef.current || 'User', 60);
     sendAppMessage(
       context === 'unlock'
         ? `${name} entered their DURESS PIN to unlock Raksha. They may be forced to open the app. A hidden SOS is running. Check their location and consider calling 112.`
+        : context === 'contact'
+        ? `${name} entered their DURESS PIN while adding a trusted contact. They may be forced to share their location. A hidden SOS is running. Check their location and consider calling 112.`
         : `${name} entered their DURESS PIN${context === 'walk' ? ' during a safe walk' : ''}. They may be forced to cancel. Their alert is still active. Check their location and consider calling 112.`,
       'alert', 'red',
     );

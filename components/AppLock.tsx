@@ -1,11 +1,12 @@
 "use client";
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Phone, ShieldAlert } from 'lucide-react';
+import { Fingerprint, Phone, ShieldAlert } from 'lucide-react';
 import { EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAppStore } from '@/lib/Store';
-import { attemptPin, storePins } from '@/lib/pin';
+import { attemptPin, deviceUnlockEnabled, storePins } from '@/lib/pin';
+import { confirmWithDevice, deviceAuthStatus } from '@/lib/deviceAuth';
 import { friendlyAuthError } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import HoldSOSButton from '@/components/HoldSOSButton';
@@ -14,6 +15,8 @@ import HoldSOSButton from '@/components/HoldSOSButton';
  * App lock: asks for the Safety PIN when Raksha is opened, so someone holding the phone can't read
  * alerts, messages or locations. SOS and calling 112 always work from here without the PIN.
  * The duress PIN unlocks normally but quietly starts (or continues) a hidden SOS.
+ * On the Android app it can also open with the phone's fingerprint, face or screen lock (Profile ->
+ * Safety PIN). That prompt opens by itself, except during an alert: then SOS and 112 stay in view.
  * Sits above everything except the shake countdown and the disguise calculator.
  */
 export default function AppLock() {
@@ -36,6 +39,25 @@ function LockScreen() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { inputRef.current?.focus(); }, [forgot]);
+
+  // Fingerprint, face or the phone's screen lock, when the phone has one and it's switched on.
+  const [deviceReady, setDeviceReady] = useState(false);
+  const askDevice = useCallback(async () => {
+    if ((await confirmWithDevice('Unlock Raksha')) === 'ok') unlockApp();
+  }, [unlockApp]);
+  const alertShowing = !!(activeAlert || incomingAlert);
+  useEffect(() => {
+    if (!deviceUnlockEnabled(userId)) return;
+    let alive = true;
+    deviceAuthStatus().then(s => {
+      if (!alive || !s.available) return;
+      setDeviceReady(true);
+      if (!alertShowing) askDevice();
+    });
+    return () => { alive = false; };
+    // Once per lock screen: not again when an alert starts or ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +113,13 @@ function LockScreen() {
             </p>
           )}
         </div>
+
+        {deviceReady && !forgot && (
+          <button type="button" onClick={askDevice}
+                  className="w-full py-4 rounded-2xl bg-ink text-on-ink font-semibold flex items-center justify-center gap-2">
+            <Fingerprint className="w-5 h-5" /> Unlock with fingerprint or screen lock
+          </button>
+        )}
 
         {!forgot ? (
           <form onSubmit={submit} className="space-y-3">

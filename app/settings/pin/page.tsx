@@ -1,8 +1,9 @@
 "use client";
-import React, { useState } from 'react';
-import { KeyRound, ShieldAlert, Lock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { KeyRound, ShieldAlert, Lock, Fingerprint } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
-import { appLockEnabled, attemptPin, hashPin, isValidPin, setAppLockEnabled, storePins } from '@/lib/pin';
+import { appLockEnabled, attemptPin, deviceUnlockEnabled, hashPin, isValidPin, setAppLockEnabled, setDeviceUnlockEnabled, storePins } from '@/lib/pin';
+import { deviceAuthStatus } from '@/lib/deviceAuth';
 import { PageHeader, Card, SectionTitle, Button, IconTile, Switch } from '@/components/ui';
 
 const pinInput = 'w-full field rounded-[14px] px-4 min-h-[56px] py-3 text-center text-[22px] font-bold tracking-[0.4em] placeholder:tracking-normal placeholder:text-[16px] placeholder:font-medium';
@@ -10,6 +11,13 @@ const pinInput = 'w-full field rounded-[14px] px-4 min-h-[56px] py-3 text-center
 export default function PinSettingsPage() {
   const { userId, pinConfigured, refreshPinState } = useAppStore();
   const [lockOn, setLockOn] = useState(() => (userId ? appLockEnabled(userId) : true));
+  const [deviceOn, setDeviceOn] = useState(() => (userId ? deviceUnlockEnabled(userId) : true));
+  const [deviceAvailable, setDeviceAvailable] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    deviceAuthStatus().then(s => { if (alive) setDeviceAvailable(s.available); });
+    return () => { alive = false; };
+  }, []);
   const [current, setCurrent] = useState('');
   const [safe, setSafe] = useState('');
   const [safe2, setSafe2] = useState('');
@@ -108,6 +116,20 @@ export default function PinSettingsPage() {
               </label>
               <Switch id="app-lock" label="Ask for PIN when opening Raksha" checked={lockOn}
                       onChange={async on => { setLockOn(on); await setAppLockEnabled(userId, on); }} />
+            </div>
+          </Card>
+        )}
+
+        {pinConfigured && lockOn && deviceAvailable && (
+          <Card className="p-4">
+            <div className="flex items-center gap-3">
+              <IconTile tone="safe"><Fingerprint className="w-[18px] h-[18px]" /></IconTile>
+              <label htmlFor="device-unlock" className="flex-1 cursor-pointer">
+                <span className="block font-semibold text-[15px]">Unlock with fingerprint or screen lock</span>
+                <span className="block t-caption text-secondary mt-0.5">Uses your phone&apos;s own lock. Your Safety PIN still works too.</span>
+              </label>
+              <Switch id="device-unlock" label="Unlock with fingerprint or screen lock" checked={deviceOn}
+                      onChange={async on => { setDeviceOn(on); await setDeviceUnlockEnabled(userId, on); }} />
             </div>
           </Card>
         )}

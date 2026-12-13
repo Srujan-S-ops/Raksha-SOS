@@ -2,6 +2,7 @@
 import { Screen, PageHeader, Content, Card, SectionTitle, Button, Notice, inputCls } from '@/components/ui';
 import React, { useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
+import { useConfirmIdentity } from '@/components/ConfirmIdentity';
 import { UserPlus, Trash2, Copy, Check, Clock, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
 
 export default function ContactsPage() {
@@ -17,6 +18,7 @@ export default function ContactsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const { confirm, sheet } = useConfirmIdentity();
 
   const handleCopyId = async () => {
     try {
@@ -42,6 +44,13 @@ export default function ContactsPage() {
       return;
     }
     setBusy(true);
+    // A trusted contact gets your live location, so the phone's owner must confirm: someone else
+    // holding the unlocked phone could otherwise add themselves.
+    const who = name.trim() || 'This person';
+    if (!(await confirm(`${who} will get your alerts and live location once they accept.`))) {
+      setBusy(false);
+      return;
+    }
     try {
       await addContact({ id, name, phone });
       setNotice(`Request sent. ${name.trim()} must open Raksha and accept before they receive your alerts.`);
@@ -220,6 +229,7 @@ export default function ContactsPage() {
         </section>
       )}
       </Content>
+      {sheet}
     </Screen>
   );
 }

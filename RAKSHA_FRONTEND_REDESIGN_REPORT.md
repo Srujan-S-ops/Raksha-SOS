@@ -14,16 +14,16 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0` |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. 0 failed in every run |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8 |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. 0 failed in every run |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,655,125 bytes, `jar verified` (rebuilt after the legal-pages fix) |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,727,883 bytes, `jar verified` (rebuilt after §8) |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
 - **The e2e passes match the pre-redesign baseline.** 57 before; 58 now, because the new scroll regression test (§6) was added. No test was changed, weakened or removed. The other test-folder addition is the opt-in screenshot spec.
-- **AAB.** SHA-256 `db88d05b35ec0db418987751ebba91bd07db81a81fe4f4889af0d2aa8e28e579`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the third commit records, including the phone fixes and the legal-pages fix. `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
+- **AAB.** SHA-256 `3a8755d52378191ce4f91c0fb3565d71b926023cf05b60f656101bf47e129ad7`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the fourth commit records (everything through §8). `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
 - **Not run this round:** the rules, storage and functions suites. No rules, functions or database code changed.
 
 ## 2. Screenshots
@@ -267,3 +267,41 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - `lib/Store.tsx`: the guard uses the new rules;
   - `app/signup/page.tsx`: the draft;
   - `tests/e2e/account.spec.ts`: two tests.
+
+## 8. Smoother theme switching; confirming it's you before adding a trusted contact (13 December 2026)
+
+### 8.1 Theme switch lag
+- **How it was measured:** the release build (emulator flavour), in Chrome at a 412 × 915 phone size with the CPU slowed 4×. A `requestAnimationFrame` recorder ran in the page while the real Appearance control was tapped. Counts are frames missed in the 1.3 s after the tap.
+- **Bisect** (before the fix, dropped frames per switch):
+
+  | Change applied | Dropped frames |
+  |---|---|
+  | None (as built) | 15–17 |
+  | CSS transitions off | 2–3 |
+  | Backdrop blur off | 14–15 |
+  | Both off | 2 |
+  | Theme flipped directly, without React | 11–13 |
+
+- **Cause:** every button, link and row, and the page itself, had a colour transition (220–320 ms). Changing theme started all of them at once, and each was repainted every frame.
+- **Fix:** `lib/theme.ts` switches theme with transitions paused (`html[data-theme-switching]`, removed two frames later), so the new colours land in one frame.
+- **After:** 2–4 dropped frames per switch (worst frame 33–67 ms at 4× slowdown), one style pass.
+- **Tab switches:** 1–7 dropped frames before and after; no CSS feature stood out in the bisect. The cost is one script frame (≈ 55–60 ms at 4× slowdown) while React builds the new screen. Not changed.
+- **Not measured on the phone:** its screen was off or locked during each attempt, and a sleeping WebView draws no frames.
+
+### 8.2 Someone else adding themselves as your trusted contact
+- **Risk:** whoever you add receives your alerts and live location once they accept. Someone holding your unlocked phone could type their own Safety ID into "Add a trusted contact", send the request, and accept it on their own phone. Copying your Safety ID is not the risk: someone using it can only send you a request, which you would have to accept.
+- **Fix:** "Send request" now asks you to confirm it's you (`components/ConfirmIdentity.tsx`), in this order:
+  1. The phone's own fingerprint, face or screen-lock PIN/pattern, through a new native plugin `RakshaDeviceAuth` (`android/.../security/DeviceAuthPlugin.java`, Android's `androidx.biometric` 1.1.0). Raksha never sees the fingerprint or the code, only whether the check passed. Cancelling stops the request.
+  2. If the phone has no screen lock, or this isn't the Android app: your Safety PIN, with the usual wrong-PIN lockout. The duress PIN passes but quietly starts a hidden SOS and tells your contacts.
+  3. Without a Safety PIN: your account password, checked with Firebase.
+- **App lock with fingerprint:** when the Safety PIN app lock is on, Raksha can also open with the phone's fingerprint, face or screen lock. A new switch in Profile → Safety PIN controls this; it is on by default and shown only when the phone supports it. The prompt opens by itself, except while an SOS is active or a contact's alert is arriving, so the lock screen's SOS and 112 buttons stay in view. The Safety PIN still works.
+- **Limits:**
+  - This protects the app's own screens. It can't stop someone who knows your phone's screen-lock PIN.
+  - The app lock still needs a Safety PIN to be set first. The PIN is the fallback if the sensor fails, and it carries the duress option.
+
+### 8.3 Tests
+- **`tests/e2e/contact-security.spec.ts` (new, 2 tests, both failed before the change):**
+  - The account password is asked for; Cancel or a wrong password writes nothing to `contactRequests`.
+  - With a Safety PIN set, the PIN is asked for instead; a wrong PIN writes nothing.
+- **`tests/e2e/helpers.ts`:** `link()` now answers the confirmation (password, or `pin` if given). Every older test that links contacts passes with it.
+- **Not covered by automated tests:** the fingerprint prompt itself, the fingerprint unlock, and the duress PIN in the confirmation sheet. On your phone (installed debug build) the plugin answered `{"available":true,"biometric":true}`. Nobody has tried the prompt with a real finger yet.

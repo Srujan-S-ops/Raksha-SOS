@@ -12,6 +12,7 @@ export type PinResult = 'safe' | 'duress' | 'wrong';
 const key = (uid: string) => `pins:${uid}`;
 const failsKey = (uid: string) => `pinFails:${uid}`;
 const lockKey = (uid: string) => `appLock:${uid}`;
+const deviceUnlockKey = (uid: string) => `deviceUnlock:${uid}`;
 
 export const isValidPin = (pin: string) => /^\d{4,6}$/.test(pin);
 
@@ -50,6 +51,10 @@ export async function checkPin(uid: string, pin: string): Promise<PinResult> {
 /** Ask for the PIN when Raksha is opened. On by default once a PIN is set. */
 export const appLockEnabled = (uid: string) => !!loadPins(uid) && persistGet(lockKey(uid)) !== 'off';
 export const setAppLockEnabled = (uid: string, on: boolean) => persistSet(lockKey(uid), on ? null : 'off');
+
+/** Let the app lock open with the phone's fingerprint, face or screen lock. On by default. */
+export const deviceUnlockEnabled = (uid: string) => persistGet(deviceUnlockKey(uid)) !== 'off';
+export const setDeviceUnlockEnabled = (uid: string, on: boolean) => persistSet(deviceUnlockKey(uid), on ? null : 'off');
 
 /* Wrong-PIN counter: shared by the app lock and the "I'm safe" dialog, and kept across restarts,
    so guessing can't be reset by closing the app. */
