@@ -10,6 +10,7 @@ import com.getcapacitor.BridgeActivity;
 import com.raksha.sos.emergency.EmergencyPlugin;
 import com.raksha.sos.emergency.SettingsPlugin;
 import com.raksha.sos.security.DeviceAuthPlugin;
+import com.raksha.sos.security.PinKeyPlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -18,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(EmergencyPlugin.class);
         registerPlugin(SettingsPlugin.class);
         registerPlugin(DeviceAuthPlugin.class);
+        registerPlugin(PinKeyPlugin.class);
         super.onCreate(savedInstanceState);
         drawBehindSystemBars();
     }
