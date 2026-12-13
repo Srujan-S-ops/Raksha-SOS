@@ -113,3 +113,27 @@ Read in full, or diffed against the reviewed version, for everything that change
 | Live project | Read-only anonymous probes and console reading | as described above |
 | Build | Local | Web build, Android sync, Android unit tests, signed release bundle, debug APK: all succeed. Debug APK installed on the test phone. |
 | Physical device | — | **Not run.** The security review does not cover phone-specific behaviour. |
+
+## Re-check after the fingerprint fix and AI-chat removal (13 Dec 2026, evening, commit e61b431)
+
+All run from the same commit; emulator project `demo-raksha` for every test, nothing on live data.
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint | clean |
+| Unit tests | 79/79 |
+| Cloud Functions tests | 27/27 |
+| Database rules tests (emulator) | 61/61 |
+| Storage rules tests (emulator) | 7/7 |
+| End-to-end tests (emulator, browser) | 82 passed, 3 skipped (opt-in screenshot jobs) |
+| Web build, `cap sync`, Gradle unit tests, debug APK, release AAB | ok |
+| Secrets in tracked files and all git history | only the two public Firebase API keys; other matches are empty template lines and placeholders |
+| Secrets in the shipped web bundle, APK and AAB | none; only the public Firebase keys; no source maps, `.env` or keystore; emulator flag compiled to `false` |
+| Release AAB | `jarsigner`: jar verified (CN=Srujan S); not debuggable |
+| Anonymous reads of live RTDB (`/`, users, links, contactRequests, safeWalks, rateLimits, rules) | all "Permission denied" |
+| Anonymous Storage list, Firestore read | 403 |
+| Hosting security headers | HSTS, CSP frame-ancestors, nosniff, X-Frame-Options DENY present |
+| Gemini API, Secret Manager API | both off (Secret Manager was switched on by `firebase functions:secrets:get` at 19:59 and switched off again with the owner's approval) |
+| Phone (iQOO I2127) | clean install of this build at 20:26; no manual tests run on it in this check |
+
+Not covered here: the physical-device checklist M1–M38 (including the new fingerprint prompt), authenticated attacks against the live project, and open findings S-01, S-02, S-03, S-05, S-07 to S-12 above.
