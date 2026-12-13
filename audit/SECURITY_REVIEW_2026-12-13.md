@@ -23,7 +23,7 @@ Scope: the code on `feat/liquid-glass-redesign` (HEAD `caa91ba` plus the fix bel
 |---|---|---|---|
 | Firebase web API key (`AIzaSyC1gg…`) | app bundle, native code | Yes, by design | **None on its own.** Every Firebase app ships this key. It only names the project. Access is decided by the database and storage rules, which deny everything not allowed. The key is limited to 25 Firebase APIs. The paid AI APIs (Gemini API, Firebase AI Logic, Vertex AI) are **disabled**, so the key can't run up AI charges. |
 | Firebase Android key (`AIzaSyByZL…`) | `google-services.json`, APK | Yes, by design | Same as above. |
-| Gemini key | Google Secret Manager only (`defineSecret`) | No | Not in the code, git history, app or bundle. The AI function isn't deployed. |
+| Gemini key | None in use | No | Not in the code, git history, app or bundle. The unused AI chat (screen and function) was deleted from the code on 13 Dec 2026; it was never deployed. |
 | Service-account keys | none exist in the repository | No | Searched all 85 commits: no private keys. |
 | Upload keystore and password | `android/raksha-upload.jks`, `android/keystore.properties` | No | Git-ignored, never committed (checked history). Not inside the APK or AAB. |
 | Safety PIN | the phone only, salted SHA-256 | No | Never sent to the server. Excluded from backups and device transfer. |

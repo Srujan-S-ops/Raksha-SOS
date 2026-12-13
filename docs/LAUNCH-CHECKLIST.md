@@ -56,6 +56,6 @@ From the pre-launch audit of 12 December 2026. Tick items off as you go.
 - Android app tested on an Android 16 emulator: dark system bars, edge-to-edge spacing, Back goes back a screen and sends the app to the background from Home, so an active SOS keeps running.
 - A sender is always shown by the name you saw when you accepted them; a contact can't relabel an alert as "Mom".
 - Public `/delete-account` page meets Google Play's deletion-URL rules.
-- The unfinished AI chat screen is excluded from the app (`app/_ai-chat`).
+- The unfinished AI chat was left out of the app, and its code was deleted on 13 Dec 2026.
 - Fixed: new users were labelled "User" to contacts; the edit-profile name stayed blank after a reload; tapping Send or Delete before sign-in had loaded failed; a WebView reload showed the home screen under another address.
 - Tests: 21 rules + 12 end-to-end + 11 on-device checks (see `docs/TESTING.md`).
