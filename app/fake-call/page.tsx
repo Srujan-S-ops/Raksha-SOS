@@ -68,7 +68,7 @@ export default function FakeCallPage() {
         </p>
         <button
           onClick={triggerCall}
-          className="bg-safe text-white font-semibold py-4 px-10 rounded-full text-[17px] w-full max-w-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
+          className="bg-safe-fill text-white font-semibold py-4 px-10 rounded-full text-[17px] w-full max-w-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]"
         >
           Ring my phone
         </button>

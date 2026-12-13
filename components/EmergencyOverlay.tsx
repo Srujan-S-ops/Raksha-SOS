@@ -5,6 +5,9 @@ import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
 import { useAppStore } from '@/lib/Store';
 import { MapPin, ShieldAlert, Phone, MessageSquare, Loader2, CheckCircle2, AlertTriangle, RotateCw, Eye } from 'lucide-react';
 import type { DeliverySummary } from '@/lib/sosLogic';
+import { motion, AnimatePresence } from 'motion/react';
+import { Button, StatusBadge } from '@/components/ui';
+import { spring, appear } from '@/lib/motion';
 
 const DEFAULT_SMS = 'HELP! I am in danger. Track my location here:';
 /** After this long without the server confirming any copy, offer SMS prominently. */
@@ -72,11 +75,16 @@ export default function EmergencyOverlay() {
     const orange = activeAlert.level === 'orange';
     return (
       <div className="fixed top-0 inset-x-0 z-50 pt-safe">
-        <div className={`mx-3 mt-3 max-w-lg sm:mx-auto rounded-2xl px-4 py-3 flex items-center gap-3 glass text-warn`}>
-          <MapPin className="w-5 h-5 shrink-0" />
-          <p className="flex-1 text-[15px] font-medium text-fg">{orange ? 'Sharing your live location' : 'Contacts know you feel unsafe'}</p>
-          <button onClick={confirmStop} className="text-[15px] font-semibold text-sos px-2 py-1 -my-1 rounded-lg hover:bg-sos/10">Stop</button>
-        </div>
+        <motion.div
+          initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring.sheet}
+          className="mx-3 mt-3 max-w-lg sm:mx-auto rounded-[22px] pl-4 pr-2 py-2 flex items-center gap-3 glass-elevated"
+        >
+          <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-warn" style={{ background: 'color-mix(in srgb, var(--warn) 15%, transparent)' }}>
+            <MapPin className="w-[18px] h-[18px]" />
+          </span>
+          <p className="flex-1 text-[15px] font-bold text-fg leading-snug">{orange ? 'Sharing your live location' : 'Contacts know you feel unsafe'}</p>
+          <button onClick={confirmStop} className="text-[15px] font-bold text-sos px-4 min-h-[44px] rounded-full hover:bg-sos/10">Stop</button>
+        </motion.div>
         {dialog}
       </div>
     );
@@ -96,65 +104,82 @@ export default function EmergencyOverlay() {
 
   return (
     <div className="fixed inset-0 z-50 bg-bg overflow-y-auto">
-      <div className="min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
-        <div className="pt-10 text-center">
-          <div className="relative w-24 h-24 mx-auto mb-5">
-            <span className="absolute inset-0 rounded-full bg-sos/25 animate-ping" />
-            <span className="relative w-24 h-24 rounded-full bg-sos text-white flex items-center justify-center shadow-[inset_0_2px_1px_rgb(255_255_255/0.25),0_16px_36px_-14px_var(--sos)]">
-              <ShieldAlert className="w-11 h-11" />
+      {/* Emergency atmosphere: a red light pooling from the top. Static, no flashing. */}
+      <div aria-hidden className="fixed inset-x-0 top-0 h-[55vh] pointer-events-none" style={{ background: 'radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--sos) 22%, transparent), transparent 75%)' }} />
+      <div className="relative min-h-full max-w-lg mx-auto px-5 pt-safe pb-8 flex flex-col">
+        <motion.div className="pt-10 text-center" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring.gentle}>
+          <div className="relative w-28 h-28 mx-auto mb-6">
+            {/* Signal rings go out only while the alert is actually being delivered or delivered. */}
+            {status.tone !== 'bad' && <>
+              <span aria-hidden className="absolute inset-0 rounded-full bg-sos/30 sos-ring ambient-loop" />
+              <span aria-hidden className="absolute inset-0 rounded-full bg-sos/30 sos-ring ambient-loop [animation-delay:0.8s]" />
+              <span aria-hidden className="absolute inset-0 rounded-full bg-sos/30 sos-ring ambient-loop [animation-delay:1.6s]" />
+            </>}
+            <span className="relative w-28 h-28 rounded-full glass-sos flex items-center justify-center">
+              <ShieldAlert className="w-12 h-12" />
             </span>
           </div>
-          <h1 className="text-[32px] font-bold tracking-[-0.025em]" data-testid="sos-status">{status.title}</h1>
-          <p role="status" className={`text-[16px] mt-2 leading-snug ${status.tone === 'bad' ? 'text-sos font-medium' : 'text-secondary'}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.h1 key={status.title} variants={appear} initial="hidden" animate="show" exit="exit" className="t-title" data-testid="sos-status">{status.title}</motion.h1>
+          </AnimatePresence>
+          <p role="status" className={`text-[16px] mt-2.5 leading-snug ${status.tone === 'bad' ? 'text-sos font-bold' : 'text-secondary font-medium'}`}>
             {status.detail}
           </p>
-          {alertDelivery.failed > 0 && (
-            <button onClick={retryAlertDelivery} className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold chip px-3.5 py-2 rounded-full">
-              <RotateCw className="w-4 h-4" /> Try again
-            </button>
-          )}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {alertDelivery.total > 0 && (
+              // "Sent" = the server stored the alert for that contact; never more than it confirmed.
+              <StatusBadge tone={status.tone === 'bad' ? 'sos' : status.tone === 'ok' ? 'safe' : 'warn'} live={status.tone === 'wait'}>
+                {alertDelivery.sent} of {alertDelivery.total} sent
+              </StatusBadge>
+            )}
+            {alertDelivery.failed > 0 && (
+              <button onClick={retryAlertDelivery} className="inline-flex items-center gap-1.5 text-[14px] font-bold chip glass-interactive px-4 min-h-[40px] rounded-full">
+                <RotateCw className="w-4 h-4" /> Try again
+              </button>
+            )}
+          </div>
           {alertDelivery.seen > 0 && alertDelivery.seen < alertDelivery.total && (
-            <p className="mt-2 text-[13px] text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> Opened on {alertDelivery.seen} phone{alertDelivery.seen === 1 ? '' : 's'}</p>
+            <p className="mt-2.5 text-[13px] font-semibold text-safe flex items-center justify-center gap-1"><Eye className="w-3.5 h-3.5" /> Opened on {alertDelivery.seen} phone{alertDelivery.seen === 1 ? '' : 's'}</p>
           )}
-        </div>
+        </motion.div>
 
-        <div className="mt-8 rounded-[20px] card overflow-hidden">
-          <div className="px-4 py-3 flex items-center gap-2 text-[14px] font-medium">
+        <motion.div className="mt-8 rounded-[24px] card overflow-hidden" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.gentle, delay: 0.06 }}>
+          <div className="px-4 py-3.5 flex items-center gap-2.5 text-[14px] font-semibold">
             {location ? (
               approximate
-                ? <><AlertTriangle className="w-4 h-4 text-warn" /><span>Approximate location only (±{Math.round(location.accuracy! / 100) / 10} km). Allow precise location for Raksha.</span></>
-                : <><CheckCircle2 className="w-4 h-4 text-safe" /><span>{alertDelivery.sent > 0 ? 'Live location is being shared' : 'Location found'}</span></>
+                ? <><AlertTriangle className="w-4 h-4 text-warn shrink-0" /><span>Approximate location only (±{Math.round(location.accuracy! / 100) / 10} km). Allow precise location for Raksha.</span></>
+                : <><CheckCircle2 className="w-4 h-4 text-safe shrink-0" /><span>{alertDelivery.sent > 0 ? 'Live location is being shared' : 'Location found'}</span></>
             ) : (
-              <><Loader2 className="w-4 h-4 animate-spin text-tertiary" /><span className="text-secondary">{error || 'Finding your location…'}</span></>
+              <><Loader2 className="w-4 h-4 animate-spin text-tertiary shrink-0" /><span className="text-secondary">{error || 'Finding your location…'}</span></>
             )}
           </div>
           {location && (
             <iframe
               title="Your live location"
-              className="w-full h-44 border-0 map-embed"
+              className="w-full h-48 border-0 map-embed"
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${location.lng - 0.005},${location.lat - 0.005},${location.lng + 0.005},${location.lat + 0.005}&layer=mapnik&marker=${location.lat},${location.lng}`}
             />
           )}
-        </div>
+        </motion.div>
 
-        <div className="mt-6 space-y-3">
-          <a href="tel:112" className="w-full py-4 rounded-2xl bg-sos text-white font-semibold text-[17px] flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_10px_24px_-12px_var(--sos)]">
+        <motion.div className="mt-6 space-y-3" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.gentle, delay: 0.1 }}>
+          <a href="tel:112" className="glass-sos glass-interactive w-full min-h-[58px] rounded-[20px] font-extrabold text-[17px] tracking-[-0.01em] flex items-center justify-center gap-2.5">
             <Phone className="w-5 h-5" /> Call 112
           </a>
-          <button onClick={sendSms} className={`w-full py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 ${smsUrgent ? 'bg-ink text-on-ink' : 'chip'}`}>
+          <button onClick={sendSms} className={`glass-interactive overflow-hidden w-full min-h-[56px] rounded-[20px] font-bold flex items-center justify-center gap-2 ${smsUrgent ? 'bg-ink text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_10px_24px_-14px_rgb(14_18_48/0.7)]' : 'chip'}`}>
             <MessageSquare className="w-5 h-5" /> {smsUrgent ? 'Send SMS to contacts now' : 'Also send SMS to contacts'}
           </button>
-          <p className="text-[13px] text-tertiary text-center leading-snug px-2">
+          <p className="t-caption text-tertiary text-center px-2">
             {backgroundSharing
               ? 'Live location keeps updating with the screen locked or Raksha in the background. It stops if the phone is switched off, Raksha is force-stopped, or location permission is turned off.'
               : 'Keep Raksha open on screen. If you lock the phone or switch apps, live location may pause.'}
           </p>
-        </div>
+        </motion.div>
 
         <div className="flex-1" />
-        <button onClick={confirmStop} className="mt-10 w-full py-4 rounded-2xl bg-safe text-white font-semibold text-[17px]">
+        <Button variant="safe" onClick={confirmStop} className="mt-10 min-h-[58px] text-[17px]">
           I&apos;m safe now
-        </button>
+        </Button>
       </div>
       {dialog}
     </div>

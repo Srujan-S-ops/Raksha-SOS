@@ -4,7 +4,8 @@ import { cancelNativeWalk, scheduleNativeWalk } from '@/lib/nativeEmergency';
 import { SAFE_WALK_GRACE_MS } from '@/lib/sosLogic';
 
 /** A safe walk in progress, kept on this device (per account) so it survives closing the app. */
-export type Walk = { deadline: number; destination: string };
+/** `total` is the planned length in ms, kept on this phone only so the timer ring can show how much is left. */
+export type Walk = { deadline: number; destination: string; total?: number };
 
 const key = (uid: string) => `safeWalk:${uid}`;
 
@@ -13,7 +14,11 @@ export function loadWalk(uid: string): Walk | null {
   try {
     const w = JSON.parse(localStorage.getItem(key(uid)) || 'null');
     return w && typeof w.deadline === 'number' && Number.isFinite(w.deadline)
-      ? { deadline: w.deadline, destination: typeof w.destination === 'string' ? w.destination.slice(0, 60) : '' }
+      ? {
+          deadline: w.deadline,
+          destination: typeof w.destination === 'string' ? w.destination.slice(0, 60) : '',
+          ...(typeof w.total === 'number' && Number.isFinite(w.total) && w.total > 0 ? { total: w.total } : {}),
+        }
       : null;
   } catch {
     return null;

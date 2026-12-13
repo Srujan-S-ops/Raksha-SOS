@@ -1,21 +1,36 @@
 @import "tailwindcss";
 
 /*
- * Raksha design system.
+ * Raksha design system: "Midnight Glass".
  *
- * Neutral, white-first surfaces with a true dark mode. Colour carries meaning only:
- *   sos  (red)    – SOS and anything destructive
- *   safe (green)  – "I'm safe", accepted, allowed
- *   warn (amber)  – needs attention
- *   info (blue)   – links and neutral information
- * Primary actions use "ink": near-black in light mode, near-white in dark mode.
+ * Identity: the shield in the app icon, a rose-red mark on deep midnight navy. The interface
+ * keeps that pairing. Surfaces are pearl (light) or midnight navy (dark), never flat grey,
+ * and the one strong colour is emergency red, kept for SOS and anything that cannot be undone.
  *
- * Floating chrome (tab bar, headers once you scroll, sheets) is liquid glass:
- * a translucent, blurred layer with a bright top edge, so content reads through it.
- * Content surfaces are solid cards, which keeps scrolling smooth on mid-range phones.
+ * Colour carries meaning only:
+ *   sos  (red)    SOS, emergencies, destructive actions
+ *   safe (green)  "I'm safe", accepted, allowed, confirmed delivery
+ *   warn (amber)  needs attention
+ *   info (blue)   links and neutral information
+ * Primary actions use "ink": midnight navy in light mode, pearl in dark mode.
  *
- * The theme is set on <html data-theme="light|dark"> by an inline script in the layout
- * before first paint (see lib/theme.ts). "System" follows the phone's setting.
+ * Materials, from lightest to heaviest (see the @utility blocks below):
+ *   glass-clear     controls floating over imagery or maps: little blur, mostly see-through
+ *   glass           frosted chrome: tab bar, headers once you scroll, floating buttons
+ *   glass-elevated  sheets and dialogs: thicker, deeper shadow, the top layer
+ *   glass-tinted    glass coloured by --tint (status pills, tinted controls)
+ *   glass-sos       emergency red glass (active alert surfaces, SOS well)
+ *   glass-dark      always-dark smoked glass, for controls over camera/map regardless of theme
+ * Content stays on solid `card` surfaces so long text is readable and scrolling stays fast.
+ * Every glass surface has a lit edge (::before) and a specular sheen; interactive glass also
+ * gets a highlight that follows the finger (--mx/--my, set by lib/feel.ts).
+ *
+ * Phones that ask for less transparency, phones without backdrop-filter, and low-end phones
+ * (html[data-fx="lite"], set before first paint) get solid or lightly blurred surfaces with
+ * the same shapes, so the hierarchy survives without the cost.
+ *
+ * The theme is set on <html data-theme="light|dark"> by an inline script in the layout before
+ * first paint (see lib/theme.ts). "System" follows the phone's setting.
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -23,66 +38,87 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f4f6;
+  /* Pearl, faintly cool: reads as "clean", never clinical grey. */
+  --bg: #f2f3f8;
+  --bg-glow-1: rgb(91 99 214 / 0.13);   /* midnight-indigo light, top left */
+  --bg-glow-2: rgb(244 63 94 / 0.07);   /* a breath of the shield's rose, top right */
   --surface: #ffffff;
-  --surface-2: #f0f0f3;
-  --fg: #0b0b0d;
-  --fg-2: #55555e;
-  --fg-3: #6d6d75; /* 4.6:1 on --bg (WCAG AA) */
-  --line: rgb(11 11 13 / 0.08);
-  --fill: rgb(11 11 13 / 0.05);
-  --fill-2: rgb(11 11 13 / 0.09);
-  --ink: #0b0b0d;
+  --surface-2: #eceef5;
+  --fg: #0e1230;
+  --fg-2: #4d526e;
+  --fg-3: #686d88; /* 4.7:1 on --bg (WCAG AA) */
+  --line: rgb(14 18 48 / 0.08);
+  --fill: rgb(14 18 48 / 0.05);
+  --fill-2: rgb(14 18 48 / 0.09);
+  --ink: #0e1230;
   --on-ink: #ffffff;
 
-  --sos: #d22c1f;
-  --safe: #1c7e40;
-  --warn: #b45309;
-  --info: #0a66d1;
+  --sos: #d4283a;
+  --sos-deep: #a3142a;
+  --sos-glow: rgb(212 40 58 / 0.42);
+  --safe: #1a7d43;
+  --warn: #b0500a;
+  --info: #2f5bd9;
+  --disabled: rgb(14 18 48 / 0.32);
+  /* Fills that carry white text. Same in both themes, chosen for ≥4.5:1 against white. */
+  --sos-fill: #d4283a;
+  --safe-fill: #187a40;
 
-  --card-shadow: 0 1px 2px rgb(11 11 13 / 0.04), 0 4px 16px -8px rgb(11 11 13 / 0.08);
+  --card-shadow: 0 1px 2px rgb(14 18 48 / 0.04), 0 6px 20px -10px rgb(14 18 48 / 0.10);
 
-  /* Liquid glass (light): milky, bright rim, soft lift. */
-  --glass-bg: rgb(255 255 255 / 0.68);
-  --glass-tint: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
-  --glass-border: rgb(11 11 13 / 0.07);
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(11 11 13 / 0.03);
-  --glass-drop: 0 10px 30px -12px rgb(11 11 13 / 0.22), 0 2px 6px -2px rgb(11 11 13 / 0.06);
-  --lens-bg: rgb(255 255 255 / 0.95);
-  --lens-shadow: 0 1px 2px rgb(11 11 13 / 0.08), 0 4px 12px -4px rgb(11 11 13 / 0.14), inset 0 1px 0 #fff;
-  --scrim: rgb(11 11 13 / 0.32);
+  /* Liquid glass (light): milky body, bright rim catching light from above, soft lift. */
+  --glass-bg: rgb(255 255 255 / 0.62);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.18) 38%, rgb(255 255 255 / 0.06) 100%);
+  --glass-edge: linear-gradient(170deg, rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.35) 30%, rgb(14 18 48 / 0.06) 70%, rgb(255 255 255 / 0.55) 100%);
+  --glass-border: rgb(14 18 48 / 0.06);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(14 18 48 / 0.04), inset 0 0 12px rgb(255 255 255 / 0.35);
+  --glass-drop: 0 12px 32px -14px rgb(14 18 48 / 0.26), 0 2px 8px -3px rgb(14 18 48 / 0.08);
+  --glass-drop-lg: 0 28px 60px -24px rgb(14 18 48 / 0.38), 0 6px 18px -8px rgb(14 18 48 / 0.12);
+  --glass-spec: rgb(255 255 255 / 0.75);
+  --lens-bg: rgb(255 255 255 / 0.96);
+  --lens-shadow: 0 1px 2px rgb(14 18 48 / 0.08), 0 6px 16px -6px rgb(14 18 48 / 0.18), inset 0 1px 0 #fff, inset 0 -1px 0 rgb(14 18 48 / 0.04);
+  --scrim: rgb(14 18 48 / 0.30);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --surface: #161618;
-  --surface-2: #1e1e21;
-  --fg: #f4f4f6;
-  --fg-2: #a3a3ab;
-  --fg-3: #808089; /* 4.6:1 on --surface (WCAG AA) */
-  --line: rgb(255 255 255 / 0.08);
-  --fill: rgb(255 255 255 / 0.07);
-  --fill-2: rgb(255 255 255 / 0.12);
-  --ink: #f4f4f6;
-  --on-ink: #0b0b0d;
+  /* Midnight navy from the icon background, lifted just enough to show depth. */
+  --bg: #070915;
+  --bg-glow-1: rgb(88 96 230 / 0.20);
+  --bg-glow-2: rgb(255 77 94 / 0.09);
+  --surface: #10132a;
+  --surface-2: #171b37;
+  --fg: #eff1fb;
+  --fg-2: #a6aac6;
+  --fg-3: #8288a8; /* 4.9:1 on --surface (WCAG AA) */
+  --line: rgb(214 220 255 / 0.08);
+  --fill: rgb(214 220 255 / 0.07);
+  --fill-2: rgb(214 220 255 / 0.12);
+  --ink: #eff1fb;
+  --on-ink: #0b0e24;
 
-  --sos: #ff4d40;
-  --safe: #32c766;
-  --warn: #f5a524;
-  --info: #4a9eff;
+  --sos: #ff4d5e;
+  --sos-deep: #c51d34;
+  --sos-glow: rgb(255 77 94 / 0.45);
+  --safe: #3fd27a;
+  --warn: #f6ad37;
+  --info: #6f9bff;
+  --disabled: rgb(214 220 255 / 0.30);
 
-  --card-shadow: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --card-shadow: 0 0 0 1px rgb(214 220 255 / 0.03), 0 10px 30px -18px rgb(0 0 0 / 0.8);
 
-  /* Liquid glass (dark): smoked, with a fine bright rim catching light at the top. */
-  --glass-bg: rgb(28 28 31 / 0.62);
-  --glass-tint: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.01));
-  --glass-border: rgb(255 255 255 / 0.09);
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.2);
-  --glass-drop: 0 14px 36px -14px rgb(0 0 0 / 0.75);
-  --lens-bg: rgb(255 255 255 / 0.13);
-  --lens-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 4px 12px -6px rgb(0 0 0 / 0.6);
-  --scrim: rgb(0 0 0 / 0.55);
+  /* Liquid glass (dark): smoked navy, a fine bright rim, light pooling at the top edge. */
+  --glass-bg: rgb(22 26 54 / 0.58);
+  --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.025) 40%, rgb(255 255 255 / 0) 100%);
+  --glass-edge: linear-gradient(170deg, rgb(255 255 255 / 0.34) 0%, rgb(255 255 255 / 0.06) 35%, rgb(255 255 255 / 0.02) 65%, rgb(255 255 255 / 0.14) 100%);
+  --glass-border: rgb(214 220 255 / 0.08);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 1px rgb(0 0 0 / 0.25), inset 0 0 14px rgb(140 150 255 / 0.05);
+  --glass-drop: 0 16px 40px -16px rgb(0 0 0 / 0.8), 0 2px 8px -3px rgb(0 0 0 / 0.4);
+  --glass-drop-lg: 0 32px 70px -24px rgb(0 0 0 / 0.9), 0 8px 20px -8px rgb(0 0 0 / 0.5);
+  --glass-spec: rgb(255 255 255 / 0.18);
+  --lens-bg: rgb(214 220 255 / 0.14);
+  --lens-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 6px 16px -8px rgb(0 0 0 / 0.7);
+  --scrim: rgb(2 3 10 / 0.6);
 }
 
 @theme inline {
@@ -98,56 +134,117 @@
   --color-ink: var(--ink);
   --color-on-ink: var(--on-ink);
   --color-sos: var(--sos);
+  --color-sos-deep: var(--sos-deep);
+  --color-sos-fill: var(--sos-fill);
+  --color-safe-fill: var(--safe-fill);
   --color-safe: var(--safe);
   --color-warn: var(--warn);
   --color-info: var(--info);
 }
 
 @theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Corner radii: one scale, used everywhere. Inner radius = outer radius − padding. */
+  --radius-xs: 10px;   /* icon tiles, small chips */
+  --radius-sm: 14px;   /* inputs, small buttons */
+  --radius-md: 18px;   /* buttons */
+  --radius-lg: 24px;   /* cards */
+  --radius-xl: 30px;   /* sheets, hero surfaces */
+
   --animate-siren: siren 1s infinite alternate;
   --animate-shake: shake 0.5s;
 }
+
+/*
+ * Type scale (Manrope, variable). Tracking tightens as size grows; leading loosens as it shrinks.
+ *   .t-hero      40/1.05  -0.035em  bold      timers, the SOS word
+ *   .t-title     32/1.1   -0.03em   bold      large screen titles
+ *   .t-headline  20/1.25  -0.015em  semibold  card headings, sheet titles
+ *   body         16/1.5    0        medium
+ *   .t-caption   13/1.4   +0.005em  medium    supporting text
+ *   .t-label     12/1.3   +0.06em   semibold  section labels (uppercase)
+ */
+@utility t-hero { font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 750; font-variant-numeric: tabular-nums; }
+@utility t-title { font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 750; }
+@utility t-headline { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 650; }
+@utility t-caption { font-size: 13px; line-height: 1.4; letter-spacing: 0.005em; font-weight: 500; }
+@utility t-label { font-size: 12px; line-height: 1.3; letter-spacing: 0.06em; font-weight: 650; text-transform: uppercase; }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
     background-color: var(--bg);
+    -webkit-text-size-adjust: 100%;
   }
   body {
     @apply font-sans antialiased;
+    font-weight: 500;
     color: var(--fg);
     background-color: var(--bg);
     /* Theme switches cross-fade instead of flashing. */
-    transition: background-color 240ms ease, color 240ms ease;
+    transition: background-color 320ms ease, color 320ms ease;
+    font-feature-settings: "ss01", "cv11";
   }
+  /*
+   * Ambient light: two soft pools of colour fixed behind everything. They give the glass
+   * something to refract, and give the app its own atmosphere. Painted once (no animation).
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(80% 50% at 0% 0%, var(--bg-glow-1), transparent 70%),
+      radial-gradient(70% 40% at 100% 4%, var(--bg-glow-2), transparent 70%);
+  }
+  h1, h2, h3 { font-weight: 700; }
   button, a {
     -webkit-touch-callout: none;
   }
+  button, [role="button"], [role="tab"], [role="radio"], a[href] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
   /*
-   * Press feedback: everything tappable reacts the instant a finger lands,
-   * not on release. Uses the `scale` property so a component's own
-   * active:scale-* utility replaces it (e.g. active:scale-100 on list rows).
+   * Press feel, for every tappable thing in the app. The press lands instantly (60 ms ease-out
+   * compression); the release springs back with a small overshoot. This is a CSS approximation
+   * of a spring (damping ≈ 0.7) so it costs nothing per button. Actions never wait on it: the
+   * click fires on release exactly as before. Components with their own physics opt out with
+   * active:scale-100 or by animating `transform` themselves.
    */
   button:not(:disabled), a[href] {
-    transition-property: scale, color, background-color, border-color, opacity, filter, box-shadow;
-    transition-duration: 160ms;
-    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-property: scale, color, background-color, border-color, opacity, filter, box-shadow, translate;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   button:not(:disabled):active, a[href]:active {
-    scale: 0.97;
-    transition-duration: 60ms;
+    scale: 0.965;
+    transition-duration: 70ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   :focus-visible {
-    outline: 2px solid var(--info);
+    outline: 2.5px solid var(--info);
     outline-offset: 2px;
   }
   ::placeholder {
     color: var(--fg-3);
     opacity: 1;
   }
-  input[type="checkbox"] {
+  input[type="checkbox"], input[type="radio"] {
     accent-color: var(--ink);
   }
+  ::selection { background: rgb(91 99 214 / 0.25); }
+}
+
+/*
+ * Glass needs a positioning context for its lit edge. It lives in the components layer so any
+ * position utility on the same element (fixed, absolute, sticky) wins over it.
+ */
+@layer components {
+  .glass, .glass-clear, .glass-elevated, .glass-tinted, .glass-sos, .glass-dark, .glass-interactive { position: relative; }
 }
 
 /* Solid content surface. */
@@ -157,54 +254,157 @@
   box-shadow: var(--card-shadow);
 }
 
-/* Liquid glass: floating chrome that content passes underneath. */
+/*
+ * Liquid glass, frosted. The body is a translucent blur; ::before draws the lit edge as a
+ * 1px gradient ring (brighter where light hits the top-left), and the sheen gradient adds the
+ * soft internal reflection near the top. position: relative is needed for the ring.
+ */
 @utility glass {
-  background: var(--glass-tint), var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  isolation: isolate;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-drop);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
 }
 
-/* Text input. */
+/* Thinner, clearer glass for controls over maps and imagery. */
+@utility glass-clear {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.30), rgb(255 255 255 / 0.08));
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 24px -12px rgb(0 0 0 / 0.35);
+}
+
+/* The top layer: sheets and dialogs. Thicker blur and a deeper shadow read as "nearer". */
+@utility glass-elevated {
+  isolation: isolate;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: blur(34px) saturate(200%) brightness(1.05);
+  backdrop-filter: blur(34px) saturate(200%) brightness(1.05);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-drop-lg);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+/* Glass coloured by context: set --tint to any colour (defaults to info blue). */
+@utility glass-tinted {
+  background:
+    var(--glass-sheen),
+    color-mix(in srgb, var(--tint, var(--info)) 14%, transparent),
+    var(--glass-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid color-mix(in srgb, var(--tint, var(--info)) 22%, transparent);
+  box-shadow: var(--glass-rim), 0 8px 24px -14px color-mix(in srgb, var(--tint, var(--info)) 60%, transparent);
+}
+
+/* Emergency red glass. */
+@utility glass-sos {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 45%),
+    color-mix(in srgb, var(--sos-fill) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -8px 18px rgb(0 0 0 / 0.14), 0 14px 34px -14px var(--sos-glow);
+  color: #fff;
+}
+
+/* Always-dark smoked glass, for controls over the camera or a bright map in either theme. */
+@utility glass-dark {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.02)), rgb(10 12 28 / 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 12px 30px -14px rgb(0 0 0 / 0.7);
+  color: #fff;
+}
+
+/*
+ * Interactive glass: a specular highlight that follows the finger across the surface while it's
+ * pressed (--mx/--my are set by lib/feel.ts on pointerdown/move). Purely decorative and cheap:
+ * one radial gradient, faded in only during a press.
+ */
+@utility glass-interactive {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 30%), var(--glass-spec), transparent 60%);
+    opacity: 0;
+    transition: opacity 380ms ease;
+  }
+  &:active::after, &[data-pressed]::after { opacity: 1; transition-duration: 60ms; }
+}
+
+/* Text input: a soft glass well that lifts and gains a focus ring. */
 @utility field {
   color: var(--fg);
   background-color: var(--surface-2);
   border: 1px solid transparent;
+  box-shadow: inset 0 1px 2px rgb(14 18 48 / 0.04);
   transition-property: border-color, background-color, box-shadow;
-  transition-duration: 160ms;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   &:focus {
     outline: none;
     background-color: var(--surface);
-    border-color: var(--fg-3);
-    box-shadow: 0 0 0 4px var(--fill);
+    border-color: color-mix(in srgb, var(--info) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--info) 16%, transparent), 0 6px 18px -10px rgb(14 18 48 / 0.25);
+  }
+  &[aria-invalid="true"] {
+    border-color: color-mix(in srgb, var(--sos) 60%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sos) 14%, transparent);
   }
 }
 
-/* Secondary button / small control. */
+/* Secondary button / small control: a quiet glassy fill. */
 @utility chip {
   color: var(--fg);
-  background-color: var(--fill);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0)), var(--fill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 0 0 1px var(--line);
   &:hover { background-color: var(--fill-2); }
 }
 
-/* People who ask for less transparency get solid surfaces with the same shapes. */
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--surface) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
+/* Skeleton loading: a soft shimmer that only runs while something is actually loading. */
+@utility skeleton {
+  background: linear-gradient(100deg, var(--fill) 30%, var(--fill-2) 50%, var(--fill) 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
-@media (prefers-contrast: more) {
-  :root, [data-theme] { --line: rgb(128 128 128 / 0.45); --glass-border: rgb(128 128 128 / 0.5); }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: var(--surface); }
-}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Phone notch / gesture-bar spacing */
-/* In the Android app, Capacitor injects --safe-area-inset-* (env() is wrong in some WebViews). */
+/* Phone notch / gesture-bar spacing. In the Android app, Capacitor injects --safe-area-inset-*. */
 @utility pb-safe {
   padding-bottom: max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem);
 }
@@ -212,9 +412,46 @@
   padding-top: var(--safe-area-inset-top, env(safe-area-inset-top));
 }
 
+/* ---------- Fallbacks: same shapes, cheaper or solid materials ---------- */
+
+/* People who ask for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-elevated, .glass-tinted, .glass-clear {
+    background: var(--surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass-dark { background: rgb(10 12 28 / 0.94) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body::before { display: none; }
+}
+@media (prefers-contrast: more) {
+  :root, [data-theme] { --line: rgb(128 128 128 / 0.45); --glass-border: rgb(128 128 128 / 0.55); --glass-bg: var(--surface); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-elevated, .glass-tinted, .glass-clear { background: var(--surface); }
+  .glass-dark { background: rgb(10 12 28 / 0.94); }
+}
+/*
+ * Low-end phones: blur is the expensive part of glass on Android WebView. Keep a light blur on
+ * the few chrome surfaces and make the rest near-solid, so scrolling and the SOS hold stay smooth.
+ */
+html[data-fx="lite"] .glass,
+html[data-fx="lite"] .glass-elevated,
+html[data-fx="lite"] .glass-tinted {
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  --glass-bg: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+html[data-fx="lite"] .glass-clear, html[data-fx="lite"] .glass-dark, html[data-fx="lite"] .glass-sos {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* While the app is in the background, decorative loops stop (lib/feel.ts sets data-hidden). */
+html[data-hidden] .ambient-loop, html[data-hidden] .ambient-loop * { animation-play-state: paused !important; }
+
 @keyframes siren {
-  0% { box-shadow: 0 0 20px rgba(225, 29, 72, 0.4); background-color: rgba(225, 29, 72, 0.1); }
-  100% { box-shadow: 0 0 60px rgba(225, 29, 72, 0.9); background-color: rgba(225, 29, 72, 0.3); }
+  0% { box-shadow: 0 0 20px rgb(212 40 58 / 0.4); background-color: rgb(212 40 58 / 0.1); }
+  100% { box-shadow: 0 0 60px rgb(212 40 58 / 0.9); background-color: rgb(212 40 58 / 0.3); }
 }
 
 @keyframes shake {
@@ -224,6 +461,19 @@
   75% { transform: translateX(-5px); }
 }
 
+/* SOS: a slow "breathing" glow at rest (one cycle every 4 s, low amplitude, never a flash). */
+@keyframes sos-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.035); }
+}
+/* Active alert: rings expand outward from the source, like a signal going out. */
+@keyframes sos-ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.sos-breathe { animation: sos-breathe 4s ease-in-out infinite; }
+.sos-ring { animation: sos-ring 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+
 html,
 body {
   max-width: 100vw;
@@ -232,25 +482,25 @@ body {
 }
 
 /*
- * Dialog motion. A bottom sheet rises from the bottom edge and leaves the same
- * way; centred panels grow in place. The curve approximates a critically damped
- * spring (no overshoot): fast start, soft settle.
+ * Dialog motion for components that still use CSS keyframes. A bottom sheet rises from the
+ * bottom edge and leaves the same way; centred panels grow in place, materialising (blur + scale
+ * together) instead of only fading. The curve approximates a critically damped spring.
  */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 @keyframes sheet-out { to { transform: translateY(100%); } }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
-@keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); filter: blur(6px); } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.96); filter: blur(4px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
 
-.anim-scrim-in { animation: fade-in 240ms ease-out; }
+.anim-scrim-in { animation: fade-in 260ms ease-out; }
 .anim-scrim-out { animation: fade-out 200ms ease-in forwards; }
-.anim-sheet-in { animation: sheet-in 380ms cubic-bezier(0.32, 0.72, 0, 1); }
-.anim-sheet-out { animation: sheet-out 220ms cubic-bezier(0.32, 0, 0.67, 0) forwards; }
-.anim-pop-in { animation: pop-in 260ms cubic-bezier(0.32, 0.72, 0, 1); }
+.anim-sheet-in { animation: sheet-in 460ms cubic-bezier(0.32, 0.72, 0, 1); }
+.anim-sheet-out { animation: sheet-out 240ms cubic-bezier(0.32, 0, 0.67, 0) forwards; }
+.anim-pop-in { animation: pop-in 340ms cubic-bezier(0.32, 0.72, 0, 1); }
 .anim-pop-out { animation: pop-out 180ms ease-in forwards; }
-.anim-rise-in { animation: rise-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.anim-rise-in { animation: rise-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 @media (min-width: 640px) {
   /* Centred dialog on wide screens: grow in place instead of sliding. */
   .anim-sheet-in { animation-name: pop-in; }
@@ -267,11 +517,12 @@ body {
   .anim-sheet-in, .anim-pop-in { animation: fade-in 150ms ease-out !important; }
   .anim-sheet-out, .anim-pop-out { animation: fade-out 150ms ease-in forwards !important; }
   button:not(:disabled):active, a[href]:active { scale: none; }
+  .sos-breathe, .sos-ring { animation: none !important; }
 }
 
 /* Maps: darken the light OpenStreetMap tiles only in dark mode. */
 [data-theme="dark"] .map-tiles,
 [data-theme="dark"] .map-embed {
-  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.8);
 }
 .leaflet-container { background: var(--surface-2); font: inherit; }

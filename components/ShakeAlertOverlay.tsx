@@ -4,6 +4,8 @@ import { useAppStore } from '@/lib/Store';
 import { translations, AppLanguage } from '@/lib/i18n';
 import { ShieldAlert } from 'lucide-react';
 import { usePresence } from '@/hooks/usePresence';
+import { Button, ProgressRing } from '@/components/ui';
+import { haptic } from '@/lib/haptics';
 
 const COUNTDOWN_S = 10;
 
@@ -23,7 +25,7 @@ function Countdown({ closing }: { closing: boolean }) {
   useEffect(() => {
     // Once dismissed, the countdown must stop at once, even while the exit animation plays.
     if (closing) return;
-    navigator.vibrate?.([300, 200, 300]);
+    haptic.alarm();
     const deadline = performance.now() + COUNTDOWN_S * 1000;
     const id = setInterval(() => {
       const left = Math.ceil((deadline - performance.now()) / 1000);
@@ -39,29 +41,26 @@ function Countdown({ closing }: { closing: boolean }) {
   }, [closing, setShakeAlertActive, triggerSOS]);
 
   return (
-    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] bg-bg/80 backdrop-blur-2xl flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}>
+    <div role="alertdialog" aria-labelledby="okay-title" className={`fixed inset-0 z-[900] flex flex-col items-center justify-center p-6 ${closing ? 'anim-scrim-out pointer-events-none' : 'anim-scrim-in'}`}
+      style={{ background: 'color-mix(in srgb, var(--bg) 82%, transparent)', WebkitBackdropFilter: 'blur(28px) saturate(160%)', backdropFilter: 'blur(28px) saturate(160%)' }}>
       <div className={`w-full flex flex-col items-center ${closing ? 'anim-pop-out' : 'anim-pop-in'}`}>
-      <div className="w-24 h-24 rounded-full bg-warn/14 flex items-center justify-center mb-6">
-        <ShieldAlert className="w-12 h-12 text-warn" />
-      </div>
-      <h2 id="okay-title" className="text-[30px] font-bold text-center tracking-[-0.02em]">{t.areYouOkay}</h2>
-      <p className="text-secondary text-center mt-2 mb-10 max-w-xs">
-        {t.autoSosIn} <span className="text-warn font-bold text-xl tabular-nums">{timeLeft}</span> {t.seconds}
-      </p>
-      <div className="w-full max-w-sm space-y-3">
-        <button
-          onClick={() => setShakeAlertActive(false)}
-          className="w-full py-4 rounded-2xl bg-safe text-white font-semibold text-[17px]"
-        >
-          {t.iAmOkay}
-        </button>
-        <button
-          onClick={() => { setShakeAlertActive(false); triggerSOS('red'); }}
-          className="w-full py-4 rounded-2xl bg-sos/10 text-sos font-semibold"
-        >
-          Send SOS now
-        </button>
-      </div>
+        {/* The ring empties with the real countdown: what you see is exactly the time left. */}
+        <ProgressRing value={timeLeft / COUNTDOWN_S} size={168} stroke={9} color="var(--warn)">
+          <ShieldAlert className="w-9 h-9 text-warn" />
+          <span className="t-hero text-[44px] mt-1 text-warn">{timeLeft}</span>
+        </ProgressRing>
+        <h2 id="okay-title" className="t-title text-center mt-7">{t.areYouOkay}</h2>
+        <p className="text-secondary text-center mt-2 mb-10 max-w-xs font-medium">
+          {t.autoSosIn} <span className="text-warn font-extrabold tabular-nums">{timeLeft}</span> {t.seconds}
+        </p>
+        <div className="w-full max-w-sm space-y-3">
+          <Button variant="safe" onClick={() => setShakeAlertActive(false)} className="min-h-[58px] text-[17px]">
+            {t.iAmOkay}
+          </Button>
+          <Button variant="danger" onClick={() => { setShakeAlertActive(false); triggerSOS('red'); }}>
+            Send SOS now
+          </Button>
+        </div>
       </div>
     </div>
   );

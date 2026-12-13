@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { KeyRound, ShieldAlert, Lock } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 import { appLockEnabled, attemptPin, hashPin, isValidPin, setAppLockEnabled, storePins } from '@/lib/pin';
-import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
+import { PageHeader, Card, SectionTitle, Button, IconTile, Switch } from '@/components/ui';
 
-const pinInput = 'w-full field rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em]';
+const pinInput = 'w-full field rounded-[14px] px-4 min-h-[56px] py-3 text-center text-[22px] font-bold tracking-[0.4em] placeholder:tracking-normal placeholder:text-[16px] placeholder:font-medium';
 
 export default function PinSettingsPage() {
   const { userId, pinConfigured, refreshPinState } = useAppStore();
@@ -100,15 +100,15 @@ export default function PinSettingsPage() {
 
         {pinConfigured && (
           <Card className="p-4">
-            <label htmlFor="app-lock" className="flex items-center gap-3 cursor-pointer">
-              <Lock className="w-5 h-5 text-safe shrink-0" />
-              <span className="flex-1">
-                <span className="block font-medium">Ask for PIN when opening Raksha</span>
-                <span className="block text-[13px] text-secondary">Also after Raksha has been in the background for 30 seconds.</span>
-              </span>
-              <input id="app-lock" type="checkbox" className="w-5 h-5" checked={lockOn}
-                     onChange={async e => { const on = e.target.checked; setLockOn(on); await setAppLockEnabled(userId, on); }} />
-            </label>
+            <div className="flex items-center gap-3">
+              <IconTile tone="safe"><Lock className="w-[18px] h-[18px]" /></IconTile>
+              <label htmlFor="app-lock" className="flex-1 cursor-pointer">
+                <span className="block font-semibold text-[15px]">Ask for PIN when opening Raksha</span>
+                <span className="block t-caption text-secondary mt-0.5">Also after Raksha has been in the background for 30 seconds.</span>
+              </label>
+              <Switch id="app-lock" label="Ask for PIN when opening Raksha" checked={lockOn}
+                      onChange={async on => { setLockOn(on); await setAppLockEnabled(userId, on); }} />
+            </div>
           </Card>
         )}
 

@@ -35,7 +35,7 @@ const syncSystemBars = (theme: Theme) => {
 const apply = (pref: ThemePref) => {
   const theme = resolve(pref);
   document.documentElement.setAttribute('data-theme', theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a0a0b' : '#f4f4f6');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#070915' : '#f2f3f8');
   syncSystemBars(theme);
 };
 

@@ -8,6 +8,9 @@ import { friendlyAuthError } from '@/lib/authErrors';
 import { LogIn } from 'lucide-react';
 import Link from 'next/link';
 import RakshaLogo from '@/components/RakshaLogo';
+import { motion } from 'motion/react';
+import { Button, Notice, inputCls } from '@/components/ui';
+import { list, listItem } from '@/lib/motion';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -49,28 +52,26 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen px-6 justify-center">
-      <div className="w-full max-w-sm mx-auto space-y-8">
-        <div className="text-center flex flex-col items-center">
-          <RakshaLogo className="w-16 h-16 text-sos mb-5" />
-          <h1 className="text-[34px] leading-tight font-bold mb-1.5 tracking-[-0.03em]">Raksha</h1>
-          <p className="text-secondary">Your personal safety network</p>
-        </div>
+    <div className="flex flex-col min-h-screen px-5 justify-center pt-safe pb-safe">
+      <motion.div className="w-full max-w-sm mx-auto space-y-7 py-10" variants={list} initial="hidden" animate="show">
+        <motion.div variants={listItem} className="text-center flex flex-col items-center">
+          <span className="w-[84px] h-[84px] rounded-[26px] glass-elevated flex items-center justify-center mb-6">
+            <RakshaLogo className="w-12 h-12 text-sos" />
+          </span>
+          <h1 className="t-hero">Raksha</h1>
+          <p className="text-secondary font-medium mt-1.5">Your personal safety network</p>
+        </motion.div>
 
         {error && (
-          <div role="alert" className="p-4 bg-sos/10 rounded-2xl text-sos text-sm">
-            {error}
-          </div>
+          <Notice tone="sos" role="alert">{error}</Notice>
         )}
         {info && (
-          <div className="p-4 bg-safe/10 rounded-2xl text-safe text-sm">
-            {info}
-          </div>
+          <Notice tone="safe" role="status">{info}</Notice>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-6">
+        <motion.form variants={listItem} onSubmit={handleLogin} className="glass rounded-[28px] p-5 space-y-5">
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-secondary">Email</label>
+            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">Email</label>
             <input
               id="email"
               type="email"
@@ -78,13 +79,13 @@ export default function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+              className={inputCls}
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-secondary">Password</label>
+            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">Password</label>
             <input
               id="password"
               type="password"
@@ -92,36 +93,27 @@ export default function Login() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+              className={inputCls}
               placeholder="••••••••"
             />
           </div>
 
-          <button type="button" onClick={handleReset} className="text-sm text-secondary hover:text-fg -mt-2">
+          <button type="button" onClick={handleReset} className="text-[14px] font-semibold text-secondary hover:text-fg -mt-1 min-h-[44px] -my-2">
             Forgot password?
           </button>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-4 bg-ink text-on-ink hover:opacity-90 rounded-2xl font-semibold text-[17px] disabled:opacity-40 flex items-center justify-center gap-2"
-          >
-            {loading ? 'Signing in…' : (
-              <>
-                <LogIn className="w-5 h-5" />
-                Sign in
-              </>
-            )}
-          </button>
-        </form>
+          <Button type="submit" variant="primary" loading={loading}>
+            {loading ? 'Signing in…' : <><LogIn className="w-5 h-5" /> Sign in</>}
+          </Button>
+        </motion.form>
 
-        <p className="text-center text-secondary">
+        <motion.p variants={listItem} className="text-center text-secondary font-medium">
           Don&apos;t have an account?{' '}
           <Link href="/signup" className="text-fg font-semibold underline underline-offset-2">
             Sign up
           </Link>
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
     </div>
   );
 }

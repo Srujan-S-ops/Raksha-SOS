@@ -1,11 +1,15 @@
 "use client";
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calculator, Hand } from 'lucide-react';
 import { useAppStore } from '@/lib/Store';
 import { PageHeader, Card, SectionTitle, Toggle } from '@/components/ui';
+import { hapticsEnabled, setHapticsEnabled, haptic } from '@/lib/haptics';
 
 export default function AlertTriggersPage() {
   const { settings, updateSettings } = useAppStore();
+  const [haptics, setHaptics] = useState(true);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved preference after mount
+  useEffect(() => setHaptics(hapticsEnabled()), []);
 
   return (
     <div className="min-h-screen pb-32">
@@ -49,6 +53,18 @@ export default function AlertTriggersPage() {
               description="Listens for help / bachao while Raksha is open, then starts the same countdown. Uses the microphone and more battery."
               checked={settings.voiceDetection}
               onChange={(v) => updateSettings({ voiceDetection: v })}
+            />
+          </Card>
+        </section>
+
+        <section>
+          <SectionTitle>Feedback</SectionTitle>
+          <Card>
+            <Toggle
+              label="Vibration on touch"
+              description="A light tap when you press buttons and switches. SOS, its halfway point and alarms always vibrate, even with this off."
+              checked={haptics}
+              onChange={(v) => { setHapticsEnabled(v); setHaptics(v); if (v) haptic.selection(); }}
             />
           </Card>
         </section>

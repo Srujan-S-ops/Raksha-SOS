@@ -7,6 +7,9 @@ import { ref, set } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
 import { friendlyAuthError, passwordProblem, indianMobile, PENDING_PHONE_KEY } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
+import { motion } from 'motion/react';
+import { Button, Notice, inputCls } from '@/components/ui';
+import { list, listItem } from '@/lib/motion';
 import Link from 'next/link';
 import ConsentChecklist from '@/components/ConsentChecklist';
 import { NO_CONSENT, allGiven, recordConsent, type ConsentChoices } from '@/lib/consent';
@@ -71,23 +74,23 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen px-6 justify-center">
-      <div className="w-full max-w-sm mx-auto space-y-8">
-        <div className="text-center flex flex-col items-center">
-          <RakshaLogo className="w-14 h-14 text-sos mb-4" />
-          <h1 className="text-[30px] leading-tight font-bold mb-1.5 tracking-[-0.025em]">Create your account</h1>
-          <p className="text-secondary">Set up Raksha in under a minute.</p>
-        </div>
+    <div className="flex flex-col min-h-screen px-5 justify-center pt-safe pb-safe">
+      <motion.div className="w-full max-w-sm mx-auto space-y-7 py-10" variants={list} initial="hidden" animate="show">
+        <motion.div variants={listItem} className="text-center flex flex-col items-center">
+          <span className="w-[72px] h-[72px] rounded-[22px] glass-elevated flex items-center justify-center mb-5">
+            <RakshaLogo className="w-10 h-10 text-sos" />
+          </span>
+          <h1 className="t-title">Create your account</h1>
+          <p className="text-secondary font-medium mt-1.5">Set up Raksha in under a minute.</p>
+        </motion.div>
 
         {error && (
-          <div className="p-4 bg-sos/10 rounded-2xl text-sos text-sm">
-            {error}
-          </div>
+          <Notice tone="sos" role="alert">{error}</Notice>
         )}
 
-        <form onSubmit={handleSignUp} className="space-y-5">
+        <motion.form variants={listItem} onSubmit={handleSignUp} className="glass rounded-[28px] p-5 space-y-5">
           <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-secondary">Full name</label>
+            <label htmlFor="name" className="block text-[14px] font-semibold text-secondary">Full name</label>
             <input
               id="name"
               type="text"
@@ -96,13 +99,13 @@ export default function SignUp() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+              className={inputCls}
               placeholder="Jane Doe"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-secondary">Email</label>
+            <label htmlFor="email" className="block text-[14px] font-semibold text-secondary">Email</label>
             <input
               id="email"
               type="email"
@@ -110,13 +113,13 @@ export default function SignUp() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+              className={inputCls}
               placeholder="you@example.com"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="phone" className="text-sm font-medium text-secondary">Mobile number</label>
+            <label htmlFor="phone" className="block text-[14px] font-semibold text-secondary">Mobile number</label>
             <div className="flex items-center gap-2">
               <span className="field rounded-2xl px-3.5 py-3.5 text-[16px] text-secondary">+91</span>
               <input
@@ -128,7 +131,7 @@ export default function SignUp() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+                className={inputCls}
                 placeholder="98765 43210"
               />
             </div>
@@ -136,7 +139,7 @@ export default function SignUp() {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-secondary">Password</label>
+            <label htmlFor="password" className="block text-[14px] font-semibold text-secondary">Password</label>
             <input
               id="password"
               type="password"
@@ -144,7 +147,7 @@ export default function SignUp() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3.5 field rounded-2xl text-[16px]"
+              className={inputCls}
               placeholder="••••••••"
               minLength={8}
             />
@@ -153,27 +156,23 @@ export default function SignUp() {
 
           <ConsentChecklist value={consent} onChange={setConsent} />
 
-          <button
-            type="submit"
-            disabled={loading || !agreed}
-            className="w-full py-4 bg-ink text-on-ink hover:opacity-90 rounded-2xl font-semibold text-[17px] disabled:opacity-40"
-          >
+          <Button type="submit" variant="primary" loading={loading} disabled={!agreed}>
             {loading ? 'Creating account…' : 'Create account'}
-          </button>
-        </form>
+          </Button>
+        </motion.form>
 
-        <p className="text-xs text-tertiary text-center leading-relaxed">
+        <motion.p variants={listItem} className="t-caption text-tertiary text-center">
           Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
           <Link href="/legal" className="underline underline-offset-2">Legal documents</Link>
-        </p>
+        </motion.p>
 
-        <p className="text-center text-secondary">
+        <motion.p variants={listItem} className="text-center text-secondary font-medium">
           Already have an account?{' '}
           <Link href="/login" className="text-fg font-semibold underline underline-offset-2">
             Sign in
           </Link>
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
     </div>
   );
 }

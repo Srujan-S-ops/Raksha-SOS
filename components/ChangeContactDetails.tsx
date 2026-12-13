@@ -210,7 +210,7 @@ function PhoneSection({ phone, locked, onChanged }: { phone: string; locked: boo
           <form onSubmit={e => { e.preventDefault(); confirmWith(code); }} className="space-y-3">
             <label htmlFor="phone-code" className="text-sm text-secondary">6-digit code sent to the new number</label>
             <input id="phone-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
-                   onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className={`${inputCls} text-center tracking-[0.4em]`} />
+                   onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className={`${inputCls} text-center tracking-[0.4em] placeholder:tracking-normal`} />
             <div className="flex gap-2">
               <Button type="button" variant="secondary" onClick={() => { reset(); setOpen(false); }}>Cancel</Button>
               <Button type="submit" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify and change'}</Button>

@@ -98,7 +98,7 @@ function LockScreen() {
             <input
               id="lock-pin" ref={inputRef} type="password" inputMode="numeric" autoComplete="off" maxLength={6}
               value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="w-full field rounded-2xl px-4 py-3.5 text-center text-2xl tracking-[0.5em]"
+              className="w-full field rounded-[16px] px-4 min-h-[60px] py-3.5 text-center text-[26px] font-bold tracking-[0.5em] placeholder:tracking-normal placeholder:text-[16px] placeholder:font-medium"
             />
             {error && <p role="alert" className="text-[14px] text-sos text-center">{error}</p>}
             <button type="submit" disabled={checking || pin.length < 4}

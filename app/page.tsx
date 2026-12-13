@@ -8,7 +8,9 @@ import HoldSOSButton from '@/components/HoldSOSButton';
 import SetupChecklist from '@/components/SetupChecklist';
 import ConfirmSafeDialog from '@/components/ConfirmSafeDialog';
 import { deliveryText } from '@/components/EmergencyOverlay';
-import { Card, SectionTitle, Button, IconTile } from '@/components/ui';
+import { motion, AnimatePresence } from 'motion/react';
+import { Card, GlassCard, SectionTitle, Button, IconTile, IconButton } from '@/components/ui';
+import { spring, appear, list, listItem } from '@/lib/motion';
 import { translations, AppLanguage } from '@/lib/i18n';
 
 const HELPLINES = [
@@ -46,100 +48,121 @@ export default function Home() {
   const confirmStop = () => setConfirmingSafe(true);
 
   return (
-    <div className="min-h-screen pb-32">
+    <div className="min-h-screen pb-36">
       {/* Header */}
       <header className="pt-safe">
-        <div className="max-w-lg mx-auto px-5 pt-6 pb-1 flex items-center justify-between gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring.gentle}
+          className="max-w-lg mx-auto px-5 pt-7 pb-2 flex items-center justify-between gap-3"
+        >
           <div className="min-w-0">
-            <p className="text-secondary text-[15px]">{t.staySafe}{firstName ? ',' : ''}</p>
-            <h1 className="text-[30px] leading-tight font-bold tracking-[-0.025em] truncate">{firstName || 'Raksha'}</h1>
+            <p className="text-secondary text-[15px] font-semibold">{t.staySafe}{firstName ? ',' : ''}</p>
+            <h1 className="t-title truncate">{firstName || 'Raksha'}</h1>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={openCalculator}
-              aria-label="Open calculator disguise"
-              className="w-11 h-11 rounded-full glass flex items-center justify-center text-secondary"
-            >
+          <div className="flex items-center gap-2.5">
+            <IconButton label="Open calculator disguise" onClick={openCalculator} className="text-secondary">
               <Calculator className="w-[19px] h-[19px]" />
-            </button>
+            </IconButton>
             <Link
               href="/profile"
               aria-label="Profile"
-              className="relative w-11 h-11 rounded-full bg-ink text-on-ink flex items-center justify-center font-semibold text-[16px]"
+              className="relative w-11 h-11 rounded-full bg-ink text-on-ink flex items-center justify-center font-bold text-[16px] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_16px_-8px_rgb(14_18_48/0.6)]"
             >
               {(userName || 'U').trim().charAt(0).toUpperCase()}
               {contactRequests.length > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-sos ring-2 ring-[var(--bg)]" />}
             </Link>
           </div>
-        </div>
+        </motion.div>
       </header>
 
       <main className="max-w-lg mx-auto px-4 space-y-7">
         {/* Protection status */}
-        {authReady && (
-          accepted > 0 ? (
-            <div className="mx-1 flex items-center gap-2 text-[14px] font-medium text-safe">
-              <span className="relative flex w-2 h-2">
-                <span className="absolute inset-0 rounded-full bg-safe opacity-60 animate-ping" />
-                <span className="relative w-2 h-2 rounded-full bg-safe" />
-              </span>
-              Protected · {accepted} contact{accepted > 1 ? 's' : ''} will be alerted
-            </div>
-          ) : (
-            <Link href="/contacts" className="flex items-center gap-3 rounded-2xl bg-warn/12 px-4 py-3 text-warn">
-              <ShieldAlert className="w-5 h-5 shrink-0" />
-              <span className="flex-1 text-[14px] font-medium leading-snug">No contact has accepted yet, so SOS won&apos;t reach anyone.</span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
-            </Link>
-          )
-        )}
+        <div className="min-h-[44px]">
+          <AnimatePresence mode="wait" initial={false}>
+            {authReady && (accepted > 0 ? (
+              <motion.div key="protected" variants={appear} initial="hidden" animate="show" exit="exit"
+                className="glass-tinted rounded-full pl-3 pr-4 py-2.5 inline-flex items-center gap-2.5 text-[14px] font-bold text-safe"
+                style={{ ['--tint' as string]: 'var(--safe)' }}
+              >
+                <span className="relative flex w-2 h-2">
+                  <span className="absolute inset-0 rounded-full bg-safe opacity-60 animate-ping ambient-loop" />
+                  <span className="relative w-2 h-2 rounded-full bg-safe" />
+                </span>
+                Protected · {accepted} contact{accepted > 1 ? 's' : ''} will be alerted
+              </motion.div>
+            ) : (
+              <motion.div key="unprotected" variants={appear} initial="hidden" animate="show" exit="exit">
+                <Link href="/contacts" className="glass-tinted glass-interactive flex items-center gap-3 rounded-[20px] px-4 py-3.5 text-warn" style={{ ['--tint' as string]: 'var(--warn)' }}>
+                  <ShieldAlert className="w-5 h-5 shrink-0" />
+                  <span className="flex-1 text-[14px] font-bold leading-snug">No contact has accepted yet, so SOS won&apos;t reach anyone.</span>
+                  <ChevronRight className="w-4 h-4 shrink-0" />
+                </Link>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
 
-        {contactRequests.length > 0 && (
-          <Link href="/contacts" className="flex items-center gap-3 rounded-2xl bg-info/10 px-4 py-3 text-info">
-            <UserPlus className="w-5 h-5 shrink-0" />
-            <span className="flex-1 text-[14px] font-medium">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact</span>
-            <ChevronRight className="w-4 h-4 shrink-0" />
-          </Link>
-        )}
+        <AnimatePresence initial={false}>
+          {contactRequests.length > 0 && (
+            <motion.div key="requests" variants={appear} initial="hidden" animate="show" exit="exit">
+              <Link href="/contacts" className="glass-tinted glass-interactive flex items-center gap-3 rounded-[20px] px-4 py-3.5 text-info" style={{ ['--tint' as string]: 'var(--info)' }}>
+                <UserPlus className="w-5 h-5 shrink-0" />
+                <span className="flex-1 text-[14px] font-bold">{contactRequests.length === 1 ? '1 person wants' : `${contactRequests.length} people want`} you as a trusted contact</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* SOS */}
-        {activeAlert ? (
-          <Card className="p-6 text-center">
-            <div className="w-16 h-16 mx-auto rounded-full bg-sos/12 flex items-center justify-center mb-4">
-              <ShieldAlert className="w-8 h-8 text-sos" />
-            </div>
-            <p className="text-[19px] font-semibold tracking-[-0.01em]">
-              {activeAlert.level === 'red' ? 'SOS is active' : activeAlert.level === 'orange' ? 'Sharing your live location' : 'Contacts know you feel unsafe'}
-            </p>
-            <p role="status" className="text-[15px] text-secondary mt-1 mb-5">{deliveryText(alertDelivery).detail}</p>
-            <Button variant="safe" onClick={confirmStop}>I&apos;m safe now</Button>
-          </Card>
-        ) : (
-          <section className="pt-2">
-            <HoldSOSButton
-              label={t.sos}
-              onTrigger={() => triggerSOS('red')}
-              hint={accepted > 0
-                ? `Alerts ${accepted} trusted contact${accepted > 1 ? 's' : ''} with your live location and records a short clip.`
-                : 'Add a trusted contact so your SOS reaches someone.'}
-            />
-          </section>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {activeAlert ? (
+            <motion.div key="active" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={spring.gentle}>
+              <GlassCard material="glass-elevated" className="p-6 text-center overflow-hidden">
+                <div className="relative w-20 h-20 mx-auto mb-5">
+                  {activeAlert.level === 'red' && <>
+                    <span aria-hidden className="absolute inset-0 rounded-full bg-sos/30 sos-ring ambient-loop" />
+                    <span aria-hidden className="absolute inset-0 rounded-full bg-sos/30 sos-ring ambient-loop [animation-delay:1.2s]" />
+                  </>}
+                  <span className={`relative w-20 h-20 rounded-full flex items-center justify-center ${activeAlert.level === 'red' ? 'glass-sos' : ''}`}
+                    style={activeAlert.level === 'red' ? undefined : { color: 'var(--warn)', background: 'color-mix(in srgb, var(--warn) 14%, transparent)' }}>
+                    {activeAlert.level === 'yellow' ? <Eye className="w-9 h-9" /> : activeAlert.level === 'orange' ? <MapPin className="w-9 h-9" /> : <ShieldAlert className="w-9 h-9" />}
+                  </span>
+                </div>
+                <p className="t-headline">
+                  {activeAlert.level === 'red' ? 'SOS is active' : activeAlert.level === 'orange' ? 'Sharing your live location' : 'Contacts know you feel unsafe'}
+                </p>
+                <p role="status" className="text-[15px] text-secondary mt-1.5 mb-6 leading-snug">{deliveryText(alertDelivery).detail}</p>
+                <Button variant="safe" onClick={confirmStop}>I&apos;m safe now</Button>
+              </GlassCard>
+            </motion.div>
+          ) : (
+            <motion.section key="idle" className="pt-1" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={spring.gentle}>
+              <HoldSOSButton
+                label={t.sos}
+                onTrigger={() => triggerSOS('red')}
+                hint={accepted > 0
+                  ? `Alerts ${accepted} trusted contact${accepted > 1 ? 's' : ''} with your live location and records a short clip.`
+                  : 'Add a trusted contact so your SOS reaches someone.'}
+              />
+            </motion.section>
+          )}
+        </AnimatePresence>
 
         {/* Lower-level alerts */}
         {!activeAlert && (
-          <div className="grid grid-cols-2 gap-3">
-            <button onClick={() => triggerSOS('orange')} className="card text-left p-4 rounded-[20px] hover:bg-surface-2">
+          <motion.div className="grid grid-cols-2 gap-3" variants={list} initial="hidden" animate="show">
+            <motion.button variants={listItem} onClick={() => triggerSOS('orange')} className="card glass-interactive overflow-hidden text-left p-4 min-h-[124px] rounded-[24px] hover:bg-surface-2">
               <IconTile tone="info"><MapPin className="w-[18px] h-[18px]" /></IconTile>
-              <p className="font-semibold text-[15px] mt-3">Share location</p>
-              <p className="text-[13px] text-secondary mt-0.5">Contacts follow you live</p>
-            </button>
-            <button onClick={() => triggerSOS('yellow')} className="card text-left p-4 rounded-[20px] hover:bg-surface-2">
+              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">Share location</p>
+              <p className="t-caption text-secondary mt-0.5">Contacts follow you live</p>
+            </motion.button>
+            <motion.button variants={listItem} onClick={() => triggerSOS('yellow')} className="card glass-interactive overflow-hidden text-left p-4 min-h-[124px] rounded-[24px] hover:bg-surface-2">
               <IconTile tone="warn"><Eye className="w-[18px] h-[18px]" /></IconTile>
-              <p className="font-semibold text-[15px] mt-3">I feel unsafe</p>
-              <p className="text-[13px] text-secondary mt-0.5">Quietly let them know</p>
-            </button>
-          </div>
+              <p className="font-bold text-[15px] mt-3.5 tracking-[-0.01em]">I feel unsafe</p>
+              <p className="t-caption text-secondary mt-0.5">Quietly let them know</p>
+            </motion.button>
+          </motion.div>
         )}
 
         <SetupChecklist />
@@ -148,19 +171,19 @@ export default function Home() {
         <section>
           <SectionTitle>Emergency numbers</SectionTitle>
           <Card className="overflow-hidden">
-            <a href="tel:112" className="flex items-center gap-4 px-4 py-4 hover:bg-fill active:scale-100">
-              <span className="w-11 h-11 rounded-full bg-sos text-white flex items-center justify-center shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"><Phone className="w-5 h-5" /></span>
+            <a href="tel:112" className="flex items-center gap-4 px-4 py-4 hover:bg-fill active:bg-fill-strong active:scale-100">
+              <span className="w-12 h-12 rounded-full glass-sos flex items-center justify-center"><Phone className="w-5 h-5" /></span>
               <span className="flex-1">
-                <span className="block text-[22px] font-bold tracking-[-0.01em] tabular-nums">112</span>
-                <span className="block text-[13px] text-secondary">All emergencies · Police, fire, ambulance</span>
+                <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums leading-tight">112</span>
+                <span className="block t-caption text-secondary">All emergencies · Police, fire, ambulance</span>
               </span>
-              <ChevronRight className="w-4 h-4 text-tertiary" />
+              <ChevronRight className="w-4 h-4 text-tertiary" strokeWidth={2.4} />
             </a>
             <div className="grid grid-cols-3 border-t border-line divide-x divide-line">
               {HELPLINES.map(h => (
-                <a key={h.number} href={`tel:${h.number}`} className="py-3 hover:bg-fill text-center active:scale-100">
-                  <span className="block text-[17px] font-semibold tabular-nums">{h.number}</span>
-                  <span className="block text-[12px] text-secondary mt-0.5 leading-tight px-1">{t[h.key]}</span>
+                <a key={h.number} href={`tel:${h.number}`} className="py-3.5 min-h-[64px] hover:bg-fill active:bg-fill-strong text-center active:scale-100">
+                  <span className="block text-[18px] font-bold tabular-nums tracking-[-0.01em]">{h.number}</span>
+                  <span className="block text-[12px] text-secondary mt-0.5 leading-tight px-1 font-medium">{t[h.key]}</span>
                 </a>
               ))}
             </div>

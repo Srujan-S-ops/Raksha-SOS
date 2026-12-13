@@ -25,7 +25,7 @@ function useCooldown() {
 }
 
 function StepBadge({ n, done, active }: { n: number; done: boolean; active: boolean }) {
-  if (done) return <span className="w-7 h-7 rounded-full bg-safe text-white flex items-center justify-center shrink-0"><Check className="w-4 h-4" strokeWidth={3} /></span>;
+  if (done) return <span className="w-7 h-7 rounded-full bg-safe-fill text-white flex items-center justify-center shrink-0"><Check className="w-4 h-4" strokeWidth={3} /></span>;
   return <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[14px] font-semibold shrink-0 ${active ? 'bg-ink text-on-ink' : 'bg-fill text-tertiary'}`}>{n}</span>;
 }
 
@@ -223,7 +223,7 @@ export default function VerifyPage() {
                   <label htmlFor="code" className="sr-only">Code from SMS</label>
                   <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                     placeholder="••••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
-                    className={`${inputCls} text-center text-[22px] tracking-[0.5em]`} required />
+                    className={`${inputCls} text-center text-[22px] tracking-[0.5em] placeholder:tracking-normal placeholder:text-[16px]`} required />
                   <Button type="submit" disabled={phoneBusy || code.length !== 6}>{phoneBusy ? 'Checking…' : 'Verify number'}</Button>
                   <button type="button" onClick={resendCode} disabled={smsCooldown > 0 || phoneBusy}
                     className="w-full text-[14px] text-secondary disabled:opacity-50 py-1">

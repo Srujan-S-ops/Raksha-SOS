@@ -1,18 +1,22 @@
 "use client";
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+/**
+ * Raksha component kit ("Midnight Glass"). Every screen builds from these, so a change here
+ * changes the whole app consistently. Materials and tokens live in app/globals.css; springs in
+ * lib/motion.ts; haptics in lib/haptics.ts.
+ */
+import React, { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import BackButton from '@/components/BackButton';
+import { spring, appear } from '@/lib/motion';
+import { haptic } from '@/lib/haptics';
 
 /** Semantic colour for icons, badges and tinted tiles. */
 export type Tone = 'neutral' | 'sos' | 'safe' | 'warn' | 'info';
 
-const TILE: Record<Tone, string> = {
-  neutral: 'bg-fill text-fg',
-  sos: 'bg-sos/12 text-sos',
-  safe: 'bg-safe/12 text-safe',
-  warn: 'bg-warn/14 text-warn',
-  info: 'bg-info/12 text-info',
+const TONE_VAR: Record<Tone, string> = {
+  neutral: 'var(--fg-2)', sos: 'var(--sos)', safe: 'var(--safe)', warn: 'var(--warn)', info: 'var(--info)',
 };
 
 /** True once the page has scrolled past `threshold` px. */
@@ -29,16 +33,17 @@ function useScrolled(threshold = 8) {
 
 /** Standard screen wrapper: room for the floating tab bar. */
 export function Screen({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`min-h-screen pb-32 ${className}`}>{children}</div>;
+  return <div className={`min-h-screen pb-36 ${className}`}>{children}</div>;
 }
 
 /**
  * Top bar. Sub-pages (`back`) get a compact bar; tab pages get a large title.
- * Either way the bar is clear at the top and turns to liquid glass once content
- * scrolls underneath it, so there's no hard divider sitting over the page.
+ * The bar is clear at the top and turns to liquid glass once content scrolls under it, so
+ * there is no hard divider sitting over the page. On tab pages the large title hands over to
+ * a compact one in the bar, like iOS.
  */
 export function PageHeader({ title, subtitle, back = false, right }: { title: string; subtitle?: string; back?: boolean; right?: React.ReactNode }) {
-  const scrolled = useScrolled(back ? 4 : 44);
+  const scrolled = useScrolled(back ? 4 : 52);
   const bar = `fixed top-0 inset-x-0 z-30 pt-safe transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ${
     scrolled ? 'glass border-x-0 border-t-0 rounded-none' : 'border-b border-transparent'
   }`;
@@ -47,13 +52,13 @@ export function PageHeader({ title, subtitle, back = false, right }: { title: st
     return (
       <>
         <header className={bar}>
-          <div className="max-w-lg mx-auto px-2 h-12 grid grid-cols-[3rem_1fr_3rem] items-center">
+          <div className="max-w-lg mx-auto px-2 h-14 grid grid-cols-[3rem_1fr_3rem] items-center">
             <BackButton />
-            <h1 className="text-[17px] font-semibold text-center truncate tracking-[-0.01em]">{title}</h1>
+            <h1 className="text-[17px] font-bold text-center truncate tracking-[-0.015em]">{title}</h1>
             <div className="flex justify-end pr-2">{right}</div>
           </div>
         </header>
-        <div aria-hidden className="pt-safe"><div className="h-12" /></div>
+        <div aria-hidden className="pt-safe"><div className="h-14" /></div>
       </>
     );
   }
@@ -63,43 +68,69 @@ export function PageHeader({ title, subtitle, back = false, right }: { title: st
       {/* Compact title that appears in the glass bar once the large title scrolls away. */}
       <header aria-hidden className={`${bar} ${scrolled ? '' : 'pointer-events-none'}`}>
         <div className="max-w-lg mx-auto px-4 h-12 flex items-center justify-center">
-          <p className={`text-[17px] font-semibold tracking-[-0.01em] transition-opacity duration-200 ${scrolled ? 'opacity-100' : 'opacity-0'}`}>{title}</p>
+          <p className={`text-[17px] font-bold tracking-[-0.015em] transition-[opacity,translate] duration-300 ${scrolled ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'}`}>{title}</p>
         </div>
       </header>
       <div className="pt-safe">
-        <div className="max-w-lg mx-auto px-5 pt-8 pb-5 flex items-end justify-between gap-3">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={spring.gentle}
+          className="max-w-lg mx-auto px-5 pt-9 pb-6 flex items-end justify-between gap-3"
+        >
           <div className="min-w-0">
-            <h1 className="text-[32px] leading-[1.1] font-bold tracking-[-0.025em]">{title}</h1>
-            {subtitle && <p className="text-secondary text-[15px] mt-1.5">{subtitle}</p>}
+            <h1 className="t-title">{title}</h1>
+            {subtitle && <p className="text-secondary text-[15px] mt-2 leading-snug">{subtitle}</p>}
           </div>
           {right}
-        </div>
+        </motion.div>
       </div>
     </>
   );
 }
 
 export function Content({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <main className={`max-w-lg mx-auto px-4 space-y-7 ${className}`}>{children}</main>;
+  return <main className={`max-w-lg mx-auto px-4 space-y-8 ${className}`}>{children}</main>;
 }
 
+/** Solid content card. Text-heavy content lives here, not on glass, so it stays readable. */
 export function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`card rounded-[20px] ${className}`}>{children}</div>;
+  return <div className={`card rounded-[24px] ${className}`}>{children}</div>;
+}
+
+/** A floating glass panel, for summary/status surfaces that sit above content. */
+export function GlassCard({ children, className = '', material = 'glass' }: { children: React.ReactNode; className?: string; material?: 'glass' | 'glass-elevated' | 'glass-tinted' | 'glass-sos' | 'glass-dark' }) {
+  return <div className={`${material} rounded-[24px] ${className}`}>{children}</div>;
 }
 
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between px-1 mb-2">
-      <h2 className="text-[13px] font-semibold text-secondary uppercase tracking-[0.04em]">{children}</h2>
+    <div className="flex items-baseline justify-between px-1.5 mb-2.5">
+      <h2 className="t-label text-tertiary">{children}</h2>
       {action}
     </div>
   );
 }
 
-/** Rounded square holding an icon, tinted by meaning. */
+/**
+ * Rounded square holding an icon, tinted by meaning: a coloured glass tile with a lit top edge.
+ * The icon keeps the tone's colour so status never depends on the tile alone.
+ */
 export function IconTile({ children, tone = 'neutral', size = 'md' }: { children: React.ReactNode; tone?: Tone; size?: 'md' | 'lg' }) {
-  const dims = size === 'lg' ? 'w-14 h-14 rounded-2xl' : 'w-9 h-9 rounded-[10px]';
-  return <span className={`${dims} flex items-center justify-center shrink-0 ${TILE[tone]}`}>{children}</span>;
+  const dims = size === 'lg' ? 'w-14 h-14 rounded-[18px]' : 'w-9 h-9 rounded-[11px]';
+  const c = TONE_VAR[tone];
+  return (
+    <span
+      className={`${dims} flex items-center justify-center shrink-0`}
+      style={{
+        color: tone === 'neutral' ? 'var(--fg)' : c,
+        background: `linear-gradient(180deg, color-mix(in srgb, ${c} 18%, transparent), color-mix(in srgb, ${c} 9%, transparent))`,
+        boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px color-mix(in srgb, ${c} 14%, transparent)`,
+      }}
+    >
+      {children}
+    </span>
+  );
 }
 
 /** Tappable list row with icon, label, optional description and chevron. */
@@ -111,103 +142,279 @@ export function ListRow({ href, onClick, icon, tone = 'neutral', label, descript
     <>
       <IconTile tone={tone}>{icon}</IconTile>
       <span className="flex-1 min-w-0">
-        <span className="block font-medium text-[15px]">{label}</span>
-        {description && <span className="block text-[13px] text-secondary leading-snug mt-0.5">{description}</span>}
+        <span className="block font-semibold text-[15px] tracking-[-0.005em]">{label}</span>
+        {description && <span className="block t-caption text-secondary mt-0.5">{description}</span>}
       </span>
-      {detail && <span className={`text-[15px] shrink-0 ${detailTone === 'warn' ? 'text-warn font-medium' : 'text-tertiary'}`}>{detail}</span>}
-      <ChevronRight className="w-4 h-4 text-tertiary shrink-0" />
+      {detail && <span className={`text-[15px] shrink-0 ${detailTone === 'warn' ? 'text-warn font-semibold' : 'text-tertiary'}`}>{detail}</span>}
+      <ChevronRight className="w-4 h-4 text-tertiary shrink-0" strokeWidth={2.4} />
     </>
   );
-  const cls = 'flex items-center gap-3 px-4 py-3 w-full text-left hover:bg-fill active:bg-fill-strong active:scale-100 transition-colors';
+  const cls = 'flex items-center gap-3.5 px-4 min-h-[60px] py-3 w-full text-left hover:bg-fill active:bg-fill-strong active:scale-100 transition-colors';
   if (href && external) return <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>;
   if (href) return <Link href={href} className={cls}>{inner}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{inner}</button>;
 }
 
-/** Group of ListRows in one card, with inset dividers. */
+/** Group of ListRows in one card, with inset dividers (iOS grouped-list style). */
 export function ListGroup({ children }: { children: React.ReactNode }) {
   return <Card className="overflow-hidden [&>*+*]:border-t [&>*+*]:border-line">{children}</Card>;
 }
 
-type ButtonVariant = 'primary' | 'secondary' | 'sos' | 'safe' | 'danger' | 'plain';
+type ButtonVariant = 'primary' | 'secondary' | 'sos' | 'safe' | 'danger' | 'plain' | 'glass';
 
+/*
+ * Button materials. Each has a lit top edge (inset highlight) and, where it carries weight, a
+ * coloured shadow so it reads as lifted. All are glass-interactive: a highlight follows the finger.
+ */
 export const buttonStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-on-ink hover:opacity-90',
-  secondary: 'chip',
-  sos: 'bg-sos text-white hover:brightness-110 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_8px_20px_-10px_var(--sos)]',
-  safe: 'bg-safe text-white hover:brightness-110 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]',
-  danger: 'bg-sos/10 text-sos hover:bg-sos/15',
+  primary: 'glass-interactive bg-ink text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.2),0_10px_24px_-14px_rgb(14_18_48/0.7)] hover:opacity-95',
+  secondary: 'glass-interactive chip',
+  sos: 'glass-interactive glass-sos hover:brightness-110',
+  safe: 'glass-interactive bg-safe-fill text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-6px_14px_rgb(0_0_0/0.12),0_12px_26px_-14px_var(--safe)] hover:brightness-110',
+  danger: 'glass-interactive bg-sos/10 text-sos shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sos)_18%,transparent)] hover:bg-sos/15',
   plain: 'text-fg hover:bg-fill',
+  glass: 'glass glass-interactive text-fg',
 };
 
-export function Button({ children, variant = 'primary', size = 'lg', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'lg' | 'md' }) {
-  const pad = size === 'lg' ? 'py-3.5 px-4 text-[16px] rounded-2xl' : 'py-2.5 px-4 text-[15px] rounded-xl';
+/**
+ * The app's button. `loading` shows a spinner and blocks repeat taps without changing the
+ * label's width. The click handler runs immediately: animation never delays an action.
+ */
+export function Button({ children, variant = 'primary', size = 'lg', loading = false, className = '', disabled, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'lg' | 'md'; loading?: boolean }) {
+  const pad = size === 'lg' ? 'min-h-[54px] py-3.5 px-5 text-[16px] rounded-[18px]' : 'min-h-[46px] py-2.5 px-4 text-[15px] rounded-[14px]';
   return (
     <button
       {...props}
-      className={`w-full ${pad} font-semibold disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${buttonStyles[variant]} ${className}`}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={`relative overflow-hidden w-full ${pad} font-bold tracking-[-0.01em] disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2 ${buttonStyles[variant]} ${className}`}
     >
+      {loading && <Loader2 aria-hidden className="w-[18px] h-[18px] animate-spin shrink-0" />}
       {children}
     </button>
   );
 }
 
-export function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (v: boolean) => void; label: string; description?: string }) {
+/** Round glass icon button (header actions, floating controls). Always has an accessible label. */
+export function IconButton({ label, children, className = '', material = 'glass', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string; material?: 'glass' | 'glass-clear' | 'glass-dark' | 'plain' }) {
+  const m = material === 'plain' ? 'hover:bg-fill' : `${material} glass-interactive`;
   return (
-    <label className="flex items-start gap-3 px-4 py-3.5 cursor-pointer">
-      <span className="flex-1">
-        <span className="block font-medium text-[15px]">{label}</span>
-        {description && <span className="block text-[13px] text-secondary leading-snug mt-0.5">{description}</span>}
-      </span>
-      <input type="checkbox" className="sr-only peer" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span aria-hidden className="mt-0.5 w-[51px] h-[31px] rounded-full bg-fill-strong peer-checked:bg-safe relative transition-colors duration-200 shrink-0 after:absolute after:top-[2px] after:left-[2px] after:w-[27px] after:h-[27px] after:rounded-full after:bg-white after:shadow-[0_2px_6px_rgb(0_0_0/0.18),0_0_0_0.5px_rgb(0_0_0/0.04)] after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.32,0.72,0,1)] peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-info peer-focus-visible:outline-offset-2" />
-    </label>
+    <button type="button" aria-label={label} {...props} className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${m} ${className}`}>
+      {children}
+    </button>
   );
 }
 
 /**
- * Segmented control with a glass "lens" that slides to the selected option.
- * The lens moves from wherever it is, so tapping quickly between options stays smooth.
+ * iOS-style switch. A real checkbox (role="switch") covers the track, so it works with screen
+ * readers, keyboards and automation; the thumb springs across and stretches slightly while
+ * pressed, like the iOS 26 control.
  */
-export function Segmented<T extends string>({ value, onChange, options, label }: {
-  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: React.ReactNode }[]; label: string;
-}) {
-  const index = Math.max(0, options.findIndex(o => o.value === value));
-  const lens = useRef<HTMLSpanElement>(null);
-  const first = useRef(true);
-  useLayoutEffect(() => {
-    // No slide on first render: the lens should simply be there.
-    if (first.current && lens.current) { lens.current.style.transition = 'none'; first.current = false; requestAnimationFrame(() => { if (lens.current) lens.current.style.transition = ''; }); }
-  }, []);
+export function Toggle({ checked, onChange, label, description, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; description?: string; id?: string }) {
+  const auto = useId();
+  const inputId = id ?? auto;
+  const [pressed, setPressed] = useState(false);
   return (
-    <div role="radiogroup" aria-label={label} className="relative grid p-1 rounded-[14px] bg-fill" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
-      <span
-        ref={lens}
-        aria-hidden
-        className="absolute top-1 bottom-1 left-1 rounded-[10px] transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
-        style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)`, background: 'var(--lens-bg)', boxShadow: 'var(--lens-shadow)' }}
-      />
-      {options.map(o => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={`relative z-10 flex items-center justify-center gap-1.5 py-2 text-[14px] font-medium rounded-[10px] active:scale-100 transition-colors ${o.value === value ? 'text-fg' : 'text-secondary'}`}
-        >
-          {o.icon}{o.label}
-        </button>
-      ))}
+    <div className="flex items-start gap-3 px-4 py-3.5">
+      <label htmlFor={inputId} className="flex-1 cursor-pointer">
+        <span className="block font-semibold text-[15px] tracking-[-0.005em]">{label}</span>
+        {description && <span className="block t-caption text-secondary mt-0.5">{description}</span>}
+      </label>
+      <Switch id={inputId} checked={checked} onChange={onChange} pressed={pressed} setPressed={setPressed} label={label} />
     </div>
   );
 }
 
-/** Inline message: error, success, warning or info. */
+/** The switch control on its own (for custom rows). */
+export function Switch({ id, checked, onChange, label, pressed: pressedProp, setPressed: setPressedProp }: {
+  id?: string; checked: boolean; onChange: (v: boolean) => void; label: string; pressed?: boolean; setPressed?: (v: boolean) => void;
+}) {
+  const [pressedLocal, setPressedLocal] = useState(false);
+  const pressed = pressedProp ?? pressedLocal;
+  const setPressed = setPressedProp ?? setPressedLocal;
+  return (
+    <span className="relative mt-0.5 w-[52px] h-[32px] shrink-0" data-haptic="none">
+      <motion.span
+        aria-hidden
+        className="absolute inset-0 rounded-full"
+        animate={{ backgroundColor: checked ? 'var(--safe)' : 'var(--fill-2)' }}
+        transition={{ duration: 0.25 }}
+        style={{ boxShadow: 'inset 0 1px 2px rgb(0 0 0 / 0.08)' }}
+      />
+      <motion.span
+        aria-hidden
+        className="absolute top-[2px] h-[28px] rounded-full bg-white"
+        initial={false}
+        animate={{ left: checked ? (pressed ? 18 : 22) : 2, width: pressed ? 32 : 28 }}
+        transition={spring.lively}
+        style={{ boxShadow: '0 3px 8px rgb(0 0 0 / 0.16), 0 1px 1px rgb(0 0 0 / 0.06), inset 0 -1px 0 rgb(0 0 0 / 0.04)' }}
+      />
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        aria-label={label}
+        aria-checked={checked}
+        checked={checked}
+        onChange={(e) => { haptic.selection(); onChange(e.target.checked); }}
+        onPointerDown={() => setPressed(true)}
+        onPointerUp={() => setPressed(false)}
+        onPointerCancel={() => setPressed(false)}
+        onPointerLeave={() => setPressed(false)}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0 peer"
+      />
+      <span aria-hidden className="pointer-events-none absolute -inset-1 rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-info" />
+    </span>
+  );
+}
+
+/**
+ * Segmented control with a glass "lens" that glides to the selected option (a shared-layout
+ * animation, so it moves from wherever it is and stays smooth when tapped quickly).
+ */
+export function Segmented<T extends string>({ value, onChange, options, label }: {
+  value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: React.ReactNode }[]; label: string;
+}) {
+  const group = useId();
+  return (
+    <div role="radiogroup" aria-label={label} data-haptic="none" className="relative grid p-1 rounded-[16px] bg-fill shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)]" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+      {options.map(o => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => { if (!on) haptic.selection(); onChange(o.value); }}
+            className={`relative flex items-center justify-center gap-1.5 min-h-[40px] py-2 text-[14px] font-semibold rounded-[12px] active:scale-100 transition-colors ${on ? 'text-fg' : 'text-secondary'}`}
+          >
+            {on && (
+              <motion.span
+                layoutId={`seg-${group}`}
+                aria-hidden
+                className="absolute inset-0 rounded-[12px]"
+                style={{ background: 'var(--lens-bg)', boxShadow: 'var(--lens-shadow)' }}
+                transition={spring.lively}
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-1.5">{o.icon}{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Inline message: error, success, warning or info. Icon-free text keeps the colour meaning in words too. */
 export function Notice({ tone = 'info', children, role }: { tone?: 'sos' | 'safe' | 'warn' | 'info'; children: React.ReactNode; role?: string }) {
-  const styles = { sos: 'bg-sos/10 text-sos', safe: 'bg-safe/10 text-safe', warn: 'bg-warn/12 text-warn', info: 'bg-info/10 text-info' }[tone];
-  return <div role={role} className={`rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${styles}`}>{children}</div>;
+  const c = TONE_VAR[tone];
+  return (
+    <motion.div
+      role={role}
+      variants={appear}
+      initial="hidden"
+      animate="show"
+      className="rounded-[18px] px-4 py-3 text-[14px] leading-relaxed font-medium"
+      style={{
+        color: c,
+        background: `color-mix(in srgb, ${c} 10%, transparent)`,
+        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c} 16%, transparent)`,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Small status pill: coloured dot + text, so status never relies on colour alone. */
+export function StatusBadge({ tone = 'neutral', children, live = false }: { tone?: Tone; children: React.ReactNode; live?: boolean }) {
+  const c = TONE_VAR[tone];
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold tracking-[0.01em]"
+      style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}
+    >
+      <span className="relative flex w-1.5 h-1.5">
+        {live && <span className="absolute inset-0 rounded-full opacity-60 animate-ping ambient-loop" style={{ background: c }} />}
+        <span className="relative w-1.5 h-1.5 rounded-full" style={{ background: c }} />
+      </span>
+      {children}
+    </span>
+  );
+}
+
+/** Placeholder block while real content loads (never used to fake a delay). */
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <span aria-hidden className={`block skeleton rounded-[12px] ${className}`} />;
+}
+
+/**
+ * Circular progress ring. `value` is 0..1 and comes from real state (a timer, a hold); the ring
+ * springs to it so updates look continuous.
+ */
+export function ProgressRing({ value, size = 240, stroke = 10, color = 'var(--info)', track = 'var(--fill-2)', children }: {
+  value: number; size?: number; stroke?: number; color?: string; track?: string; children?: React.ReactNode;
+}) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const v = Math.min(1, Math.max(0, value));
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+        <motion.circle
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={circ}
+          initial={false}
+          animate={{ strokeDashoffset: circ * (1 - v) }}
+          transition={spring.gentle}
+          style={{ filter: `drop-shadow(0 0 8px color-mix(in srgb, ${color} 45%, transparent))` }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Bottom sheet / centred dialog with liquid-glass material, spring entrance, and the same path
+ * out as in. `dismissible` allows tap-outside and swipe-down; emergency confirmations pass
+ * false so a stray gesture can never dismiss them.
+ */
+export function Sheet({ open, onClose, children, dismissible = true, labelledBy, className = '' }: {
+  open: boolean; onClose?: () => void; children: React.ReactNode; dismissible?: boolean; labelledBy?: string; className?: string;
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[900] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+          <motion.div
+            className="absolute inset-0"
+            style={{ background: 'var(--scrim)' }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={dismissible ? onClose : undefined}
+          />
+          <motion.div
+            className={`relative w-full sm:max-w-sm glass-elevated rounded-t-[30px] sm:rounded-[30px] px-5 pt-3 pb-safe ${className}`}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={spring.sheet}
+            drag={dismissible ? 'y' : false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.05, bottom: 0.6 }}
+            onDragEnd={(_, info) => { if (dismissible && (info.offset.y > 110 || info.velocity.y > 600)) onClose?.(); }}
+          >
+            <div aria-hidden className="mx-auto mb-3 w-10 h-[5px] rounded-full bg-fill-strong" />
+            <div className="pb-4">{children}</div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
 }
 
 /** Text input styling shared by every form. */
-export const inputCls = 'w-full field rounded-xl px-4 py-3 text-[16px]';
+export const inputCls = 'w-full field rounded-[14px] px-4 min-h-[52px] py-3 text-[16px] font-medium';

@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import 'leaflet/dist/leaflet.css';
 import { AppProvider } from "@/lib/Store";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { FX_SCRIPT } from "@/lib/fxScript";
 import BottomNav from "@/components/BottomNav";
 import GlobalAlerts from "@/components/GlobalAlerts";
 import ThemeSync from "@/components/ThemeSync";
@@ -18,8 +20,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f3f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#070915" },
   ],
 };
 
@@ -32,15 +34,16 @@ export default function RootLayout({
     // data-theme is corrected by the inline script before first paint (light / dark / system).
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + FX_SCRIPT }} />
       </head>
       <body className="touch-manipulation">
         <AppProvider>
-          <ThemeSync />
-          {children}
-          <GlobalAlerts />
-          <AppLock />
-          <BottomNav />
+          <ThemeSync>
+            {children}
+            <GlobalAlerts />
+            <AppLock />
+            <BottomNav />
+          </ThemeSync>
         </AppProvider>
       </body>
     </html>
