@@ -67,7 +67,22 @@ const serverWalk = (walk: Walk, fix: Fix | null) => ({
 export async function armWalk(uid: string, walk: Walk, senderName: string, contacts: string[], fix: Fix | null = null) {
   if (!uid) return { exact: false };
   // Offline: queued by the database SDK and sent when the phone reconnects.
-  set(ref(db, `safeWalks/${uid}`), serverWalk(walk, fix)).catch(err => console.warn('Safe walk not recorded on the server', err?.code));
+  const path = ref(db, `safeWalks/${uid}`);
+  set(path, serverWalk(walk, fix)).catch(async err => {
+    // The server keeps a walk it already fired for a day, and the rules won't let it be re-armed
+    // (e.g. a walk started on another phone). Clear it and record this one, or the new walk would
+    // have no server backstop.
+    if (err?.code !== 'PERMISSION_DENIED' && !/permission/i.test(String(err?.message))) {
+      console.warn('Safe walk not recorded on the server', err?.code);
+      return;
+    }
+    try {
+      await remove(path);
+      await set(path, serverWalk(walk, fix));
+    } catch (e) {
+      console.warn('Safe walk not recorded on the server', (e as { code?: string })?.code);
+    }
+  });
   const r = await scheduleNativeWalk({
     uid, deadline: walk.deadline, graceMs: SAFE_WALK_GRACE_MS, destination: walk.destination,
     senderName, contacts, location: fix,

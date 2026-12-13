@@ -550,5 +550,13 @@ const strings: Record<string, string> = {
   "Use password": "पासवर्ड वापरा",
   "A fingerprint or face was added to this phone, so unlocking with them is off. Enter your Safety PIN, then turn it on again in Profile → Safety PIN if that was you.": "या फोनमध्ये एक फिंगरप्रिंट किंवा चेहरा जोडला गेला आहे, म्हणून त्यांनी उघडणे बंद केले आहे. तुमचा सेफ्टी PIN टाका, आणि ते तुम्हीच असाल तर प्रोफाइल → सेफ्टी PIN मध्ये पुन्हा चालू करा.",
   "Turn on unlocking with your fingerprint or face.": "फिंगरप्रिंट किंवा चेहऱ्याने उघडणे चालू करा.",
+  "Evidence clips": "पुरावा क्लिप",
+  "Clips recorded during your red SOS alerts. Contacts who received one can play it until you delete it.": "तुमच्या लाल SOS अलर्टदरम्यान रेकॉर्ड केलेल्या क्लिप. ज्या संपर्कांना क्लिप मिळाली आहे, ते तुम्ही ती हटवेपर्यंत ती चालवू शकतात.",
+  "No clips stored.": "कोणतीही क्लिप जतन केलेली नाही.",
+  "Clips stored: {count}": "जतन केलेल्या क्लिप: {count}",
+  "Clips deleted.": "क्लिप हटवल्या.",
+  "Could not delete. Check your connection.": "हटवता आले नाही. तुमचे कनेक्शन तपासा.",
+  "Delete every clip? Contacts will no longer be able to play them. This cannot be undone.": "प्रत्येक क्लिप हटवायची? संपर्क त्या पुन्हा चालवू शकणार नाहीत. हे पूर्ववत करता येणार नाही.",
+  "Delete all my clips": "माझ्या सर्व क्लिप हटवा",
 };
 export default strings;

@@ -94,6 +94,19 @@ test.describe('safe walk: server-side backstop', () => {
     await asha.context.close();
   });
 
+  test('a new walk is still recorded for the server when an old fired one is waiting for clean-up', async ({ browser }) => {
+    const asha = await signUp(browser, 'Asha');
+    // What the server leaves for a day after firing a missed check-in (e.g. one started on another phone).
+    await adminSet(`safeWalks/${asha.uid}`, { deadline: Date.now() - 3_600_000, graceMs: 30_000, startedAt: 1, status: 'fired', firedAt: Date.now() - 3_000_000 });
+    await asha.page.goto('/walk');
+    await asha.page.locator('#dest').fill('Home');
+    await asha.page.getByRole('button', { name: /Start 15-minute walk/ }).click();
+    await expect.poll(async () => (await adminGet<{ status: string }>(`safeWalks/${asha.uid}`))?.status).toBe('active');
+    const w = await adminGet<{ deadline: number }>(`safeWalks/${asha.uid}`);
+    expect(Math.abs(w!.deadline - (Date.now() + 15 * 60_000))).toBeLessThan(60_000);
+    await asha.context.close();
+  });
+
   test('an SOS the server sent for a missed check-in shows on the user’s phone and can be stopped', async ({ browser }) => {
     const asha = await signUp(browser, 'Asha');
     const bina = await signUp(browser, 'Bina');

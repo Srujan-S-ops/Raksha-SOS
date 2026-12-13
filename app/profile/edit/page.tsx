@@ -9,6 +9,7 @@ import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import { PageHeader, Card, SectionTitle, Button } from '@/components/ui';
 import DeleteAccountForm from '@/components/DeleteAccountForm';
 import ChangeContactDetails from '@/components/ChangeContactDetails';
+import EvidenceClips from '@/components/EvidenceClips';
 
 const inputCls = 'w-full field rounded-xl px-4 py-3 text-[16px]';
 
@@ -118,6 +119,8 @@ export default function EditProfilePage() {
             </Button>
           </Card>
         </form>
+
+        <EvidenceClips />
 
         <section>
           <SectionTitle>{t('Danger zone')}</SectionTitle>

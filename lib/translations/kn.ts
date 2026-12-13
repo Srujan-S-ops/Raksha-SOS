@@ -550,5 +550,13 @@ const strings: Record<string, string> = {
   "Use password": "ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ",
   "A fingerprint or face was added to this phone, so unlocking with them is off. Enter your Safety PIN, then turn it on again in Profile → Safety PIN if that was you.": "ಈ ಫೋನ್‌ಗೆ ಒಂದು ಬೆರಳಚ್ಚು ಅಥವಾ ಮುಖ ಸೇರಿಸಲಾಗಿದೆ, ಆದ್ದರಿಂದ ಅವುಗಳಿಂದ ತೆರೆಯುವುದನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಸೇಫ್ಟಿ PIN ನಮೂದಿಸಿ; ಅದು ನೀವೇ ಆಗಿದ್ದರೆ, ಪ್ರೊಫೈಲ್ → ಸೇಫ್ಟಿ PIN ನಲ್ಲಿ ಮತ್ತೆ ಆನ್ ಮಾಡಿ.",
   "Turn on unlocking with your fingerprint or face.": "ಬೆರಳಚ್ಚು ಅಥವಾ ಮುಖದಿಂದ ತೆರೆಯುವುದನ್ನು ಆನ್ ಮಾಡಿ.",
+  "Evidence clips": "ಸಾಕ್ಷ್ಯ ಕ್ಲಿಪ್‌ಗಳು",
+  "Clips recorded during your red SOS alerts. Contacts who received one can play it until you delete it.": "ನಿಮ್ಮ ಕೆಂಪು SOS ಎಚ್ಚರಿಕೆಗಳ ಸಮಯದಲ್ಲಿ ರೆಕಾರ್ಡ್ ಮಾಡಿದ ಕ್ಲಿಪ್‌ಗಳು. ಕ್ಲಿಪ್ ಪಡೆದ ಸಂಪರ್ಕಗಳು ನೀವು ಅದನ್ನು ಅಳಿಸುವವರೆಗೆ ಅದನ್ನು ಪ್ಲೇ ಮಾಡಬಹುದು.",
+  "No clips stored.": "ಯಾವುದೇ ಕ್ಲಿಪ್ ಸಂಗ್ರಹವಾಗಿಲ್ಲ.",
+  "Clips stored: {count}": "ಸಂಗ್ರಹಿಸಿದ ಕ್ಲಿಪ್‌ಗಳು: {count}",
+  "Clips deleted.": "ಕ್ಲಿಪ್‌ಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ.",
+  "Could not delete. Check your connection.": "ಅಳಿಸಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "Delete every clip? Contacts will no longer be able to play them. This cannot be undone.": "ಪ್ರತಿಯೊಂದು ಕ್ಲಿಪ್ ಅಳಿಸಬೇಕೇ? ಸಂಪರ್ಕಗಳು ಇನ್ನು ಅವುಗಳನ್ನು ಪ್ಲೇ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಆಗುವುದಿಲ್ಲ.",
+  "Delete all my clips": "ನನ್ನ ಎಲ್ಲಾ ಕ್ಲಿಪ್‌ಗಳನ್ನು ಅಳಿಸಿ",
 };
 export default strings;
