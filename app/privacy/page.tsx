@@ -25,7 +25,7 @@ const POINTS = [
   {
     icon: Database,
     title: 'What we store',
-    body: 'Your name, email and mobile number (for sign-in, verified when you sign up), the names and phone numbers of the trusted contacts you add, and the alerts, locations, messages and evidence clips sent between you and them. Nothing else, and never for ads.',
+    body: 'Your name and email (for sign-in; the email is verified when you sign up), the names and phone numbers of the trusted contacts you add, and the alerts, locations, messages and evidence clips sent between you and them. Nothing else, and never for ads.',
   },
   {
     icon: Lock,

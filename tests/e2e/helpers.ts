@@ -9,18 +9,20 @@ let n = 0;
 export const email = (who: string) => `${who}.${Date.now()}.${n++}@example.test`;
 
 const EMU = 'http://127.0.0.1:9099/emulator/v1/projects/demo-raksha';
-/** Unique Indian mobile number per test account (the emulator never sends real SMS). */
-export const mobile = () => `9${String(Date.now()).slice(-7)}${String(n++ % 100).padStart(2, '0')}`;
+/** How many SMS codes the Auth emulator has recorded (Raksha should never send one). */
+export async function smsCount() {
+  const { verificationCodes = [] } = await (await fetch(`${EMU}/verificationCodes`)).json();
+  return verificationCodes.length as number;
+}
 
-/** Fills in the sign-up form and lands on /verify, with nothing verified yet. */
-export async function startSignUp(browser: Browser, name: string, phone = mobile()) {
+/** Fills in the sign-up form and lands on /verify, with the email not yet verified. */
+export async function startSignUp(browser: Browser, name: string) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const mail = email(name.toLowerCase());
   await page.goto('/signup');
   await page.locator('#name').fill(name);
   await page.locator('#email').fill(mail);
-  await page.locator('#phone').fill(phone);
   await page.locator('#password').fill(PASSWORD);
   const submit = page.locator('button[type="submit"]');
   await expect(submit).toBeDisabled();
@@ -34,23 +36,7 @@ export async function startSignUp(browser: Browser, name: string, phone = mobile
   await expect(submit).toBeEnabled();
   await submit.click();
   await page.waitForURL(/\/verify/);
-  return { context, page, email: mail, phone, name };
-}
-
-/** Sends the SMS code and types the one the Auth emulator recorded. */
-export async function verifyPhone(page: Page, phone: string) {
-  const send = page.getByRole('button', { name: 'Send code by SMS' });
-  await expect(send.or(page.locator('#code'))).toBeVisible();
-  if (await send.isVisible()) await send.click(); // skip if the code was already sent
-  let code = '';
-  await expect.poll(async () => {
-    const { verificationCodes = [] } = await (await fetch(`${EMU}/verificationCodes`)).json();
-    code = verificationCodes.filter((c: { phoneNumber: string }) => c.phoneNumber === `+91${phone}`).pop()?.code ?? '';
-    return code;
-  }).not.toBe('');
-  await page.locator('#code').fill(code);
-  await page.getByRole('button', { name: 'Verify number' }).click();
-  await expect(page.getByText(`+91 ${phone.slice(0, 5)} ${phone.slice(5)} verified`)).toBeVisible();
+  return { context, page, email: mail, name };
 }
 
 /** Opens the verification link the Auth emulator recorded, then tells the app. */
@@ -68,7 +54,6 @@ export async function verifyEmail(page: Page, mail: string) {
 /** A fully verified new account, signed in on its own browser context. */
 export async function signUp(browser: Browser, name: string) {
   const acct = await startSignUp(browser, name);
-  await verifyPhone(acct.page, acct.phone);
   await verifyEmail(acct.page, acct.email);
   await acct.page.waitForURL(u => u.pathname === '/');
   const uid = await safetyId(acct.page);

@@ -31,7 +31,7 @@ export default function PrivacyDocument() {
               </tr>
             </thead>
             <tbody className="[&>tr]:border-t [&>tr]:border-line [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top">
-              <tr><td>Name, email, mobile number; password (handled by Google Firebase Authentication, we never see it)</td><td>Your account; verification by email link and SMS code so alerts come from real, verified people. Your mobile number is stored in Firebase Authentication and is not shown to other users. Contacts see only the name and number they saved for you themselves</td><td>Until you delete your account</td></tr>
+              <tr><td>Name, email; password (handled by Google Firebase Authentication, we never see it)</td><td>Your account; verification by email link so alerts come from real, verified people. We do not ask for or verify your own mobile number. A number verified by an earlier version of the app is removed from your account the next time you open it. Contacts see only the name and number they saved for you themselves</td><td>Until you delete your account</td></tr>
               <tr><td>Trusted contacts: the names and numbers you enter, and which accounts accepted you</td><td>Delivering your alerts; SMS backup; calling</td><td>Until you remove them or delete your account</td></tr>
               <tr><td>Precise location (with accuracy and time)</td><td>Shared with your accepted contacts <b>only while an alert or safe walk is active</b>. During an SOS on Android it keeps updating with the screen locked or the app closed, with a notification shown the whole time</td><td>Only the latest point; removed when the alert stops; alert deleted after 30 days</td></tr>
               <tr><td>Safe-walk record: end time, destination you typed, location at the start</td><td>Lets our server alert your contacts if your phone is off or offline when time runs out</td><td>Until you check in, or 24 hours after an alert was sent</td></tr>
@@ -54,7 +54,7 @@ export default function PrivacyDocument() {
       <Section id="sharing" title="3. Who receives your data">
         <List>
           <li><b>Your accepted trusted contacts</b> receive your name (as they saved it), alerts, location during an alert, messages and evidence clips.</li>
-          <li><b>Google (Firebase and Google Cloud)</b> is our Data Processor: Authentication (including sending the sign-up SMS code to your number and checking the request comes from the genuine app via Play Integrity or reCAPTCHA), Realtime Database, Storage, Cloud Functions and Cloud Messaging. Data is stored on Google servers in Singapore, and evidence clips in Mumbai, India.</li>
+          <li><b>Google (Firebase and Google Cloud)</b> is our Data Processor: Authentication (sign-in and the email verification link), Realtime Database, Storage, Cloud Functions and Cloud Messaging. Data is stored on Google servers in Singapore, and evidence clips in Mumbai, India.</li>
           <li><b>OpenStreetMap / Overpass API</b> receive the map area you view (and so your approximate location and IP address) to draw maps and find nearby help.</li>
           <li><b>Google Maps</b> opens only when you tap a navigation or place link. <b>YouTube</b> (privacy-enhanced mode) loads only when you open the self-defence videos. <b>Google speech recognition</b> may process audio only if you turn on voice detection.</li>
           <li><b>Authorities</b>, only when required by law, for example a valid order from a court or law-enforcement agency.</li>
@@ -73,7 +73,7 @@ export default function PrivacyDocument() {
         <p>Under the DPDP Act you have the right to:</p>
         <List>
           <li><b>access</b> a summary of your personal data and who it was shared with;</li>
-          <li><b>correct, complete or update</b> it (you can change your name, email and mobile number in Profile → Edit; a new email or number must be verified);</li>
+          <li><b>correct, complete or update</b> it (you can change your name and email in Profile → Edit; a new email must be verified);</li>
           <li><b>erase</b> it: delete your evidence clips in Profile → Edit profile → Evidence clips; delete your account in Profile → Edit → Delete my account, or at <Link href="/delete-account" className="underline">/delete-account</Link>, or email {contact} from your account&apos;s address with the subject &quot;Delete my Raksha account&quot; (done within 30 days);</li>
           <li><b>withdraw consent</b> at any time, as easily as you gave it, by deleting your account. Processing that already happened stays lawful. Without consent we cannot run Raksha for you;</li>
           <li><b>nominate</b> another person to exercise your rights if you die or become unable to;</li>

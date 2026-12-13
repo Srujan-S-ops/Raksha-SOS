@@ -39,7 +39,7 @@ export default function DeleteAccountScreen() {
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t('What is deleted')}</h2>
           <ul className="list-disc pl-5 space-y-1 text-secondary">
-            <li>{t('Your login (email address, verified mobile number and password)')}</li>
+            <li>{t('Your login (email address and password)')}</li>
             <li>{t('Your profile name')}</li>
             <li>{t('Your trusted contacts, contact requests and the permissions between you and other users')}</li>
             <li>{t('Alerts, live locations and messages in your inbox')}</li>

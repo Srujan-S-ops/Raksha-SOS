@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { ref, set } from 'firebase/database';
 import { auth, db } from '@/lib/firebase';
-import { friendlyAuthError, passwordProblem, indianMobile, PENDING_PHONE_KEY } from '@/lib/authErrors';
+import { friendlyAuthError, passwordProblem } from '@/lib/authErrors';
 import RakshaLogo from '@/components/RakshaLogo';
 import { motion } from 'motion/react';
 import { Button, Notice, inputCls } from '@/components/ui';
@@ -22,15 +22,15 @@ import { CONSENT_ORDER, NO_CONSENT, allGiven, recordConsent, type ConsentChoices
  * Never the password. (Reading a legal document doesn't leave the page, so nothing is lost then.)
  */
 const DRAFT_KEY = 'signupDraft';
-type Draft = { name: string; email: string; phone: string; consent: ConsentChoices };
+type Draft = { name: string; email: string; consent: ConsentChoices };
 
 function readDraft(): Draft | null {
   try {
     const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
-    if (!d || typeof d.name !== 'string' || typeof d.email !== 'string' || typeof d.phone !== 'string') return null;
+    if (!d || typeof d.name !== 'string' || typeof d.email !== 'string') return null;
     const consent = { ...NO_CONSENT };
     for (const key of CONSENT_ORDER) consent[key] = d.consent?.[key] === true;
-    return { name: d.name, email: d.email, phone: d.phone, consent };
+    return { name: d.name, email: d.email, consent };
   } catch {
     return null; // storage blocked or unreadable: start with an empty form
   }
@@ -39,7 +39,6 @@ function readDraft(): Draft | null {
 export default function SignUp() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,7 +55,6 @@ export default function SignUp() {
     if (draft) {
       setName(draft.name);
       setEmail(draft.email);
-      setPhone(draft.phone);
       setConsent(draft.consent);
     }
     setDraftRead(true);
@@ -64,9 +62,9 @@ export default function SignUp() {
   }, []);
   useEffect(() => {
     if (!draftRead) return;
-    const draft: Draft = { name, email, phone, consent };
+    const draft: Draft = { name, email, consent };
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage blocked: the form just isn't kept */ }
-  }, [draftRead, name, email, phone, consent]);
+  }, [draftRead, name, email, consent]);
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,12 +78,6 @@ export default function SignUp() {
     const cleanName = name.trim().slice(0, 60);
     if (!cleanName) {
       setError(t('Please enter your name.'));
-      setLoading(false);
-      return;
-    }
-    const mobile = indianMobile(phone);
-    if (!mobile) {
-      setError(t('Enter a valid 10-digit Indian mobile number.'));
       setLoading(false);
       return;
     }
@@ -106,11 +98,7 @@ export default function SignUp() {
       const { synced } = await recordConsent(user.uid, consent);
       await Promise.race([synced, new Promise(r => setTimeout(r, 8000))]);
       sendEmailVerification(user).catch(() => { /* can be resent from /verify */ });
-      // The number is confirmed by SMS on the next screen.
-      try {
-        sessionStorage.setItem(PENDING_PHONE_KEY, mobile);
-        sessionStorage.removeItem(DRAFT_KEY); // the account exists now
-      } catch { /* storage blocked: the number is typed again there */ }
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* the account exists now */ }
       router.replace('/verify');
     } catch (err) {
       setError(friendlyAuthError(err));
@@ -162,26 +150,6 @@ export default function SignUp() {
               className={inputCls}
               placeholder="you@example.com"
             />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="phone" className="block text-[14px] font-semibold text-secondary">{t('Mobile number')}</label>
-            <div className="flex items-center gap-2">
-              <span className="field rounded-2xl px-3.5 py-3.5 text-[16px] text-secondary">+91</span>
-              <input
-                id="phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                maxLength={16}
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className={inputCls}
-                placeholder="98765 43210"
-              />
-            </div>
-            <p className="text-xs text-tertiary">{t('We\'ll send a code by SMS to confirm it. Your number is never shown to other users.')}</p>
           </div>
 
           <div className="space-y-2">

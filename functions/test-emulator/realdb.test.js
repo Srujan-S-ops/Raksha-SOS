@@ -13,7 +13,7 @@ const { sendAlertPush, RED_PUSH_LIMIT } = require('../alertPush');
 const A = 'aliceAAAAAAAAAAAAAAAAAAAAAAA';
 const B = 'bobBBBBBBBBBBBBBBBBBBBBBBBBB';
 const quiet = { info() {}, warn() {}, error() {} };
-const verified = { getUser: async () => ({ emailVerified: true, phoneNumber: '+919876543210', disabled: false }) };
+const verified = { getUser: async () => ({ emailVerified: true, disabled: false }) };
 let app, db;
 
 before(() => {

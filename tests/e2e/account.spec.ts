@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { get, ref, set } from 'firebase/database';
 import { LEGAL } from '../../lib/legal';
-import { signUp, link, rawClient, closeRaw, adminGet, adminSet, setPins, unlock, mobile, PASSWORD } from './helpers';
+import { signUp, link, rawClient, closeRaw, adminGet, adminSet, setPins, unlock, PASSWORD } from './helpers';
 
 const EMU = 'http://127.0.0.1:9099/emulator/v1/projects/demo-raksha';
 type Consent = { terms: string; privacy: string; adult: boolean; sharing: boolean; notEmergency: boolean; platform: string; text: string; clientAt: number; acceptedAt: number };
@@ -155,7 +155,6 @@ test.describe('consent', () => {
     await page.goto('/signup');
     await page.locator('#name').fill('Meera');
     await page.locator('#email').fill('meera@example.test');
-    await page.locator('#phone').fill('98765 43210');
     await page.locator('#password').fill(PASSWORD);
     await page.locator('#agree-adult').check();
     await page.locator('#agree-terms').check();
@@ -175,7 +174,6 @@ test.describe('consent', () => {
     await expect(page).toHaveURL(/\/signup$/);
     await expect(page.locator('#name')).toHaveValue('Meera');
     await expect(page.locator('#email')).toHaveValue('meera@example.test');
-    await expect(page.locator('#phone')).toHaveValue('98765 43210');
     await expect(page.locator('#password')).toHaveValue(PASSWORD);
     await expect(page.locator('#agree-adult')).toBeChecked();
     await expect(page.locator('#agree-terms')).toBeChecked();
@@ -277,7 +275,7 @@ test.describe('appearance', () => {
   });
 });
 
-test.describe('changing email and mobile number', () => {
+test.describe('changing email', () => {
   test('a new email only takes effect after the link sent to it is opened', async ({ browser }) => {
     const a = await signUp(browser, 'Hema');
     const target = `hema.new.${Date.now()}@example.test`;
@@ -305,46 +303,33 @@ test.describe('changing email and mobile number', () => {
     await a.context.close();
   });
 
-  test('a new mobile number must be confirmed by SMS; one used by another account is refused', async ({ browser }) => {
-    const a = await signUp(browser, 'Isha');
-    const other = await signUp(browser, 'Jaya');
-    const sendTo = async (num: string) => {
-      await a.page.goto('/profile/edit');
-      await a.page.getByRole('button', { name: 'Change mobile number' }).click();
-      await a.page.locator('#new-phone').fill(num);
-      await a.page.locator('#phone-pw').fill(PASSWORD);
-      await a.page.getByRole('button', { name: 'Send code by SMS' }).click();
-      await expect(a.page.locator('#phone-code')).toBeVisible();
-      let code = '';
-      await expect.poll(async () => {
-        const { verificationCodes = [] } = await (await fetch(`${EMU}/verificationCodes`)).json();
-        code = verificationCodes.filter((c: { phoneNumber: string }) => c.phoneNumber === `+91${num}`).pop()?.code ?? '';
-        return code;
-      }).not.toBe('');
-      return code;
+});
+
+test.describe('numbers verified by older versions', () => {
+  // Before 14 Dec 2026 a verified mobile number was linked as a second way to sign in (anyone with the SIM
+  // could sign in by SMS). Raksha no longer needs it, so the app removes it the next time it opens.
+  test('an old linked mobile number is removed from the account when the app opens', async ({ browser }) => {
+    const a = await signUp(browser, 'Uma');
+    const phone = `+9198${String(Date.now()).slice(-8)}`;
+    const res = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-raksha/accounts:update', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+      body: JSON.stringify({ localId: a.uid, phoneNumber: phone }),
+    });
+    expect(res.ok).toBe(true);
+    const lookup = async () => {
+      const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-raksha/accounts:lookup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+        body: JSON.stringify({ localId: [a.uid] }),
+      });
+      const u = (await r.json()).users?.[0];
+      return { phone: u?.phoneNumber ?? null, providers: (u?.providerUserInfo ?? []).map((p: { providerId: string }) => p.providerId) };
     };
-
-    // Wrong code: nothing changes.
-    const fresh = mobile();
-    await sendTo(fresh);
-    await a.page.locator('#phone-code').fill('000000');
-    await a.page.getByRole('button', { name: 'Verify and change' }).click();
-    await expect(a.page.locator('[role="status"]').filter({ hasText: /code|wrong|invalid/i })).toBeVisible();
-
-    // Someone else's number is refused.
-    const taken = await sendTo(other.phone);
-    await a.page.locator('#phone-code').fill(taken);
-    await a.page.getByRole('button', { name: 'Verify and change' }).click();
-    await expect(a.page.getByText('This number is already linked to another Raksha account.')).toBeVisible();
-
-    // The right code for a new number works.
-    const code = await sendTo(fresh);
-    await a.page.locator('#phone-code').fill(code);
-    await a.page.getByRole('button', { name: 'Verify and change' }).click();
-    await expect(a.page.getByText('Mobile number changed and verified.')).toBeVisible();
-    await expect(a.page.getByText(`+91${fresh}`)).toBeVisible();
+    expect((await lookup()).phone).toBe(phone);
+    await a.page.reload();
+    await expect.poll(lookup).toEqual({ phone: null, providers: ['password'] });
+    // Still fully usable: alerts and contacts need only the verified email.
+    await a.page.goto('/');
+    await expect(a.page.getByRole('button', { name: /trusted contact/ })).toBeVisible();
     await a.context.close();
-    await other.context.close();
   });
-
 });

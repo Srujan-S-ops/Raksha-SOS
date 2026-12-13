@@ -6,7 +6,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebas
 
 const A = 'aliceAAAAAAAAAAAAAAAAAAAAAAA';
 const C = 'carolCCCCCCCCCCCCCCCCCCCCCCC';
-const VERIFIED = { email: 'a@example.test', email_verified: true, phone_number: '+919876543210' };
+const VERIFIED = { email: 'a@example.test', email_verified: true }; // no phone: Raksha no longer verifies one
 const clip = (uid) => `evidence/${uid}/alert_${uid}_${Date.now()}.webm`;
 const bytes = (n = 1024) => new Uint8Array(n);
 

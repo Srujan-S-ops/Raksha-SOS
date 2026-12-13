@@ -1,19 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { friendlyAuthError, passwordProblem, indianMobile } from '../../lib/authErrors.ts';
-
-describe('indianMobile', () => {
-  it('normalises common formats', () => {
-    for (const ok of ['9876543210', '+91 98765 43210', '09876543210', '919876543210', '98765-43210']) {
-      assert.equal(indianMobile(ok), '9876543210', ok);
-    }
-  });
-  it('rejects invalid numbers', () => {
-    for (const bad of ['', '12345', '5876543210', '98765432101', 'abcdefghij', '+1 202 555 0100', '٩٨٧٦٥٤٣٢١٠']) {
-      assert.equal(indianMobile(bad), null, bad);
-    }
-  });
-});
+import { friendlyAuthError, passwordProblem } from '../../lib/authErrors.ts';
 
 describe('passwordProblem', () => {
   it('requires 8+ chars with letters and digits', () => {

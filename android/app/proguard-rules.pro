@@ -8,9 +8,3 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# @capacitor-firebase/authentication has optional Facebook sign-in code. Raksha enables only the
-# phone provider (capacitor.config.ts) and doesn't ship the Facebook SDK, so these are never loaded.
--dontwarn com.facebook.CallbackManager$Factory
--dontwarn com.facebook.CallbackManager
--dontwarn com.facebook.FacebookCallback
--dontwarn com.facebook.login.LoginManager

@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     // Evidence clips: only the owner can upload, and only small audio/video files named after one of
-    // their own alerts (alert_<uid>_<time>.webm|mp4), from a verified account (email and phone).
+    // their own alerts (alert_<uid>_<time>.webm|mp4), from an account with a verified email.
     // Trusted contacts view a clip through its tokenised download URL, which is shared with them inside
     // the alert (protected by the database rules). Deleting the clip (or the account) revokes that URL.
     match /evidence/{ownerUid}/{fileName} {
@@ -12,7 +12,6 @@ service firebase.storage {
                     && request.auth != null
                     && request.auth.uid == ownerUid
                     && request.auth.token.email_verified == true
-                    && request.auth.token.phone_number != null
                     && fileName.matches('alert_' + ownerUid + '_[0-9]{10,16}[.](webm|mp4)')
                     && request.resource.size > 0
                     && request.resource.size < 15 * 1024 * 1024

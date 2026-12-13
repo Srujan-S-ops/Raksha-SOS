@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ref, set, serverTimestamp, get } from 'firebase/database';
-import { closeRaw, holdSOS, link, mobile, PASSWORD, rawClient, signUp, startSignUp, verifyEmail, verifyPhone } from './helpers';
+import { closeRaw, holdSOS, link, PASSWORD, rawClient, signUp, smsCount, startSignUp, verifyEmail } from './helpers';
 
 test.describe('public pages', () => {
   for (const path of ['/terms', '/privacy', '/delete-account']) {
@@ -37,100 +37,37 @@ test.describe('signup', () => {
     await page.goto('/signup');
     await page.locator('#name').fill('Weak');
     await page.locator('#email').fill(`weak.${Date.now()}@example.test`);
-    await page.locator('#phone').fill(mobile());
     await page.locator('#password').fill('123');
     await page.locator('#agree-all').check();
     await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL(/\/signup/);
   });
 
-  test('rejects a phone number that is not an Indian mobile', async ({ page }) => {
-    await page.goto('/signup');
-    await page.locator('#name').fill('Phone');
-    await page.locator('#email').fill(`phone.${Date.now()}@example.test`);
-    await page.locator('#phone').fill('12345');
-    await page.locator('#password').fill(PASSWORD);
-    await page.locator('#agree-all').check();
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
-    await expect(page).toHaveURL(/\/signup/);
+  // Each SMS costs money and Raksha is free: no mobile number is asked for and no SMS is ever sent.
+  test('asks for no mobile number and sends no SMS', async ({ browser }) => {
+    const before = await smsCount();
+    const a = await startSignUp(browser, 'Ria');
+    await expect(a.page.locator('#phone, #code')).toHaveCount(0);
+    await expect(a.page.getByText(/SMS|mobile number/i)).toHaveCount(0);
+    await verifyEmail(a.page, a.email);
+    await a.page.waitForURL(u => u.pathname === '/');
+    expect(await smsCount()).toBe(before);
+    await a.context.close();
   });
 
-  test('a new account must verify its phone and email before using the app', async ({ browser }) => {
+  test('a new account must verify its email before using the app', async ({ browser }) => {
     const a = await startSignUp(browser, 'Dia');
     await a.page.goto('/contacts');
     await expect(a.page).toHaveURL(/\/verify/); // kept here until verified
-    await verifyPhone(a.page, a.phone);
     await a.page.goto('/');
-    await expect(a.page).toHaveURL(/\/verify/); // email still missing
+    await expect(a.page).toHaveURL(/\/verify/);
     await verifyEmail(a.page, a.email);
     await a.page.waitForURL(u => u.pathname === '/');
     await a.context.close();
   });
-
-  test('one phone number cannot verify two accounts', async ({ browser }) => {
-    const first = await signUp(browser, 'Esha');
-    const second = await startSignUp(browser, 'Fara', first.phone);
-    await second.page.getByRole('button', { name: 'Send code by SMS' }).click();
-    // The number is only rejected once the code is confirmed.
-    await expect(second.page.locator('#code')).toBeVisible();
-    const { verificationCodes = [] } = await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-raksha/verificationCodes')).json();
-    await second.page.locator('#code').fill(verificationCodes.filter((c: { phoneNumber: string }) => c.phoneNumber === `+91${first.phone}`).pop().code);
-    await second.page.getByRole('button', { name: 'Verify number' }).click();
-    await expect(second.page.getByText('This number is already linked to another Raksha account.')).toBeVisible();
-    await first.context.close();
-    await second.context.close();
-  });
 });
 
-test.describe('phone and email verification', () => {
-  test('accepts the number written with +91, spaces or a leading 0', async ({ browser }) => {
-    const p = mobile();
-    const a = await startSignUp(browser, 'Gita', `+91 ${p.slice(0, 5)} ${p.slice(5)}`);
-    await verifyPhone(a.page, p); // the code goes to +91 and the same 10 digits
-    await a.context.close();
-    const q = mobile();
-    const b = await startSignUp(browser, 'Hema', `0${q}`);
-    await verifyPhone(b.page, q);
-    await b.context.close();
-  });
-
-  for (const bad of ['5123456789', '98765', '98765432101', 'abcdefghij']) {
-    test(`sign-up rejects "${bad}"`, async ({ page }) => {
-      await page.goto('/signup');
-      await page.locator('#name').fill('Bad');
-      await page.locator('#email').fill(`bad.${Date.now()}@example.test`);
-      await page.locator('#phone').fill(bad);
-      await page.locator('#password').fill(PASSWORD);
-      await page.locator('#agree-all').check();
-      await page.locator('button[type="submit"]').click();
-      await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible();
-      await expect(page).toHaveURL(/\/signup/);
-    });
-  }
-
-  test('a wrong SMS code is refused, the right one works', async ({ browser }) => {
-    const a = await startSignUp(browser, 'Isha');
-    await a.page.getByRole('button', { name: 'Send code by SMS' }).click();
-    await a.page.locator('#code').fill('000000');
-    await a.page.getByRole('button', { name: 'Verify number' }).click();
-    await expect(a.page.getByText('That code is not right. Check the SMS and try again.')).toBeVisible();
-    await a.page.locator('#code').fill('12');
-    await expect(a.page.getByRole('button', { name: 'Verify number' })).toBeDisabled(); // needs all 6 digits
-    await verifyPhone(a.page, a.phone);
-    await a.context.close();
-  });
-
-  test('"Change" goes back to the number, which can then be corrected', async ({ browser }) => {
-    const a = await startSignUp(browser, 'Jaya');
-    await a.page.getByRole('button', { name: 'Send code by SMS' }).click();
-    await a.page.getByRole('button', { name: 'Change' }).click();
-    const other = mobile();
-    await a.page.locator('#phone').fill(other);
-    await verifyPhone(a.page, other);
-    await a.context.close();
-  });
-
+test.describe('email verification', () => {
   test('an unverified account that signs in again is sent back to /verify', async ({ browser, page }) => {
     const a = await startSignUp(browser, 'Kavya');
     await a.context.close();
@@ -174,37 +111,26 @@ test.describe('phone and email verification', () => {
     await a.context.close();
   });
 
-  test('a deleted account frees its number for a new account', async ({ browser }) => {
+  test('Edit profile has no mobile number to change', async ({ browser }) => {
     const a = await signUp(browser, 'Oviya');
     await a.page.goto('/profile/edit');
-    await a.page.getByRole('button', { name: 'Delete my account' }).click();
-    await a.page.locator('#del-pw').fill(PASSWORD);
-    await a.page.locator('#del-word').fill('DELETE');
-    await a.page.getByRole('button', { name: 'Permanently delete account' }).click();
-    await a.page.waitForURL(/\/login/);
-    const b = await startSignUp(browser, 'Pooja', a.phone);
-    await verifyPhone(b.page, a.phone);
+    await expect(a.page.getByRole('heading', { name: 'Email' })).toBeVisible();
+    await expect(a.page.getByText(/mobile number/i)).toHaveCount(0);
     await a.context.close();
-    await b.context.close();
   });
 });
 
-test.describe('legal pages describe the phone number', () => {
-  test('privacy policy says why the number is collected and who sends the SMS', async ({ page }) => {
+test.describe('legal pages say no mobile number is collected', () => {
+  test('privacy policy: no own number, no SMS; still names the Data Protection Board', async ({ page }) => {
     await page.goto('/privacy');
-    await expect(page.getByText(/mobile number is stored in Firebase Authentication and is not shown to other users/)).toBeVisible();
-    await expect(page.getByText(/sending the sign-up SMS code/)).toBeVisible();
+    await expect(page.getByText(/We do not ask for or verify your own mobile number/)).toBeVisible();
+    await expect(page.getByText(/sign-up SMS/)).toHaveCount(0);
     await expect(page.getByText(/Data Protection Board of India/)).toBeVisible();
   });
 
-  test('delete-account page lists the verified number', async ({ page }) => {
+  test('delete-account page lists the login without a mobile number', async ({ page }) => {
     await page.goto('/delete-account');
-    await expect(page.getByText('Your login (email address, verified mobile number and password)')).toBeVisible();
-  });
-
-  test('sign-up tells people their number stays private', async ({ page }) => {
-    await page.goto('/signup');
-    await expect(page.getByText(/never shown to other users/)).toBeVisible();
+    await expect(page.getByText('Your login (email address and password)')).toBeVisible();
   });
 });
 

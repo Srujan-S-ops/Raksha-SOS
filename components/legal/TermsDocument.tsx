@@ -24,8 +24,8 @@ export default function TermsDocument() {
       <Section id="eligibility" title="1. Eligibility">
         <List>
           <li>You must be at least {LEGAL.minAge} years old and able to enter into a contract under Indian law.</li>
-          <li>You may hold only one account, in your own name, with an email address and mobile number that belong to you.</li>
-          <li>You must give accurate information and keep it up to date. If you change your email or mobile number, you must verify the new one in the app.</li>
+          <li>You may hold only one account, in your own name, with an email address that belongs to you.</li>
+          <li>You must give accurate information and keep it up to date. If you change your email, you must verify the new one in the app.</li>
         </List>
       </Section>
 
@@ -75,7 +75,7 @@ export default function TermsDocument() {
           <li>track, monitor, stalk or harass anyone, or add someone as a contact without their knowledge or consent;</li>
           <li>send false alerts, impersonate another person, or misuse emergency numbers;</li>
           <li>upload or send content that is unlawful, obscene, defamatory, invades privacy, infringes intellectual property, or harms children (see Rule 3(1)(b) of the IT Rules, 2021);</li>
-          <li>create accounts automatically, abuse SMS verification, or get around rate limits;</li>
+          <li>create accounts automatically, abuse email verification, or get around rate limits;</li>
           <li>probe, scan, reverse-engineer, overload or interfere with the Service, or access another person&apos;s data;</li>
           <li>use evidence clips for anything other than your safety and lawful purposes. A clip may capture other people; you are responsible for how you share it beyond your trusted contacts.</li>
         </List>

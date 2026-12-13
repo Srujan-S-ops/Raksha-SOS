@@ -67,7 +67,7 @@ function fakeDb(initial) {
   return { data, ref };
 }
 
-const verified = { emailVerified: true, phoneNumber: '+919876543210', disabled: false, displayName: 'Alice' };
+const verified = { emailVerified: true, disabled: false, displayName: 'Alice' }; // no phone: not verified by SMS any more
 const fakeAuth = (users) => ({ getUser: async (uid) => { if (!users[uid]) throw new Error('user-not-found'); return users[uid]; } });
 
 let db, auth;
@@ -128,7 +128,7 @@ describe('server-side safe walk check', () => {
     assert.equal((await run(afterGrace)).fired, 0);
   });
   it('does not send for an account that is no longer verified, disabled or deleted', async () => {
-    auth = fakeAuth({ [A]: { ...verified, phoneNumber: undefined } });
+    auth = fakeAuth({ [A]: { ...verified, emailVerified: false } });
     assert.equal((await run(afterGrace)).skipped, 1);
     assert.equal(db.data.users[B], undefined);
     db.data.safeWalks[A].status = 'active';

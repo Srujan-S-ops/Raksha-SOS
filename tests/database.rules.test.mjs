@@ -11,8 +11,8 @@ const C = 'carolCCCCCCCCCCCCCCCCCCCCCCC'; // stranger
 // (Revocation is tested by B removing links/B/A.)
 const TS = { '.sv': 'timestamp' };
 
-/** A fully verified account (email link opened and phone confirmed by SMS), like every real user. */
-const VERIFIED = (uid) => ({ email: `${uid}@example.test`, email_verified: true, phone_number: `+9198${uid.length}000000${uid.charCodeAt(0) % 10}` });
+/** A verified account (email link opened), like every real user. No phone number: Raksha no longer verifies one by SMS. */
+const VERIFIED = (uid) => ({ email: `${uid}@example.test`, email_verified: true });
 
 let env;
 const as = (uid) => env.authenticatedContext(uid, VERIFIED(uid)).database();
@@ -179,16 +179,17 @@ describe('read receipts ("seen")', () => {
   });
 });
 
-describe('verified accounts only (email and phone)', () => {
+describe('verified accounts only (email)', () => {
   it('an unverified account cannot send requests, accept, alert or message', async () => {
     await assertFails(unverified(C).ref(`contactRequests/${B}/${C}`).set({ fromName: 'Carol', timestamp: TS }));
     await assertFails(unverified(B).ref(`links/${B}/${C}`).set({ name: 'Carol', acceptedAt: TS }));
     await assertFails(unverified(A).ref(`users/${B}/incomingAlerts/${A1}`).set(alert(A, A1)));
     await assertFails(unverified(A).ref(`users/${B}/messages/m1`).set(msg(A, 'm1')));
   });
-  it('email verified but no phone is not enough, and neither is phone without email', async () => {
-    await assertFails(unverified(A, { email: 'a@x.test', email_verified: true }).ref(`users/${B}/incomingAlerts/${A1}`).set(alert(A, A1)));
+  it('a verified email is enough; a phone number alone (e.g. an old SMS-only sign-in) is not', async () => {
+    await assertSucceeds(unverified(A, { email: 'a@x.test', email_verified: true }).ref(`users/${B}/incomingAlerts/${A1}`).set(alert(A, A1)));
     await assertFails(unverified(A, { email: 'a@x.test', email_verified: false, phone_number: '+919876543210' }).ref(`users/${B}/incomingAlerts/${A1}`).set(alert(A, A1)));
+    await assertFails(unverified(A, { phone_number: '+919876543210' }).ref(`users/${B}/messages/m9`).set(msg(A, 'm9')));
   });
   it('an unverified account can still set up and delete its own data', async () => {
     await assertSucceeds(unverified(C).ref(`users/${C}/profile`).set({ name: 'Carol' }));

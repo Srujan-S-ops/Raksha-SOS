@@ -48,7 +48,7 @@ export default function DeleteAccountForm({ compact = false }: { compact?: boole
     <form onSubmit={confirm} className="text-left">
       <Card className="p-4 space-y-3 border-sos/30">
         <p className="text-sm text-secondary leading-relaxed">
-          {t('This permanently deletes your account, your verified mobile number, contacts, inbox, alerts and evidence clips. Your contacts will stop receiving your alerts.')}
+          {t('This permanently deletes your account, contacts, inbox, alerts and evidence clips. Your contacts will stop receiving your alerts.')}
           <b className="text-fg"> {t('This cannot be undone.')}</b>
         </p>
         <label htmlFor="del-pw" className="text-sm text-secondary">{t('Your password')}</label>

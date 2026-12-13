@@ -50,7 +50,7 @@ async function createIfAbsent(db, path, value) {
 
 /**
  * One scheduled run. `auth` is an Admin Auth (getUser), used to confirm the account is still
- * verified (email and phone), the same condition the database rules apply to users.
+ * verified (email), the same condition the database rules apply to users.
  * Returns counts for logs and tests.
  */
 async function processExpiredWalks({ db, auth, now = Date.now(), log = console }) {
@@ -105,7 +105,7 @@ async function processExpiredWalks({ db, auth, now = Date.now(), log = console }
     } catch (err) {
       user = null;
     }
-    if (!user || user.disabled || !user.emailVerified || !user.phoneNumber) {
+    if (!user || user.disabled || !user.emailVerified) {
       counts.skipped++;
       log.info('safe walk not sent: account not verified or gone', { outcome: 'unverified' });
       return;

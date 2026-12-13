@@ -3,7 +3,7 @@ import { t } from '@/lib/i18n';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
-import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
+import { onAuthStateChanged, signOut, updateProfile, unlink } from 'firebase/auth';
 import { ref, onValue, set, update, remove, get, serverTimestamp, query, orderByChild, limitToLast, limitToFirst, startAt, endAt } from 'firebase/database';
 import { consentIsCurrent, flushPendingConsent, hasPendingCurrentConsent, recordConsent, type ConsentChoices, type ConsentRecord } from '@/lib/consent';
 import { useAudioVault } from '@/hooks/useAudioVault';
@@ -90,11 +90,10 @@ export type AlertEvent = {
 
 interface AppContextType {
   authReady: boolean;
-  /** Signed in but email or phone not yet verified: the app stays on /verify until both are. */
+  /** Signed in but email not yet verified: the app stays on /verify until it is. */
   needsVerification: boolean;
   emailVerified: boolean;
-  phoneVerified: boolean;
-  /** Re-read the signed-in user (after opening the email link or confirming the SMS code). */
+  /** Re-read the signed-in user (after opening the email link). */
   refreshAuthUser: () => Promise<void>;
   userId: string;
   userName: string;
@@ -200,7 +199,6 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [userId, setUserId] = useState('');
   const [userName, setUserName] = useState('');
   const [emailVerified, setEmailVerified] = useState(false);
-  const [phoneVerified, setPhoneVerified] = useState(false);
   const [contactEntries, setContactEntries] = useState<Omit<Contact, 'status'>[]>([]);
   const [acceptedBy, setAcceptedBy] = useState<Record<string, boolean>>({});
   const [contactRequests, setContactRequests] = useState<ContactRequest[]>([]);
@@ -264,8 +262,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setUserId(user?.uid ?? '');
       setUserName(user ? clip(user.displayName || 'User', 60) : '');
       setEmailVerified(!!user?.emailVerified);
-      setPhoneVerified(!!user?.phoneNumber);
       setAuthReady(true);
+      // Older versions linked a mobile number verified by SMS, which also let anyone with that SIM sign
+      // in. Raksha no longer uses it: remove it (once; best effort, tried again next time on failure).
+      if (user?.providerData.some(p => p.providerId === 'phone')) {
+        unlink(user, 'phone').then(() => user.getIdToken(true)).catch(() => { /* offline: next launch */ });
+      }
       if (!user) {
         setContactEntries([]);
         setAcceptedBy({});
@@ -322,12 +324,12 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const user = auth.currentUser;
     if (!user) return;
     await user.reload();
-    // New ID token so the server also sees the verified email and phone.
+    // New ID token so the server also sees the verified email.
     await user.getIdToken(true).catch(() => {});
     setEmailVerified(!!auth.currentUser?.emailVerified);
-    setPhoneVerified(!!auth.currentUser?.phoneNumber);
   }, []);
-  const needsVerification = !!userId && !(emailVerified && phoneVerified);
+  // Email only. Phone numbers are not verified by SMS: each SMS costs money and Raksha is free.
+  const needsVerification = !!userId && !emailVerified;
 
   // --- Route guard. ---
   useEffect(() => {
@@ -1076,7 +1078,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <AppContext.Provider value={{
       authReady, userId, userName,
-      needsVerification, emailVerified, phoneVerified, refreshAuthUser,
+      needsVerification, emailVerified, refreshAuthUser,
       contacts, addContact, removeContact,
       contactRequests, acceptContactRequest, declineContactRequest,
       protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,

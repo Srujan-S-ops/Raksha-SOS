@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { startSignUp, verifyPhone, verifyEmail, signIn, PASSWORD } from './helpers';
+import { startSignUp, verifyEmail, signIn, PASSWORD } from './helpers';
 
 /**
  * Right after a new account is set up (or someone signs in on a new phone), Raksha asks once for
@@ -14,7 +14,6 @@ test.describe('first-run access request', () => {
   test('a new account is asked once, and Allow grants location, camera and microphone', async ({ browser }) => {
     const acct = await startSignUp(browser, 'Perm');
     await acct.context.clearPermissions();
-    await verifyPhone(acct.page, acct.phone);
     await verifyEmail(acct.page, acct.email);
     await acct.page.waitForURL(u => u.pathname === '/');
 
@@ -41,7 +40,6 @@ test.describe('first-run access request', () => {
   test('"Not now" closes it for good; access can still be given later from Profile', async ({ browser }) => {
     const acct = await startSignUp(browser, 'Later');
     await acct.context.clearPermissions();
-    await verifyPhone(acct.page, acct.phone);
     await verifyEmail(acct.page, acct.email);
     await acct.page.waitForURL(u => u.pathname === '/');
 
@@ -58,7 +56,6 @@ test.describe('first-run access request', () => {
 
   test('signing in on a new phone asks there too', async ({ browser }) => {
     const acct = await startSignUp(browser, 'Second');
-    await verifyPhone(acct.page, acct.phone);
     await verifyEmail(acct.page, acct.email);
     await acct.page.waitForURL(u => u.pathname === '/');
     await expect(primer(acct.page)).toHaveCount(0); // everything already allowed on the first phone
@@ -74,7 +71,6 @@ test.describe('first-run access request', () => {
   test('signing out and in again asks again if access is still missing', async ({ browser }) => {
     const acct = await startSignUp(browser, 'Again');
     await acct.context.clearPermissions();
-    await verifyPhone(acct.page, acct.phone);
     await verifyEmail(acct.page, acct.email);
     await acct.page.waitForURL(u => u.pathname === '/');
     await primer(acct.page).getByRole('button', { name: 'Not now' }).click();

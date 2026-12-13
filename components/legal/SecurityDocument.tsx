@@ -15,9 +15,9 @@ export default function SecurityDocument() {
 
       <Section id="account" title="1. Account protection">
         <List>
-          <li>Every account must verify its email address (by link) and mobile number (by SMS code) before it can send alerts, messages or contact requests. A changed email or number must be verified again.</li>
+          <li>Every account must verify its email address (by link) before it can send alerts, messages or contact requests. A changed email must be verified again. Nobody receives your alerts unless they accept your request in their own account.</li>
           <li>Passwords are handled by Google Firebase Authentication and are never stored or seen by us. Changing your password or email signs other devices out.</li>
-          <li>Sign-up and SMS requests are checked by Google (Play Integrity on Android, reCAPTCHA on the web) to block automated abuse.</li>
+          <li>Raksha does not send SMS codes and cannot be used to send SMS. New accounts from one network are limited by Google to block automated sign-ups.</li>
         </List>
       </Section>
 
