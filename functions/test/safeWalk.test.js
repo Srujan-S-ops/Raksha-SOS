@@ -3,7 +3,7 @@
 //   npm run test:functions
 const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { processExpiredWalks, SERVER_DELAY_MS, STALE_MS, FIRED_KEEP_MS } = require('../safeWalk');
+const { processExpiredWalks, SERVER_DELAY_MS, STALE_MS, FIRED_KEEP_MS, BATCH } = require('../safeWalk');
 
 const A = 'aliceAAAAAAAAAAAAAAAAAAAAAAA';
 const B = 'bobBBBBBBBBBBBBBBBBBBBBBBBBB';
@@ -29,25 +29,40 @@ function fakeDb(initial) {
   const ref = (path) => ({
     get: async () => snap(at(path)),
     remove: async () => setAt(path, undefined),
+    // Like Firebase: the update function first runs on the local copy, which may be empty (null), and
+    // returning undefined then aborts. Only a non-undefined answer is retried with the server's value.
     transaction: async (fn) => {
-      const next = fn(at(path) ?? null);
-      if (next === undefined) return { committed: false };
-      setAt(path, next);
-      return { committed: true };
+      const actual = at(path) ?? null;
+      let next = fn(null);
+      if (next === undefined) return { committed: false, snapshot: snap(actual) };
+      if (actual !== null) next = fn(JSON.parse(JSON.stringify(actual)));
+      if (next === undefined) return { committed: false, snapshot: snap(actual) };
+      setAt(path, next === null ? undefined : next);
+      return { committed: true, snapshot: snap(next) };
     },
-    orderByChild: (child) => ({
-      endAt: (max) => ({
-        limitToFirst: (n) => ({
-          get: async () => {
-            const all = Object.entries(at(path) || {})
-              .filter(([, v]) => v && typeof v[child] === 'number' && v[child] <= max)
-              .sort((a, b) => a[1][child] - b[1][child])
-              .slice(0, n);
-            return snap(all.length ? Object.fromEntries(all) : null);
-          },
-        }),
-      }),
-    }),
+    // Like the Admin SDK: orderByChild, then startAfter(value, key) / endAt / limitToFirst in any order.
+    orderByChild: (child) => {
+      const q = { after: null, max: Infinity, n: Infinity };
+      const api = {
+        startAfter: (value, key) => { q.after = [value, key]; return api; },
+        endAt: (max) => { q.max = max; return api; },
+        limitToFirst: (n) => { q.n = n; return api; },
+        get: async () => {
+          const cmp = ([ka, va], [kb, vb]) => (va - vb) || (ka < kb ? -1 : ka > kb ? 1 : 0);
+          const all = Object.entries(at(path) || {})
+            .filter(([, v]) => v && typeof v[child] === 'number' && v[child] <= q.max)
+            .map(([k, v]) => [k, v[child], v])
+            .sort((a, b) => cmp([a[0], a[1]], [b[0], b[1]]))
+            .filter(([k, v]) => !q.after || cmp([k, v], [q.after[1], q.after[0]]) > 0)
+            .slice(0, q.n)
+            .map(([k, , v]) => [k, v]);
+          // Like Firebase, forEach keeps the query's order.
+          return { key: null, exists: () => all.length > 0, val: () => (all.length ? Object.fromEntries(all) : null),
+            forEach: (fn) => all.forEach(([k, v]) => fn(snap(v, k))) };
+        },
+      };
+      return api;
+    },
   });
   return { data, ref };
 }
@@ -141,5 +156,15 @@ describe('server-side safe walk check', () => {
     assert.equal(db.data.safeWalks[A], undefined);
     assert.equal(db.data.safeWalks.junk, undefined);
     assert.equal(counts.cleaned, 2);
+  });
+  it('a day of already-fired walks cannot crowd a new missed check-in out of the run', async () => {
+    // More fired walks than one batch, all with older deadlines, waiting for their one-day clean-up.
+    for (let i = 0; i < BATCH + 20; i++) {
+      const uid = `fired${String(i).padStart(3, '0')}XXXXXXXXXXXXXXXXXX`;
+      db.data.safeWalks[uid] = { deadline: deadline - 3_600_000 - i, graceMs: 30_000, startedAt: 1, status: 'fired', firedAt: afterGrace - 60_000 };
+    }
+    const counts = await run(afterGrace);
+    assert.equal(counts.fired, 1, 'Alice’s walk still fires');
+    assert.equal(db.data.users[B].incomingAlerts[`alert_${A}_${deadline}`].level, 'red');
   });
 });

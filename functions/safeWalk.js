@@ -20,8 +20,13 @@ const MAX_GRACE_MS = 5 * 60 * 1000;
 const STALE_MS = 12 * 60 * 60 * 1000;
 /** Fired walks are kept this long so the user's phone can pick the alert up, then removed. */
 const FIRED_KEEP_MS = 24 * 60 * 60 * 1000;
-/** Walks handled per run (bounded work and cost; the next run picks up the rest). */
+/** Walks read per page, and pages per run (bounded work and cost; the next run picks up the rest). */
 const BATCH = 100;
+/**
+ * Fired walks stay listed for a day (FIRED_KEEP_MS) and sort first, because their deadlines are older.
+ * Reading further pages keeps a day's worth of them from crowding a new missed check-in out of the run.
+ */
+const MAX_PAGES = 10;
 const MAX_CONTACTS = 50;
 
 const isUid = (s) => typeof s === 'string' && /^[A-Za-z0-9]{20,64}$/.test(s);
@@ -50,35 +55,49 @@ async function createIfAbsent(db, path, value) {
  */
 async function processExpiredWalks({ db, auth, now = Date.now(), log = console }) {
   const counts = { checked: 0, fired: 0, missed: 0, skipped: 0, cleaned: 0 };
-  const snap = await db.ref('safeWalks').orderByChild('deadline').endAt(now - SERVER_DELAY_MS).limitToFirst(BATCH).get();
-  if (!snap.exists()) return counts;
-  const entries = [];
-  snap.forEach((child) => { entries.push([child.key, child.val()]); });
+  let after = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    let q = db.ref('safeWalks').orderByChild('deadline');
+    if (after) q = q.startAfter(after[0], after[1]);
+    const snap = await q.endAt(now - SERVER_DELAY_MS).limitToFirst(BATCH).get();
+    if (!snap.exists()) break;
+    const entries = [];
+    snap.forEach((child) => { entries.push([child.key, child.val()]); });
+    for (const [uid, walk] of entries) await processWalk(uid, walk);
+    if (entries.length < BATCH) break;
+    const [lastKey, lastWalk] = entries[entries.length - 1];
+    after = [lastWalk && typeof lastWalk.deadline === 'number' ? lastWalk.deadline : null, lastKey];
+  }
+  return counts;
 
-  for (const [uid, walk] of entries) {
+  async function processWalk(uid, walk) {
     counts.checked++;
     if (!isUid(uid) || !walk || typeof walk.deadline !== 'number') {
       await db.ref(`safeWalks/${uid}`).remove();
       counts.cleaned++;
-      continue;
+      return;
     }
     if (walk.status === 'fired') {
       if (now - (walk.firedAt || walk.deadline) > FIRED_KEEP_MS) {
         await db.ref(`safeWalks/${uid}`).remove();
         counts.cleaned++;
       }
-      continue;
+      return;
     }
     const grace = typeof walk.graceMs === 'number' ? Math.min(MAX_GRACE_MS, Math.max(0, walk.graceMs)) : DEFAULT_GRACE_MS;
-    if (now < walk.deadline + grace + SERVER_DELAY_MS) continue;
+    if (now < walk.deadline + grace + SERVER_DELAY_MS) return;
 
     const alertId = `alert_${uid}_${walk.deadline}`;
-    // Claim it first so two overlapping runs can't both send.
+    // Claim it first so two overlapping runs can't both send. Firebase first runs this on its local
+    // copy, which may be empty: answer null then (never undefined, which would abort for good), and
+    // Firebase runs it again with the server's value. A walk that is really gone commits as null.
     const claim = await db.ref(`safeWalks/${uid}`).transaction((cur) => {
-      if (!cur || cur.status !== 'active' || cur.deadline !== walk.deadline) return undefined;
+      if (cur === null) return null;
+      if (cur.status !== 'active' || cur.deadline !== walk.deadline) return undefined;
       return { ...cur, status: 'fired', firedAt: now, alertId };
     });
-    if (!claim.committed) continue;
+    const claimed = claim.committed && claim.snapshot && claim.snapshot.exists() ? claim.snapshot.val() : null;
+    if (!claimed || claimed.status !== 'fired' || claimed.firedAt !== now) return;
 
     let user;
     try {
@@ -89,7 +108,7 @@ async function processExpiredWalks({ db, auth, now = Date.now(), log = console }
     if (!user || user.disabled || !user.emailVerified || !user.phoneNumber) {
       counts.skipped++;
       log.info('safe walk not sent: account not verified or gone', { outcome: 'unverified' });
-      continue;
+      return;
     }
 
     const [profileSnap, contactsSnap] = await Promise.all([
@@ -135,7 +154,6 @@ async function processExpiredWalks({ db, auth, now = Date.now(), log = console }
     }
     log.info('safe walk expired', { outcome: stale ? 'missed' : 'fired', contacts: linked.length });
   }
-  return counts;
 }
 
-module.exports = { processExpiredWalks, SERVER_DELAY_MS, STALE_MS, FIRED_KEEP_MS, BATCH };
+module.exports = { processExpiredWalks, SERVER_DELAY_MS, STALE_MS, FIRED_KEEP_MS, BATCH, MAX_PAGES };

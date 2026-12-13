@@ -19,11 +19,20 @@
 const { onValueCreated } = require('firebase-functions/v2/database');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger } = require('firebase-functions');
-const admin = require('firebase-admin');
+// firebase-admin 14 has only the per-service API (getDatabase, getMessaging, getAuth). The old
+// namespaced form was removed; using it made every run fail (found 13 Dec 2026, test/wiring.test.js).
+const { initializeApp } = require('firebase-admin/app');
+const { getDatabase } = require('firebase-admin/database');
+const { getMessaging } = require('firebase-admin/messaging');
+const { getAuth } = require('firebase-admin/auth');
 const { sendAlertPush } = require('./alertPush');
 const { processExpiredWalks } = require('./safeWalk');
 
-admin.initializeApp();
+initializeApp();
+
+/** The real clients both functions use (exported so the wiring test checks exactly these). */
+const services = () => ({ db: getDatabase(), messaging: getMessaging(), auth: getAuth() });
+exports.services = services;
 
 // Must match the Realtime Database's own region.
 const DB_REGION = 'asia-southeast1';
@@ -42,9 +51,10 @@ exports.notifyIncomingAlert = onValueCreated(
   async (event) => {
     const { uid, alertId } = event.params;
     try {
+      const { db, messaging } = services();
       const outcome = await sendAlertPush({
-        db: admin.database(),
-        messaging: admin.messaging(),
+        db,
+        messaging,
         uid,
         alertId,
         alert: event.data.val(),
@@ -69,7 +79,8 @@ exports.checkSafeWalks = onSchedule(
   },
   async () => {
     try {
-      const counts = await processExpiredWalks({ db: admin.database(), auth: admin.auth(), log: logger });
+      const { db, auth } = services();
+      const counts = await processExpiredWalks({ db, auth, log: logger });
       if (counts.checked) logger.info('safe walks checked', counts);
     } catch (err) {
       // Code and message in the text too, so they show in `firebase functions:log` (no user data in either).
