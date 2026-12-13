@@ -35,7 +35,7 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (closing) return; // already leaving; ignore a second submit
+    if (closing || checking) return; // already leaving or checking; ignore a second submit
     if (!pinConfigured) { haptic.sosStopped(); return onSafe(); }
     setChecking(true);
     const attempt = await attemptPin(userId, pin);
@@ -72,6 +72,8 @@ function DialogBody({ closing, title, description, onSafe, onDuress, onCancel }:
               maxLength={6}
               autoFocus
               value={pin}
+              // Read-only while the PIN is checked: the box is cleared afterwards, so typing would be lost.
+              readOnly={checking}
               aria-invalid={!!error || undefined}
               onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setError(''); }}
               className={`${inputCls} text-center text-[26px] tracking-[0.5em] font-bold placeholder:tracking-normal`}

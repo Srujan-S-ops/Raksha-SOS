@@ -132,6 +132,9 @@ function LockScreen() {
             <label htmlFor="lock-pin" className="block text-[14px] text-secondary text-center">{t('Enter your Safety PIN')}</label>
             <input
               id="lock-pin" ref={inputRef} type="password" inputMode="numeric" autoComplete="off" maxLength={6}
+              // Read-only while a PIN is checked (~0.1 s on a phone): the box is cleared when the check
+              // ends, so anything typed meanwhile would be lost.
+              readOnly={checking} aria-busy={checking || undefined}
               value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               className="w-full field rounded-[16px] px-4 min-h-[60px] py-3.5 text-center text-[26px] font-bold tracking-[0.5em] placeholder:tracking-normal placeholder:text-[16px] placeholder:font-medium"
             />
