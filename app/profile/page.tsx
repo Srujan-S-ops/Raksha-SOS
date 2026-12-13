@@ -43,7 +43,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Profile" back />
-      <div className="max-w-lg mx-auto px-4 pt-3 space-y-7">
+      <div className="stagger max-w-lg mx-auto px-4 pt-3 space-y-7">
 
         {/* Profile card */}
         <Card className="p-5 flex items-center gap-4">
@@ -119,7 +119,7 @@ export default function ProfilePage() {
             <ListRow onClick={copyId} icon={<Copy className="w-[18px] h-[18px]" />}
               label="Copy my Safety ID" description="Share it only with people you trust."
               detail={copied ? 'Copied' : undefined} />
-            <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full text-left text-sos hover:bg-sos/5 active:scale-100">
+            <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full text-left text-sos hover:bg-sos/5">
               <IconTile tone="sos"><LogOut className="w-[18px] h-[18px]" /></IconTile>
               <span className="font-medium text-[15px]">Log out</span>
             </button>

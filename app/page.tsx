@@ -171,7 +171,7 @@ export default function Home() {
         <section>
           <SectionTitle>Emergency numbers</SectionTitle>
           <Card className="overflow-hidden">
-            <a href="tel:112" className="flex items-center gap-4 px-4 py-4 hover:bg-fill active:bg-fill-strong active:scale-100">
+            <a href="tel:112" className="flex items-center gap-4 px-4 py-4 hover:bg-fill active:bg-fill-strong data-[pressed]:bg-fill-strong">
               <span className="w-12 h-12 rounded-full glass-sos flex items-center justify-center"><Phone className="w-5 h-5" /></span>
               <span className="flex-1">
                 <span className="block text-[24px] font-extrabold tracking-[-0.02em] tabular-nums leading-tight">112</span>
@@ -181,7 +181,7 @@ export default function Home() {
             </a>
             <div className="grid grid-cols-3 border-t border-line divide-x divide-line">
               {HELPLINES.map(h => (
-                <a key={h.number} href={`tel:${h.number}`} className="py-3.5 min-h-[64px] hover:bg-fill active:bg-fill-strong text-center active:scale-100">
+                <a key={h.number} href={`tel:${h.number}`} className="py-3.5 min-h-[64px] hover:bg-fill active:bg-fill-strong data-[pressed]:bg-fill-strong text-center">
                   <span className="block text-[18px] font-bold tabular-nums tracking-[-0.01em]">{h.number}</span>
                   <span className="block text-[12px] text-secondary mt-0.5 leading-tight px-1 font-medium">{t[h.key]}</span>
                 </a>

@@ -17,7 +17,7 @@ export default function LegalIndexPage() {
   return (
     <div className="min-h-screen pb-16">
       <PageHeader title="Legal" back />
-      <main className="max-w-lg mx-auto px-4 pt-4 space-y-4">
+      <main className="stagger max-w-lg mx-auto px-4 pt-4 space-y-4">
         <p className="text-sm text-secondary">Raksha is operated by {operator}. Questions: {contact}. Last updated {LEGAL.lastUpdated}.</p>
         <NotEmergencyServiceNotice />
         {DOCS.map(({ href, icon: Icon, title, body, version }) => (

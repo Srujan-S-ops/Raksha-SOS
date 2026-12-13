@@ -66,7 +66,7 @@ export default function BottomNav() {
               href={href}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => { if (!isActive) haptic.selection(); }}
-              className={`relative flex flex-col items-center justify-center gap-[3px] min-h-[54px] pt-1.5 pb-1 rounded-full text-[10.5px] font-bold tracking-[0.01em] active:scale-100 transition-colors duration-300 ${isActive ? 'text-fg' : 'text-tertiary hover:text-secondary'}`}
+              className={`relative flex flex-col items-center justify-center gap-[3px] min-h-[54px] pt-1.5 pb-1 rounded-full text-[10.5px] font-bold tracking-[0.01em] transition-colors duration-300 ${isActive ? 'text-fg' : 'text-tertiary hover:text-secondary'}`}
             >
               {isActive && (
                 <motion.span

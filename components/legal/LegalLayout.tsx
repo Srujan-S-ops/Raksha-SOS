@@ -21,7 +21,7 @@ export function LegalPage({ title, version, children }: { title: string; version
   return (
     <div className="min-h-screen pb-16">
       <PageHeader title={title} back />
-      <main className="max-w-lg mx-auto px-4 pt-4 space-y-7">
+      <main className="stagger max-w-lg mx-auto px-4 pt-4 space-y-7">
         <p className="text-sm text-secondary">
           Version {version} · Last updated {LEGAL.lastUpdated}
         </p>

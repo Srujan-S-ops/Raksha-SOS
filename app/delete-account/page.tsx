@@ -12,7 +12,7 @@ export default function DeleteAccountPage() {
   return (
     <div className="min-h-screen pb-16">
       <PageHeader title="Delete your account" back />
-      <main className="max-w-lg mx-auto px-4 pt-4 space-y-7 text-[15px] leading-relaxed">
+      <main className="stagger max-w-lg mx-auto px-4 pt-4 space-y-7 text-[15px] leading-relaxed">
         <p className="text-secondary">
           How to permanently delete your <strong>{LEGAL.appName}</strong> account and data. {LEGAL.appName} is published by {operator}.
         </p>

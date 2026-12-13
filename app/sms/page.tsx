@@ -27,7 +27,7 @@ export default function SMSConfigPage() {
   return (
     <div className="min-h-screen pb-36">
       <PageHeader title="SMS backup message" back />
-      <div className="max-w-lg mx-auto px-4 pt-2 space-y-7">
+      <div className="stagger max-w-lg mx-auto px-4 pt-2 space-y-7">
         <div className="flex gap-3.5 items-start px-1">
           <IconTile tone="warn"><MessageSquareText className="w-[18px] h-[18px]" /></IconTile>
           <p className="text-secondary text-[15px] font-medium leading-snug">

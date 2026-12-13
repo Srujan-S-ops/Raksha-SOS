@@ -14,7 +14,7 @@ export default function AlertTriggersPage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Alert triggers" back />
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
+      <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-6">
         <section>
           <SectionTitle>Always available</SectionTitle>
           <Card className="divide-y divide-line">

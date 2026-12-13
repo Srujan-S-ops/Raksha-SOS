@@ -43,6 +43,8 @@ export default function RootLayout({
             <GlobalAlerts />
             <AppLock />
             <BottomNav />
+            {/* Frosted strip under the phone's status bar, so the clock stays readable over scrolled content. */}
+            <div aria-hidden className="status-scrim" />
           </ThemeSync>
         </AppProvider>
       </body>

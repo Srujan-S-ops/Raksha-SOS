@@ -112,6 +112,7 @@ export default function HoldSOSButton({ onTrigger, label, hint }: { onTrigger: (
         <button
           type="button"
           data-haptic="none"
+          data-press="none"
           aria-label={`${label}. ${hint}`}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); begin(e.timeStamp); }}
           onPointerUp={cancel}

@@ -90,7 +90,7 @@ export function PageHeader({ title, subtitle, back = false, right }: { title: st
 }
 
 export function Content({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <main className={`max-w-lg mx-auto px-4 space-y-8 ${className}`}>{children}</main>;
+  return <main className={`stagger max-w-lg mx-auto px-4 space-y-8 ${className}`}>{children}</main>;
 }
 
 /** Solid content card. Text-heavy content lives here, not on glass, so it stays readable. */
@@ -149,7 +149,7 @@ export function ListRow({ href, onClick, icon, tone = 'neutral', label, descript
       <ChevronRight className="w-4 h-4 text-tertiary shrink-0" strokeWidth={2.4} />
     </>
   );
-  const cls = 'flex items-center gap-3.5 px-4 min-h-[60px] py-3 w-full text-left hover:bg-fill active:bg-fill-strong active:scale-100 transition-colors';
+  const cls = 'flex items-center gap-3.5 px-4 min-h-[60px] py-3 w-full text-left hover:bg-fill active:bg-fill-strong data-[pressed]:bg-fill-strong transition-colors';
   if (href && external) return <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>;
   if (href) return <Link href={href} className={cls}>{inner}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{inner}</button>;
@@ -287,7 +287,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
             role="radio"
             aria-checked={on}
             onClick={() => { if (!on) haptic.selection(); onChange(o.value); }}
-            className={`relative flex items-center justify-center gap-1.5 min-h-[40px] py-2 text-[14px] font-semibold rounded-[12px] active:scale-100 transition-colors ${on ? 'text-fg' : 'text-secondary'}`}
+            className={`relative flex items-center justify-center gap-1.5 min-h-[40px] py-2 text-[14px] font-semibold rounded-[12px] transition-colors ${on ? 'text-fg' : 'text-secondary'}`}
           >
             {on && (
               <motion.span

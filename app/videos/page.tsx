@@ -30,7 +30,7 @@ export default function DefenseVideosPage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Self-defence videos" back />
-      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
+      <div className="stagger max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       <div className="flex flex-col gap-6">
         {videos.map((vid) => (

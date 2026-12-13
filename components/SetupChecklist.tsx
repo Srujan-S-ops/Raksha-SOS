@@ -68,13 +68,13 @@ export default function SetupChecklist() {
                 <span className="line-through text-[15px]">{s.label}</span>
               </span>
             ) : s.href ? (
-              <Link href={s.href} className="flex items-center gap-3 px-4 py-3 hover:bg-fill active:scale-100">
+              <Link href={s.href} className="flex items-center gap-3 px-4 py-3 hover:bg-fill">
                 <span className="w-5 h-5 rounded-full border-[1.5px] border-tertiary" />
                 <span className="flex-1 text-[15px]">{s.label}</span>
                 <ChevronRight className="w-4 h-4 text-tertiary" />
               </Link>
             ) : (
-              <button onClick={s.onClick} className="flex items-center gap-3 px-4 py-3 w-full text-left hover:bg-fill active:scale-100">
+              <button onClick={s.onClick} className="flex items-center gap-3 px-4 py-3 w-full text-left hover:bg-fill">
                 <span className="w-5 h-5 rounded-full border-[1.5px] border-tertiary" />
                 <span className="flex-1 text-[15px]">{s.label}</span>
                 <ChevronRight className="w-4 h-4 text-tertiary" />

@@ -10,7 +10,7 @@ export default function LanguagePage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Language" back />
-      <div className="max-w-lg mx-auto px-4 pt-4">
+      <div className="stagger max-w-lg mx-auto px-4 pt-4">
         <Card className="divide-y divide-line overflow-hidden" >
           <div role="radiogroup" aria-label="Language">
             {languages.map(l => (

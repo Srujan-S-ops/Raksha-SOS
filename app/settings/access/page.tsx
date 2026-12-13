@@ -39,7 +39,7 @@ export default function AccessPage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="App access" back />
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-4">
+      <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-4">
         <p className="text-sm text-secondary px-1">
           Allow these now so nothing pops up and slows you down during an emergency.
         </p>

@@ -25,7 +25,7 @@ export default function MessagesPage() {
     <div className="min-h-screen pb-32">
       
       <PageHeader title="Alert inbox" back />
-      <div className="max-w-lg mx-auto px-4 pt-2 space-y-6">
+      <div className="stagger max-w-lg mx-auto px-4 pt-2 space-y-6">
 
       {inbox.length === 0 ? (
         <div className="flex flex-col items-center justify-center text-center text-secondary px-8 py-16">

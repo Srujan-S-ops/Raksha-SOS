@@ -2,9 +2,9 @@
 <resources>
     <!-- Light theme. Matches the bg colour in app/globals.css so the system bars blend in.
          values-night/colors.xml holds the dark-mode colours. -->
-    <color name="colorPrimary">#F4F4F6</color>
-    <color name="colorPrimaryDark">#F4F4F6</color>
-    <color name="colorAccent">#D92D20</color>
-    <color name="appBackground">#F4F4F6</color>
+    <color name="colorPrimary">#F2F3F8</color>
+    <color name="colorPrimaryDark">#F2F3F8</color>
+    <color name="colorAccent">#D4283A</color>
+    <color name="appBackground">#F2F3F8</color>
     <bool name="lightSystemBars">true</bool>
 </resources>

@@ -43,7 +43,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Privacy & security" back />
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-3">
+      <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-3">
         <p className="text-secondary text-sm px-1 pb-2">Raksha is built to keep you safe without giving away your privacy. In plain words:</p>
         {POINTS.map(({ icon: Icon, title, body }) => (
           <Card key={title} className="p-4 flex gap-3">

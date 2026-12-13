@@ -66,7 +66,7 @@ export default function PinSettingsPage() {
   return (
     <div className="min-h-screen pb-32">
       <PageHeader title="Safety PIN" back />
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-6">
+      <div className="stagger max-w-lg mx-auto px-4 pt-4 space-y-6">
         <Card className="p-4 space-y-3 text-sm text-secondary leading-relaxed">
           <p className="flex gap-3"><KeyRound className="w-5 h-5 text-safe shrink-0" />
             <span><b className="text-fg">Safety PIN</b> is needed to open Raksha and to end an alert or a safe walk, so nobody can stop it or read your alerts by grabbing your phone. SOS and calling 112 always work from the lock screen.</span></p>

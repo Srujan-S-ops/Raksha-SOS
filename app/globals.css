@@ -209,20 +209,13 @@
     user-select: none;
   }
   /*
-   * Press feel, for every tappable thing in the app. The press lands instantly (60 ms ease-out
-   * compression); the release springs back with a small overshoot. This is a CSS approximation
-   * of a spring (damping ≈ 0.7) so it costs nothing per button. Actions never wait on it: the
-   * click fires on release exactly as before. Components with their own physics opt out with
-   * active:scale-100 or by animating `transform` themselves.
+   * Press motion (the squeeze and spring-back) for every tappable thing is driven from
+   * lib/feel.ts with the Web Animations API, so it works whatever transition classes a control
+   * has. Here only colours ease, so a pressed row or chip changes tone smoothly.
    */
   button:not(:disabled), a[href] {
-    transition-property: scale, color, background-color, border-color, opacity, filter, box-shadow, translate;
-    transition-duration: 420ms;
-    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  button:not(:disabled):active, a[href]:active {
-    scale: 0.965;
-    transition-duration: 70ms;
+    transition-property: color, background-color, border-color, opacity, box-shadow;
+    transition-duration: 220ms;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   :focus-visible {
@@ -404,6 +397,22 @@
 }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
+/* Behind the phone's status bar (the app draws edge-to-edge). Zero height in a desktop browser. */
+@layer components {
+  .status-scrim {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    z-index: 2000;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+  html[data-fx="lite"] .status-scrim { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  @media (prefers-reduced-transparency: reduce) { .status-scrim { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+}
+
 /* Phone notch / gesture-bar spacing. In the Android app, Capacitor injects --safe-area-inset-*. */
 @utility pb-safe {
   padding-bottom: max(var(--safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem);
@@ -474,11 +483,20 @@ html[data-hidden] .ambient-loop, html[data-hidden] .ambient-loop * { animation-p
 .sos-breathe { animation: sos-breathe 4s ease-in-out infinite; }
 .sos-ring { animation: sos-ring 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
 
-html,
-body {
-  max-width: 100vw;
+/*
+ * The page scrolls on the viewport (html). The body must not become a scroll box of its own:
+ * with overflow-x: hidden on both html and body, the body turned into an un-scrollable scroller
+ * whose overscroll-behavior: none stopped touch scrolling from ever reaching the page, so the
+ * Android app could not be scrolled at all. overflow-x: clip hides sideways overflow without
+ * making the body a scroller; overscroll-behavior on html applies to the viewport itself.
+ */
+html {
   overflow-x: hidden;
   overscroll-behavior-y: none;
+}
+body {
+  max-width: 100vw;
+  overflow-x: clip;
 }
 
 /*
@@ -501,6 +519,24 @@ body {
 .anim-pop-in { animation: pop-in 340ms cubic-bezier(0.32, 0.72, 0, 1); }
 .anim-pop-out { animation: pop-out 180ms ease-in forwards; }
 .anim-rise-in { animation: rise-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+
+/*
+ * Screen entrance: a screen's sections rise in one after another when it opens (or when a new
+ * section appears). Critically damped, no bounce: things that simply arrive shouldn't wobble.
+ * Fill mode is `backwards` only, so nothing stays transformed once the motion ends. Dialogs and
+ * anything with its own entrance animation are left alone.
+ */
+@keyframes stagger-rise { from { opacity: 0; translate: 0 16px; } }
+.stagger > :not([role="dialog"], [role="alertdialog"], [aria-modal], [class*="anim-"]) {
+  animation: stagger-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(6) { animation-delay: 200ms; }
+.stagger > :nth-child(7) { animation-delay: 240ms; }
+.stagger > :nth-child(n+8) { animation-delay: 280ms; }
 @media (min-width: 640px) {
   /* Centred dialog on wide screens: grow in place instead of sliding. */
   .anim-sheet-in { animation-name: pop-in; }
@@ -516,7 +552,7 @@ body {
   /* Keep a gentle cross-fade instead of movement, so state changes stay readable. */
   .anim-sheet-in, .anim-pop-in { animation: fade-in 150ms ease-out !important; }
   .anim-sheet-out, .anim-pop-out { animation: fade-out 150ms ease-in forwards !important; }
-  button:not(:disabled):active, a[href]:active { scale: none; }
+  .stagger > * { animation: none !important; }
   .sos-breathe, .sos-ring { animation: none !important; }
 }
 

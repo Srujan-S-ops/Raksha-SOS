@@ -10,7 +10,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen pb-16">
       <PageHeader title="About" back />
-      <main className="max-w-lg mx-auto px-4 pt-6 space-y-7">
+      <main className="stagger max-w-lg mx-auto px-4 pt-6 space-y-7">
         <section className="text-center">
           <RakshaLogo className="w-16 h-16 mx-auto text-sos" />
           <h2 className="text-2xl font-bold tracking-[-0.02em] mt-3">{LEGAL.appName}</h2>
