@@ -18,8 +18,9 @@ const firebaseConfig = {
 
 // End-to-end tests only (npm run test:e2e): talk to the local Firebase emulators with a fake
 // "demo-" project, so tests never touch real users. Release builds never set this flag.
-const useEmulators = process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === '1';
-const config = useEmulators
+export const useEmulators = process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === '1';
+/** The project config in use (the emulator one in tests). */
+export const config = useEmulators
   ? { ...firebaseConfig, projectId: 'demo-raksha', storageBucket: 'demo-raksha.appspot.com', databaseURL: 'https://demo-raksha-default-rtdb.firebaseio.com' }
   : firebaseConfig;
 

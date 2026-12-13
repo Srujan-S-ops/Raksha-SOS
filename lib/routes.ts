@@ -1,5 +1,5 @@
 /** Pages anyone may open without an account. */
-const PUBLIC_PATHS = ['/login', '/signup', '/privacy', '/terms', '/delete-account', '/about'];
+const PUBLIC_PATHS = ['/login', '/signup', '/forgot-password', '/privacy', '/terms', '/delete-account', '/about'];
 
 /**
  * The legal documents: /legal and every page under it. Sign-up asks people to agree to them before

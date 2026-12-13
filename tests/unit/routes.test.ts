@@ -4,7 +4,7 @@ import { isPublicPath, isOpenBeforeVerification } from '../../lib/routes.ts';
 
 describe('isPublicPath', () => {
   it('opens sign-in, sign-up and every legal document without an account', () => {
-    for (const path of ['/login', '/signup', '/about', '/privacy', '/terms', '/delete-account',
+    for (const path of ['/login', '/signup', '/forgot-password', '/about', '/privacy', '/terms', '/delete-account',
       '/legal', '/legal/', '/legal/terms', '/legal/privacy', '/legal/security']) {
       assert.equal(isPublicPath(path), true, path);
     }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { friendlyAuthError } from '@/lib/authErrors';
 import { LogIn } from 'lucide-react';
@@ -17,29 +17,12 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [info, setInfo] = useState('');
   const router = useRouter();
-
-  const handleReset = async () => {
-    setError('');
-    setInfo('');
-    if (!email.trim()) {
-      setError('Enter your email above first, then tap "Forgot password?".');
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email.trim());
-    } catch {
-      // Ignore: we show the same message either way so nobody can probe which emails have accounts.
-    }
-    setInfo('If an account exists for that email, a reset link is on its way.');
-  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setInfo('');
 
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -64,9 +47,6 @@ export default function Login() {
 
         {error && (
           <Notice tone="sos" role="alert">{error}</Notice>
-        )}
-        {info && (
-          <Notice tone="safe" role="status">{info}</Notice>
         )}
 
         <motion.form variants={listItem} onSubmit={handleLogin} className="glass rounded-[28px] p-5 space-y-5">
@@ -98,9 +78,9 @@ export default function Login() {
             />
           </div>
 
-          <button type="button" onClick={handleReset} className="text-[14px] font-semibold text-secondary hover:text-fg -mt-1 min-h-[44px] -my-2">
+          <Link href="/forgot-password" className="inline-flex items-center text-[14px] font-semibold text-secondary hover:text-fg min-h-[44px] -my-2">
             Forgot password?
-          </button>
+          </Link>
 
           <Button type="submit" variant="primary" loading={loading}>
             {loading ? 'Signing in…' : <><LogIn className="w-5 h-5" /> Sign in</>}
@@ -112,6 +92,10 @@ export default function Login() {
           <Link href="/signup" className="text-fg font-semibold underline underline-offset-2">
             Sign up
           </Link>
+        </motion.p>
+
+        <motion.p variants={listItem} className="t-caption text-tertiary text-center">
+          <Link href="/legal" className="underline underline-offset-2 inline-flex min-h-[44px] items-center">Terms &amp; privacy</Link>
         </motion.p>
       </motion.div>
     </div>

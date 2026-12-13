@@ -12,11 +12,12 @@ import { Button, Notice, inputCls } from '@/components/ui';
 import { list, listItem } from '@/lib/motion';
 import Link from 'next/link';
 import ConsentChecklist from '@/components/ConsentChecklist';
+import { useLegalReader } from '@/components/legal/LegalReader';
 import { CONSENT_ORDER, NO_CONSENT, allGiven, recordConsent, type ConsentChoices } from '@/lib/consent';
 
 /**
- * What's typed here, kept for this session so that reading a legal document and coming back
- * doesn't empty the form. Never the password: that is typed again.
+ * What's typed here, kept for this session in case the app is closed or reloaded midway.
+ * Never the password. (Reading a legal document doesn't leave the page, so nothing is lost then.)
  */
 const DRAFT_KEY = 'signupDraft';
 type Draft = { name: string; email: string; phone: string; consent: ConsentChoices };
@@ -43,6 +44,7 @@ export default function SignUp() {
   const [consent, setConsent] = useState<ConsentChoices>(NO_CONSENT);
   const agreed = allGiven(consent);
   const router = useRouter();
+  const legal = useLegalReader();
 
   // Restore the draft once the page has mounted (the pre-rendered form starts empty), then keep it current.
   const [draftRead, setDraftRead] = useState(false);
@@ -196,7 +198,7 @@ export default function SignUp() {
             <p className="text-xs text-tertiary">At least 8 characters, with letters and numbers.</p>
           </div>
 
-          <ConsentChecklist value={consent} onChange={setConsent} />
+          <ConsentChecklist value={consent} onChange={setConsent} onRead={legal.open} />
 
           <Button type="submit" variant="primary" loading={loading} disabled={!agreed}>
             {loading ? 'Creating account…' : 'Create account'}
@@ -205,7 +207,7 @@ export default function SignUp() {
 
         <motion.p variants={listItem} className="t-caption text-tertiary text-center">
           Raksha is not an emergency service: in danger, call 112. Your location is shared only during an alert or safe walk, and only with contacts you approve.{' '}
-          <Link href="/legal" className="underline underline-offset-2">Legal documents</Link>
+          <button type="button" onClick={() => legal.open('terms')} className="underline underline-offset-2">Legal documents</button>
         </motion.p>
 
         <motion.p variants={listItem} className="text-center text-secondary font-medium">
@@ -215,6 +217,7 @@ export default function SignUp() {
           </Link>
         </motion.p>
       </motion.div>
+      {legal.reader}
     </div>
   );
 }

@@ -14,16 +14,16 @@ Everything below was run on this machine. Results are copied from the actual run
 |---|---|---|
 | Type check | `npx tsc --noEmit -p .` | No errors |
 | Lint | `npm run lint` | No errors, no warnings |
-| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8 |
-| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. 0 failed in every run |
+| Unit tests | `npm run test:unit` | `tests 37 · pass 37 · fail 0`; after the legal-pages fix (§7): `tests 41 · pass 41 · fail 0`; unchanged after §8 and §9 (the routes test gained a case) |
+| End-to-end, emulators (`demo-raksha`) | `npm run test:e2e` | First commit: `57 passed, 3 skipped (6.1m)`. After the phone fixes (§6): `58 passed, 3 skipped (7.6m)`. After the legal-pages fix (§7): `60 passed, 3 skipped (7.6m)`. After §8: `62 passed, 3 skipped (8.6m)`. After §9: `65 passed, 1 failed, 3 skipped (8.7m)`. The failure was Playwright unable to copy its own trace file (`ENOENT` in `test-results`) after the test's checks had passed; that test passed when rerun alone. Every other run had 0 failed |
 | Production build | `npm run build` | Succeeded; all routes static |
 | Capacitor sync | `npx cap sync android` | 4 plugins, including `@capacitor/haptics@8.0.2` |
-| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,727,883 bytes, `jar verified` (rebuilt after §8) |
+| Android release bundle | `./gradlew bundleRelease` | `app-release.aab`, 6,755,974 bytes, `jar verified` (rebuilt after §9) |
 | Dependency audit (after adding packages) | `npm audit` | 0 vulnerabilities |
 
 - **Skipped tests.** 2 of the 3 skips are the new screenshot tests (they run only with `SCREENSHOTS=1`). The third was already skipped before the redesign.
 - **The e2e passes match the pre-redesign baseline.** 57 before; 58 now, because the new scroll regression test (§6) was added. No test was changed, weakened or removed. The other test-folder addition is the opt-in screenshot spec.
-- **AAB.** SHA-256 `3a8755d52378191ce4f91c0fb3565d71b926023cf05b60f656101bf47e129ad7`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the fourth commit records (everything through §8). `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
+- **AAB.** SHA-256 `0b1a2f9ee1882ae256523ccf03ae75a9e046d25a0437fbb62cbb28cf91ffd20e`; `versionCode 1`, `versionName "1.0"`. It was built from the working tree that the fifth commit records (everything through §9). `jarsigner` also prints the usual warnings for a self-signed upload key with no timestamp.
 - **Not run this round:** the rules, storage and functions suites. No rules, functions or database code changed.
 
 ## 2. Screenshots
@@ -305,3 +305,46 @@ The redesign was installed on a connected phone: an iQOO I2127 on Android 14, We
   - With a Safety PIN set, the PIN is asked for instead; a wrong PIN writes nothing.
 - **`tests/e2e/helpers.ts`:** `link()` now answers the confirmation (password, or `pin` if given). Every older test that links contacts passes with it.
 - **Not covered by automated tests:** the fingerprint prompt itself, the fingerprint unlock, and the duress PIN in the confirmation sheet. On your phone (installed debug build) the plugin answered `{"available":true,"biometric":true}`. Nobody has tried the prompt with a real finger yet.
+
+## 9. Legal links in the checkboxes, forgot password, shake to alert (13 December 2026)
+
+### 9.1 Legal documents from the sign-up checkboxes
+- Each document's name in the consent statements is now a link. It opens the document over the form: "Terms of Service" in the terms box, and "Privacy Policy" and "Security & Data Protection" in the privacy box. Tapping a link does not tick or untick its box.
+- **Why the password had to be typed again:** reading a document used to open its page, which left the sign-up form. The form's text was kept for the session, deliberately never the password, so the password was lost.
+- **Fix:** the documents open in a reader over the form (`components/legal/LegalReader.tsx`), so the form never leaves the screen and keeps everything, password included. The password is still never written to storage.
+- Opening the reader adds a history entry (`?read=terms`), so Android's back key and the browser's Back close the document rather than leaving sign-up. "Done" closes it too. The "Legal documents" link under the form opens the same reader. The consent screen shown after a document changes uses it as well.
+- The wording saved with each consent record (`lib/consent.ts`) is unchanged; only how it is displayed changed.
+- The sign-in screen has a "Terms & privacy" link to `/legal`.
+
+### 9.2 Forgot password
+- "Forgot password?" on the sign-in screen opens `/forgot-password`.
+- **Chosen: an SMS code to the account's mobile number.** Every account's number is confirmed by SMS at sign-up, which links it to the account, so a code to that number proves the person holds it. Firebase can only email a reset *link*; a typed email code would need a new server and an email-sending service (a paid change, not made).
+- **Flow:** number → 6-digit code (Android can fill it in from the SMS) → new password twice → signed in and taken home.
+- **How it's kept safe (`lib/passwordReset.ts`):**
+  - The code is checked on a separate, in-memory Firebase connection, so the app never sees a half-finished reset.
+  - Firebase creates an empty account when a code is entered for an unknown number. That account is deleted at once, and the page says no Raksha account uses the number.
+  - The app signs in only after the new password is saved, with the account's email and that password.
+- **Fallback:** "Email me a reset link instead" sends Firebase's reset email. The page gives the same answer whether or not an account exists, so it can't be used to probe for accounts.
+- **Not checked:** the SMS on a real phone (tests use the Auth emulator's codes), and whether other signed-in devices are signed out after the change.
+
+### 9.3 Shake to alert
+- **Cause: the setting is off on the test phone.** Raksha's saved settings there have `shakeToAlert: false`, so the app never listened. Only the switch in Settings → Alerts changes it, and nothing in the code turns it off by itself.
+- **How it was found:**
+  - Android's sensor log showed no motion-sensor registration from Raksha during three sessions on screen.
+  - I first took this as the in-app browser not delivering motion events, and built a native sensor plugin. It is **not** included.
+  - Checking on the phone disproved that guess: a test listener in Raksha's page received 176 motion events in 3 s, and Android registered the sensor at once.
+- **No code change was made.** Turning the switch on should make shake work while Raksha is on screen.
+- **Not verified:** a real shake on the phone with the setting on. Whether the threshold (20 m/s², 4 alternating peaks in 1.5 s) suits a real hand shake is untested on a device.
+- **Limit:** shake works only while Raksha is open and on screen. Detecting it with the screen off would need a native background service, which affects battery and Play's foreground-service review.
+
+### 9.4 Tests
+- **`tests/e2e/account.spec.ts`**, three consent tests rewritten for the reader. All three failed before the change, because the links and the reader didn't exist.
+  - Each document opens from its own checkbox, over the form, without ticking it.
+  - Done and Back both keep everything typed, the password included, and the password is never in storage.
+  - The legal pages stay open for a signed-out visitor after the sign-in check has run (now reached from the sign-in screen's link).
+- **`tests/e2e/forgot-password.spec.ts`** (new), three tests, all failing before the change:
+  - The code resets the password; a wrong code, a weak password and a mismatch are refused; the old password stops working and no second account is made.
+  - An unknown number is refused and leaves no account behind.
+  - The email link is offered with the same answer for any email.
+- **`tests/unit/routes.test.ts`:** `/forgot-password` is open while signed out.
+- **Test fix, not a weakening:** `role="alert"` also matched Next.js's hidden route announcer, so the selector excludes it.
