@@ -61,6 +61,11 @@ describe('privacy', () => {
     await assertFails(as(A).ref('/').get());
     await assertFails(as(A).ref('users').orderByKey().limitToFirst(10).get());
   });
+  it('the server\'s clean-up state (maintenance/) is closed to every account', async () => {
+    await assertFails(as(A).ref('maintenance/retention').get());
+    await assertFails(as(A).ref('maintenance/retention').set({ lastPassDoneAt: 9e15 }));
+    await assertFails(as(A).ref('maintenance').remove());
+  });
   it('strangers cannot read someone\'s links or requests', async () => {
     await assertFails(as(C).ref(`links/${B}`).get());
     await assertFails(as(C).ref(`contactRequests/${B}`).get());

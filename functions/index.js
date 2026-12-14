@@ -15,6 +15,10 @@
  * checked in (offline, switched off, force-stopped). Logic in safeWalk.js (unit-tested). One instance,
  * one indexed query per run, at most 100 walks per run. About 43,000 runs a month, inside the free tier
  * of 2 million invocations; Cloud Scheduler gives 3 jobs free per billing account.
+ *
+ * The same job then deletes alerts older than 30 days and messages older than 90 days, as the Privacy
+ * Policy says (retention.js): one pass over all accounts a day, 200 accounts per run. It runs after
+ * the safe-walk check and in its own try, so it can never delay or break a missed-check-in SOS.
  */
 const { onValueCreated } = require('firebase-functions/v2/database');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
@@ -27,6 +31,7 @@ const { getMessaging } = require('firebase-admin/messaging');
 const { getAuth } = require('firebase-admin/auth');
 const { sendAlertPush } = require('./alertPush');
 const { processExpiredWalks } = require('./safeWalk');
+const { processRetention } = require('./retention');
 
 initializeApp();
 
@@ -85,6 +90,13 @@ exports.checkSafeWalks = onSchedule(
     } catch (err) {
       // Code and message in the text too, so they show in `firebase functions:log` (no user data in either).
       logger.error(`safe walk check failed: ${(err && err.code) || ''} ${(err && err.message) || err}`, { code: err && err.code, message: err && err.message });
+    }
+    try {
+      const { db, auth } = services();
+      const counts = await processRetention({ db, auth, log: logger });
+      if (!counts.skipped) logger.info(`retention: ${counts.users} accounts checked, ${counts.removed} old entries deleted, ${counts.failed} failed`);
+    } catch (err) {
+      logger.error(`retention run failed: ${(err && err.code) || ''} ${(err && err.message) || err}`);
     }
   },
 );

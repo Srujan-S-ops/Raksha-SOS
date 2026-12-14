@@ -26,5 +26,7 @@ describe('Cloud Functions wiring (real firebase-admin)', () => {
     assert.equal(typeof db.ref('safeWalks').orderByChild('deadline').startAfter, 'function');
     assert.equal(typeof messaging.sendEachForMulticast, 'function');
     assert.equal(typeof auth.getUser, 'function');
+    assert.equal(typeof auth.listUsers, 'function');
+    assert.equal(typeof db.ref('users/x/messages').orderByChild('timestamp').startAt(0).endAt(1).limitToFirst(1).get, 'function');
   });
 });

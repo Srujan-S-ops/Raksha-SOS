@@ -13,7 +13,7 @@
     "test:storage": "firebase emulators:exec --only storage --project demo-raksha \"node --test tests/storage.rules.test.mjs\"",
     "test:functions": "node --test \"functions/test/*.test.js\"",
     "test": "npm run test:unit && npm run test:rules && npm run test:storage && npm run test:functions && npm run test:functions-db",
-    "test:functions-db": "firebase emulators:exec --only database --project demo-raksha \"node --test functions/test-emulator/*.test.js\""
+    "test:functions-db": "firebase emulators:exec --only database --project demo-raksha \"node --test --test-concurrency=1 functions/test-emulator/*.test.js\""
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
