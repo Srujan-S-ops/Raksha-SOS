@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/fix-export-segments.mjs out",
     "start": "next start",
     "lint": "eslint",
     "test:rules": "firebase emulators:exec --only database --project demo-raksha \"node --test tests/database.rules.test.mjs\"",
