@@ -24,6 +24,7 @@ Walking home late? Start a safe walk with a timer. If you don't check in by the 
 
 PRIVATE BY DESIGN
 • Contacts are added by Safety ID. Nobody can send you alerts, or receive yours, until they accept.
+• Block or report anyone who bothers you.
 • Your account needs only a name and a verified email. Raksha never asks for your own phone number.
 • App lock with your own PIN or the phone's screen lock.
 • Calculator disguise: Raksha can look like a calculator, with a silent SOS built in.
@@ -68,7 +69,8 @@ First release of Raksha: SOS alerts with live location to trusted contacts, safe
   - Not sold, not used for ads or for analytics.
 - **Account deletion URL:** https://safety-for-women-762c5.web.app/delete-account
 
-## Graphics still needed
-- App icon 512×512: `store/play-icon-512.png` (ready).
-- Feature graphic 1024×500: not made yet.
-- Phone screenshots, at least 2 (up to 8), 16:9 or 9:16: not made yet.
+## Graphics
+- App icon 512×512: `store/play-icon-512.png`.
+- Feature graphic 1024×500: `store/graphics/feature-graphic-1024x500.png`.
+- Phone screenshots, 1080×1920, in this order: `store/graphics/screenshot-1-home.png`, `-2-walk`, `-3-contacts`, `-4-tools`. Captured on a phone signed in as the Play Reviewer test account (no real user data), framed with a caption. Safe places is left out because its map shows the phone's real location.
+- All uploaded to the default store listing on 14 December 2026.
