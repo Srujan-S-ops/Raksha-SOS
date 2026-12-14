@@ -211,6 +211,36 @@
             }
           }
         },
+        "reports": {
+          ".indexOn": [
+            "timestamp"
+          ],
+          "$reportId": {
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && !data.exists() && newData.exists() && $reportId.length <= 64",
+            ".validate": "newData.hasChildren(['reportedUid', 'reportedName', 'reason', 'context', 'timestamp'])",
+            "reportedUid": {
+              ".validate": "newData.isString() && newData.val() !== $uid && newData.val().matches(/^[A-Za-z0-9]{20,128}$/)"
+            },
+            "reportedName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "reason": {
+              ".validate": "newData.isString() && (newData.val() === 'spam' || newData.val() === 'harassment' || newData.val() === 'inappropriate' || newData.val() === 'impersonation' || newData.val() === 'other')"
+            },
+            "details": {
+              ".validate": "newData.isString() && newData.val().length <= 500"
+            },
+            "context": {
+              ".validate": "newData.isString() && (newData.val() === 'request' || newData.val() === 'watched')"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "pushTokens": {
           "$tokenId": {
             ".write": "auth != null && auth.uid === $uid",

@@ -4,7 +4,8 @@ import { Screen, PageHeader, Content, Card, SectionTitle, Button, Notice, inputC
 import React, { useEffect, useState } from 'react';
 import { useAppStore, isValidSafetyId } from '@/lib/Store';
 import { useConfirmIdentity } from '@/components/ConfirmIdentity';
-import { UserPlus, Trash2, Copy, Check, Clock, Fingerprint, ShieldCheck, UserCheck, X, HeartHandshake, Ban } from 'lucide-react';
+import { UserPlus, Trash2, Copy, Check, Clock, Fingerprint, ShieldCheck, UserCheck, X, HeartHandshake, Ban, Flag } from 'lucide-react';
+import ReportSheet, { type ReportTarget } from '@/components/ReportSheet';
 
 export default function ContactsPage() {
   const {
@@ -20,6 +21,8 @@ export default function ContactsPage() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const { confirm, sheet } = useConfirmIdentity();
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const [reportNotice, setReportNotice] = useState('');
 
   // Shown only after the owner confirms it's them; hidden again on leaving the screen or after a minute.
   const [idShown, setIdShown] = useState(false);
@@ -90,6 +93,7 @@ export default function ContactsPage() {
     <Screen>
       <PageHeader title={t('Trusted contacts')} subtitle={t('Who gets your alerts, and who you watch over.')} />
       <Content>
+      {reportNotice && <Notice tone="safe" role="status">{reportNotice}</Notice>}
 
       {/* Incoming requests */}
       {contactRequests.length > 0 && (
@@ -108,12 +112,20 @@ export default function ContactsPage() {
                   <Button size="md" variant="primary" onClick={() => acceptContactRequest(r)}><UserCheck className="w-4 h-4" /> {t('Accept')}</Button>
                   <Button size="md" variant="secondary" onClick={() => declineContactRequest(r.fromUid)}><X className="w-4 h-4" /> {t('Decline')}</Button>
                 </div>
-                <button
-                  onClick={() => confirmThen(t('Block {name}? They won\'t be able to send you requests again.', { name: r.fromName }), () => blockUser(r.fromUid, r.fromName))}
-                  className="mt-3 w-full text-[14px] text-sos font-medium flex items-center justify-center gap-1.5 py-1"
-                >
-                  <Ban className="w-4 h-4" /> {t('Don\'t know them? Block')}
-                </button>
+                <div className="mt-3 flex items-center justify-center gap-5">
+                  <button
+                    onClick={() => confirmThen(t('Block {name}? They won\'t be able to send you requests again.', { name: r.fromName }), () => blockUser(r.fromUid, r.fromName))}
+                    className="text-[14px] text-sos font-medium flex items-center gap-1.5 py-1"
+                  >
+                    <Ban className="w-4 h-4" /> {t('Don\'t know them? Block')}
+                  </button>
+                  <button
+                    onClick={() => setReporting({ uid: r.fromUid, name: r.fromName, context: 'request' })}
+                    className="text-[14px] text-secondary font-medium flex items-center gap-1.5 py-1"
+                  >
+                    <Flag className="w-4 h-4" /> {t('Report')}
+                  </button>
+                </div>
               </Card>
             ))}
           </div>
@@ -233,6 +245,13 @@ export default function ContactsPage() {
                 >
                   {t('Remove')}</button>
                 <button
+                  onClick={() => setReporting({ uid: p.uid, name: p.name, context: 'watched' })}
+                  aria-label={t('Report {name}', { name: p.name })}
+                  className="w-9 h-9 rounded-full text-secondary hover:bg-fill flex items-center justify-center"
+                >
+                  <Flag className="w-4 h-4" />
+                </button>
+                <button
                   onClick={() => confirmThen(t('Block {name}? They will stop reaching you and can\'t send new requests.', { name: p.name }), () => blockUser(p.uid, p.name))}
                   aria-label={t('Block {name}', { name: p.name })}
                   className="w-9 h-9 rounded-full text-sos hover:bg-sos/10 flex items-center justify-center"
@@ -261,6 +280,7 @@ export default function ContactsPage() {
       )}
       </Content>
       {sheet}
+      <ReportSheet target={reporting} onDone={msg => { setReporting(null); if (msg) setReportNotice(msg); }} />
     </Screen>
   );
 }

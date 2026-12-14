@@ -8,7 +8,7 @@ export default function DefenseVideosPage() {
   const videos = [
     {
       id: "KVpxP3ZZtAc",
-      title: "5 Self-Defense Moves Every Woman Should Know",
+      title: "5 Basic Self-Defence Moves",
       creator: "Krav Maga Expert"
     },
     {

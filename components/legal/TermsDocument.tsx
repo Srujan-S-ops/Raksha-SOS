@@ -79,7 +79,7 @@ export default function TermsDocument() {
           <li>probe, scan, reverse-engineer, overload or interfere with the Service, or access another person&apos;s data;</li>
           <li>use evidence clips for anything other than your safety and lawful purposes. A clip may capture other people; you are responsible for how you share it beyond your trusted contacts.</li>
         </List>
-        <p>We may remove content, suspend or delete accounts, and report to authorities where required by law, if these rules are broken.</p>
+        <p>You can report anyone who breaks these rules from the Contacts screen (Report, next to Block). We review reports. We may remove content, suspend or delete accounts, and report to authorities where required by law, if these rules are broken.</p>
       </Section>
 
       <Section id="content" title="7. Your content">

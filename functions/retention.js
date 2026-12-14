@@ -2,7 +2,8 @@
 
 /**
  * Server-side retention, as the Privacy Policy states: each person's copies of alerts are deleted
- * after 30 days and messages after 90 days (same periods as the app's own sweep in lib/Store.tsx).
+ * after 30 days and messages after 90 days (same periods as the app's own sweep in lib/Store.tsx),
+ * and reports they filed about other users after 365 days (REPORT_RETENTION_DAYS in lib/report.ts).
  * The app only sweeps when it is opened, so this also covers people who stopped using Raksha.
  *
  * Runs inside the existing every-minute job. One pass over all accounts a day, USERS_PER_RUN accounts
@@ -15,13 +16,14 @@
 const DAY = 24 * 60 * 60 * 1000;
 const ALERT_RETENTION_MS = 30 * DAY;
 const MESSAGE_RETENTION_MS = 90 * DAY;
+const REPORT_RETENTION_MS = 365 * DAY;
 const PASS_EVERY_MS = DAY;
 const USERS_PER_RUN = 200;
 const ITEMS_PER_QUERY = 100;
 /** Query pages per list per user per run: bounded work; anything left goes in the next pass. */
 const MAX_PAGES = 10;
 const STATE = 'maintenance/retention';
-const LISTS = [['incomingAlerts', ALERT_RETENTION_MS], ['messages', MESSAGE_RETENTION_MS]];
+const LISTS = [['incomingAlerts', ALERT_RETENTION_MS], ['messages', MESSAGE_RETENTION_MS], ['reports', REPORT_RETENTION_MS]];
 
 /** Deletes one user's entries in `list` whose numeric timestamp is at or before `cutoff`. */
 async function sweepList(db, uid, list, cutoff) {
@@ -69,4 +71,4 @@ async function processRetention({ db, auth, now = Date.now(), log = console }) {
   return { skipped: false, users: page.users.length, removed, failed };
 }
 
-module.exports = { processRetention, ALERT_RETENTION_MS, MESSAGE_RETENTION_MS, PASS_EVERY_MS, USERS_PER_RUN, ITEMS_PER_QUERY };
+module.exports = { processRetention, ALERT_RETENTION_MS, MESSAGE_RETENTION_MS, REPORT_RETENTION_MS, PASS_EVERY_MS, USERS_PER_RUN, ITEMS_PER_QUERY };

@@ -6,7 +6,7 @@ const { describe, it, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { initializeApp, deleteApp } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
-const { processRetention, ALERT_RETENTION_MS, MESSAGE_RETENTION_MS, PASS_EVERY_MS, USERS_PER_RUN, ITEMS_PER_QUERY } = require('../retention');
+const { processRetention, ALERT_RETENTION_MS, MESSAGE_RETENTION_MS, REPORT_RETENTION_MS, PASS_EVERY_MS, USERS_PER_RUN, ITEMS_PER_QUERY } = require('../retention');
 
 const DAY = 24 * 60 * 60 * 1000;
 const quiet = { info() {}, warn() {}, error() {} };
@@ -48,6 +48,17 @@ describe('server retention: alerts 30 days, messages 90 days', () => {
     assert.deepEqual(Object.keys(u.incomingAlerts), ['recent']);
     assert.deepEqual(Object.keys(u.messages).sort(), ['monthOld', 'recent']);
     assert.equal(u.profile.name, 'A', 'nothing else is touched');
+  });
+
+  it('deletes reports a person filed once they are a year old', async () => {
+    const now = Date.now();
+    const A = uid(1);
+    const report = (ts) => ({ reportedUid: uid(2), reportedName: 'B', reason: 'spam', context: 'request', timestamp: ts });
+    assert.equal(REPORT_RETENTION_MS, 365 * DAY);
+    await db.ref(`users/${A}`).set({ profile: { name: 'A' }, reports: { old: report(now - REPORT_RETENTION_MS - DAY), recent: report(now - 200 * DAY) } });
+    const counts = await processRetention({ db, auth: fakeAuth([A]), now, log: quiet });
+    assert.equal(counts.removed, 1);
+    assert.deepEqual(Object.keys((await db.ref(`users/${A}/reports`).get()).val()), ['recent']);
   });
 
   it('never deletes an entry without a numeric timestamp', async () => {

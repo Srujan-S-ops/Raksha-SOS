@@ -211,6 +211,62 @@ test.describe('alerts between two people', () => {
     await asha.context.close();
     await bina.context.close();
   });
+
+  test('reporting a contact saves the report for review, blocks them, and they cannot read it', async ({ browser }) => {
+    const asha = await signUp(browser, 'Asha');
+    const bina = await signUp(browser, 'Bina');
+    await link(asha, bina, 'Bina'); // Bina receives Asha's alerts
+
+    await bina.page.goto('/contacts');
+    await bina.page.getByRole('button', { name: 'Report Asha' }).click();
+    const sheet = bina.page.getByRole('dialog', { name: 'Report Asha' });
+    await expect(sheet.getByRole('button', { name: 'Send report' })).toBeDisabled(); // a reason is required
+    await sheet.getByLabel('Harassment, threats or abuse').check();
+    await sheet.getByLabel('More details (optional)').fill('Sends threats in messages');
+    await expect(sheet.getByLabel('Also block Asha')).toBeChecked();
+    await sheet.getByRole('button', { name: 'Send report' }).click();
+    await expect(bina.page.getByText('Report sent and Asha blocked. Thank you, we will review it.')).toBeVisible();
+    await expect(bina.page.getByText(/Blocked \(1\)/)).toBeVisible();
+
+    const mine = await rawClient(bina.email);
+    const reports = Object.values((await get(ref(mine.db, `users/${bina.uid}/reports`))).val() || {}) as Array<Record<string, unknown>>;
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ reportedUid: asha.uid, reportedName: 'Asha', reason: 'harassment', details: 'Sends threats in messages', context: 'watched' });
+    expect(typeof reports[0].timestamp).toBe('number');
+    await closeRaw(mine);
+
+    const theirs = await rawClient(asha.email);
+    await expect(get(ref(theirs.db, `users/${bina.uid}/reports`))).rejects.toThrow(/permission.denied/i);
+    await closeRaw(theirs);
+    await asha.context.close();
+    await bina.context.close();
+  });
+
+  test('a contact request can be reported without blocking', async ({ browser }) => {
+    const bina = await signUp(browser, 'Bina');
+    const cara = await signUp(browser, 'Cara');
+    const raw = await rawClient(cara.email);
+    await set(ref(raw.db, `contactRequests/${bina.uid}/${cara.uid}`), { fromName: 'Cara', timestamp: serverTimestamp() });
+    await closeRaw(raw);
+
+    await bina.page.goto('/contacts');
+    await bina.page.getByRole('button', { name: 'Report', exact: true }).click();
+    const sheet = bina.page.getByRole('dialog', { name: 'Report Cara' });
+    await sheet.getByLabel('Spam or unwanted requests').check();
+    await sheet.getByLabel('Also block Cara').uncheck();
+    await sheet.getByRole('button', { name: 'Send report' }).click();
+    await expect(bina.page.getByText('Report sent. Thank you, we will review it.')).toBeVisible();
+    await expect(bina.page.getByText('Cara').first()).toBeVisible(); // the request is still there to accept or decline
+
+    const mine = await rawClient(bina.email);
+    const reports = Object.values((await get(ref(mine.db, `users/${bina.uid}/reports`))).val() || {}) as Array<Record<string, unknown>>;
+    expect(reports).toMatchObject([{ reportedUid: cara.uid, reason: 'spam', context: 'request' }]);
+    expect('details' in reports[0]).toBe(false);
+    expect((await get(ref(mine.db, `users/${bina.uid}/blocked`))).exists()).toBe(false);
+    await closeRaw(mine);
+    await bina.context.close();
+    await cara.context.close();
+  });
 });
 
 test.describe('account', () => {

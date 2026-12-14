@@ -450,3 +450,39 @@ describe('push tokens', () => {
     await assertFails(as(A).ref(`users/${A}/pushTokens/${'k'.repeat(65)}`).set(tok));
   });
 });
+
+describe('reports', () => {
+  const rep = (extra = {}) => ({ reportedUid: C, reportedName: 'Carol', reason: 'harassment', details: 'Keeps sending requests', context: 'request', timestamp: TS, ...extra });
+  it('a verified user can file a report about someone, under their own account only', async () => {
+    await assertSucceeds(as(A).ref(`users/${A}/reports/r1`).set(rep()));
+    await assertSucceeds(as(A).ref(`users/${A}/reports/r2`).set(rep({ details: null, context: 'watched', reason: 'other' })));
+    await assertFails(as(B).ref(`users/${A}/reports/r3`).set(rep()));
+    await assertFails(unverified(A).ref(`users/${A}/reports/r4`).set(rep()));
+  });
+  it('the person reported and other users cannot read reports', async () => {
+    await as(A).ref(`users/${A}/reports/r1`).set(rep());
+    await assertFails(as(C).ref(`users/${A}/reports/r1`).get());
+    await assertFails(as(C).ref(`users/${A}/reports`).get());
+  });
+  it('a filed report cannot be edited or deleted on its own (only with the whole account)', async () => {
+    // A real account has a profile, so removing one report never empties (deletes) the whole account.
+    await as(A).ref(`users/${A}/profile`).set({ name: 'Alice' });
+    await as(A).ref(`users/${A}/reports/r1`).set(rep());
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ reason: 'spam' })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1/details`).set('changed'));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).remove());
+    await assertSucceeds(as(A).ref(`users/${A}`).remove());
+  });
+  it('rejects malformed reports', async () => {
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ reportedUid: A })));           // reporting yourself
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ reportedUid: 'bad id!' })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ reason: 'mean' })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ context: 'anywhere' })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ details: 'x'.repeat(501) })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ reportedName: '' })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ timestamp: Date.now() + 3_600_000 })));
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(rep({ extra: 1 })));
+    const { reason, ...noReason } = rep(); void reason;
+    await assertFails(as(A).ref(`users/${A}/reports/r1`).set(noReason));
+  });
+});

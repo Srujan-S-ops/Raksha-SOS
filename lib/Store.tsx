@@ -4,11 +4,12 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useRouter, usePathname } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, updateProfile, unlink } from 'firebase/auth';
-import { ref, onValue, set, update, remove, get, serverTimestamp, query, orderByChild, limitToLast, limitToFirst, startAt, endAt } from 'firebase/database';
+import { ref, onValue, set, update, remove, get, push, serverTimestamp, query, orderByChild, limitToLast, limitToFirst, startAt, endAt } from 'firebase/database';
 import { consentIsCurrent, flushPendingConsent, hasPendingCurrentConsent, recordConsent, type ConsentChoices, type ConsentRecord } from '@/lib/consent';
 import { useAudioVault } from '@/hooks/useAudioVault';
 import { appLockEnabled, checkPin, loadPins, PinResult } from '@/lib/pin';
 import { persistClearUser, persistGet, persistReady, persistSet } from '@/lib/persist';
+import { buildReport, type ReportInput } from '@/lib/report';
 import { forgetAccessAsked } from '@/lib/permissions';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
@@ -109,6 +110,8 @@ interface AppContextType {
   /** Block someone: removes their request and any access they have, and stops future requests. */
   blockUser: (uid: string, name: string) => Promise<void>;
   unblockUser: (uid: string) => Promise<void>;
+  /** Report someone for review (saved under my account; see lib/report.ts). Blocks them too when asked. */
+  reportUser: (input: ReportInput, alsoBlock: boolean) => Promise<void>;
   activeAlert: AlertEvent | null;
   /** How far my active alert got, per the server's answers. Never more than the evidence shows. */
   alertDelivery: DeliverySummary;
@@ -543,6 +546,14 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     if (!me) return;
     await remove(ref(db, `users/${me}/blocked/${uid}`));
   }, []);
+
+  const reportUser = useCallback(async (input: ReportInput, alsoBlock: boolean) => {
+    const me = userIdRef.current;
+    const record = buildReport(me, input, serverTimestamp());
+    if (!record) throw new Error('invalid report');
+    await set(push(ref(db, `users/${me}/reports`)), record);
+    if (alsoBlock) await blockUser(input.uid, input.name);
+  }, [blockUser]);
 
   // --- Messaging & alerts (only reach contacts who accepted; rules enforce this too) ---
   const sendAppMessage = useCallback(async (text: string, type: AppMessage['type'], priority?: ThreatLevel, evidenceUrl?: string, to?: string[], fromUid?: string, fixedId?: string) => {
@@ -1081,7 +1092,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       needsVerification, emailVerified, refreshAuthUser,
       contacts, addContact, removeContact,
       contactRequests, acceptContactRequest, declineContactRequest,
-      protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser,
+      protectedPeople, revokeProtection, blockedPeople, blockUser, unblockUser, reportUser,
       // While under duress the alert keeps running but the UI is told nothing is happening.
       activeAlert: duressActive ? null : activeAlert, triggerSOS, stopSOS, locationError, backgroundSharing,
       alertDelivery, retryAlertDelivery, contactsLoaded,
